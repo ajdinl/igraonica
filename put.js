@@ -15,6 +15,8 @@ const PUT = {
       N('🧣', 2, obuci), N('🔢', 2, brojanje), N('✏️', 3, prati), N('🧺', 3, korpe),
       N('🃏', 3, parovi), N('🧩', 3, slagalica), N('🔁', 3, niz), N('🧣', 3, obuci),
       N('🧹', 2, soba), N('👤', 3, sjene), N('🔍', 3, pronadjiSve), N('🧹', 3, soba),
+      // v13: nove igre slušanja (samo na kraj, napredak je spremljen po broju nivoa)
+      N('🐄', 1, zvukovi), N('🐸', 1, zabice), N('🐄', 2, zvukovi), N('🐸', 2, zabice), N('🐄', 3, zvukovi), N('🐸', 3, zabice),
     ],
   },
   rijeci: {
@@ -39,6 +41,8 @@ const PUT = {
       N('🔤', 2, prviGlasKviz),
       N('<b class="nivo-slovo">R</b>', 1, () => glasVjezba('R')),
       N('👏', 3, slogoviIgra),
+      ...['Lj', 'Nj', 'Dž'].map(g => N(`<b class="nivo-slovo dva">${g}</b>`, 1, () => glasVjezba(g))),
+      N('🔤', 3, prviGlasKviz),
     ],
   },
   price: {

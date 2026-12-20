@@ -9,6 +9,8 @@ const DUGA = { b: 'duga', ime: 'duga' };
 const PECAT = { b: 'pecat', ime: 'pečati' };
 const PECATI = ['⭐', '❤️', '🌸', '🦋', '🐞', '☀️', '🌈', '🐶', '🐱', '🚗', '🍎', '🎈'];
 let izabraniPecat = PECATI[0];
+const VELICINE_PECATA = [28, 42, 62]; // samo na bojanci
+let velicinaPecata = 42;
 
 function napraviPaletu(el) {
   const za = el.dataset.za;
@@ -37,6 +39,23 @@ function pokaziPecate(paleta, da) {
   const r = paleta.previousElementSibling;
   r.hidden = !da;
   if (!da || r.childElementCount) return;
+  if (paleta.dataset.za === 'bojanje') {
+    VELICINE_PECATA.forEach(v => {
+      const b = document.createElement('button');
+      b.className = 'pecat-velicina' + (v === velicinaPecata ? ' izabrano' : '');
+      b.setAttribute('aria-label', ['Mali pečat', 'Srednji pečat', 'Veliki pečat'][VELICINE_PECATA.indexOf(v)]);
+      b.innerHTML = `<i style="--v:${Math.round(v * 0.42)}px"></i>`;
+      b.addEventListener('pointerdown', () => {
+        velicinaPecata = v;
+        $$('.pecat-velicina', r).forEach(x => x.classList.toggle('izabrano', x === b));
+        zvuk.klik();
+      });
+      r.appendChild(b);
+    });
+    const crta = document.createElement('span');
+    crta.className = 'pecati-crta';
+    r.appendChild(crta);
+  }
   PECATI.forEach(p => {
     const b = document.createElement('button');
     b.className = 'pecat-izbor' + (p === izabraniPecat ? ' izabrano' : '');
@@ -84,7 +103,7 @@ function dodajPecatSvg(svg, p) {
   t.setAttribute('class', 'pecat-svg');
   t.setAttribute('x', p.x); t.setAttribute('y', p.y);
   t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
-  t.setAttribute('font-size', '42');
+  t.setAttribute('font-size', p.v || 42);
   t.textContent = p.s;
   svg.appendChild(t);
 }
@@ -107,7 +126,7 @@ function otvoriBojanku(id) {
     if (izabranaBoja.bojanje === PECAT) {
       e.preventDefault();
       const r = svg.getBoundingClientRect();
-      const p = { s: izabraniPecat, x: Math.round((e.clientX - r.left) / r.width * 300), y: Math.round((e.clientY - r.top) / r.height * 300) };
+      const p = { s: izabraniPecat, v: velicinaPecata, x: Math.round((e.clientX - r.left) / r.width * 300), y: Math.round((e.clientY - r.top) / r.height * 300) };
       bojanje.pecati.push(p);
       dodajPecatSvg(svg, p);
       spremi('pecati:' + c.id, bojanje.pecati);
@@ -116,6 +135,26 @@ function otvoriBojanku(id) {
       zvuk.pop();
       iskre(e.clientX, e.clientY, { broj: 6, daljina: 40, znakovi: ['✨'] });
       return;
+    }
+    if (!izabranaBoja.bojanje.b && bojanje.pecati.length) {
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * 300, y = (e.clientY - r.top) / r.height * 300;
+      let najbliza = -1, najmanje = Infinity;
+      bojanje.pecati.forEach((p, k) => {
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < (p.v || 42) * 0.6 + 8 && d < najmanje) { najmanje = d; najbliza = k; }
+      });
+      if (najbliza >= 0) {
+        e.preventDefault();
+        const [p] = bojanje.pecati.splice(najbliza, 1);
+        bojanje.istorija.push(['pb', najbliza, p]);
+        nacrtajPecate();
+        spremi('pecati:' + c.id, bojanje.pecati);
+        $('#bojanje-nazad').disabled = false;
+        zvuk.netacno();
+        iskre(e.clientX, e.clientY, { broj: 6, daljina: 36, znakovi: ['💨'] });
+        return;
+      }
     }
     const el = e.target.closest('.r');
     if (!el) return;
@@ -131,6 +170,11 @@ function otvoriBojanku(id) {
     provjeriGotovo(true);
   });
   provjeriGotovo(false);
+}
+
+function nacrtajPecate() {
+  $$('.pecat-svg', bojanje.svg).forEach(x => x.remove());
+  bojanje.pecati.forEach(p => dodajPecatSvg(bojanje.svg, p));
 }
 
 function postaviBoju(i, boja) {
@@ -154,8 +198,12 @@ function provjeriGotovo(slavi) {
 
 $('#bojanje-nazad').addEventListener('click', () => {
   if (!bojanje || !bojanje.istorija.length) return;
-  const [i, stara] = bojanje.istorija.pop();
-  if (i === 'p') {
+  const [i, stara, vrati] = bojanje.istorija.pop();
+  if (i === 'pb') {
+    bojanje.pecati.splice(stara, 0, vrati);
+    nacrtajPecate();
+    spremi('pecati:' + bojanje.c.id, bojanje.pecati);
+  } else if (i === 'p') {
     bojanje.pecati.pop();
     const zadnji = $$('.pecat-svg', bojanje.svg).pop();
     if (zadnji) zadnji.remove();

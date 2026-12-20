@@ -178,6 +178,15 @@ const GLASOVI = [
   { g: 'K', boja: 'var(--paradajz)', rijeci: [
     ['🏠', 'kuća', 'Kuća ima krov.'], ['🧢', 'kapa', 'Kapa je na glavi.'], ['🐄', 'krava', 'Krava daje mlijeko.'],
     ['🔑', 'ključ', 'Ključ otvara vrata.'], ['🍰', 'kolač', 'Kolač je sladak.'], ['🐔', 'kokoška', 'Kokoška nese jaja.']] },
+  { g: 'Lj', boja: 'var(--more)', rijeci: [
+    ['🏖️', 'ljeto', 'Ljeti se kupamo u moru.'], ['🪜', 'ljestve', 'Tata se penje uz ljestve.'], ['🧑‍⚕️', 'ljekar', 'Ljekar nas pregleda.'],
+    ['🤴', 'kralj', 'Kralj ima krunu.'], ['👸', 'kraljica', 'Kraljica je lijepa.'], ['🌶️', 'ljuta paprika', 'Paprika je jako ljuta.']] },
+  { g: 'Nj', boja: 'var(--trava)', rijeci: [
+    ['🐴', 'konj', 'Konj brzo trči.'], ['📖', 'knjiga', 'Mama čita knjigu.'], ['🍒', 'trešnja', 'Trešnja je crvena.'],
+    ['🐷', 'svinja', 'Svinja se valja u blatu.'], ['🍈', 'dinja', 'Dinja je slatka.'], ['🍽️', 'tanjir', 'Tanjir je na stolu.']] },
+  { g: 'Dž', boja: 'var(--sljiva)', rijeci: [
+    ['🕌', 'džamija', 'Džamija ima munaru.'], ['🍊', 'narandža', 'Narandža je sočna.'], ['🍆', 'patlidžan', 'Patlidžan je ljubičast.'],
+    ['🚙', 'džip', 'Džip vozi po blatu.'], ['☕', 'fildžan', 'Nana pije kafu iz fildžana.'], ['🧞', 'džin', 'Džin izlazi iz lampe.']] },
 ];
 /* ---------- Slogovi ---------- */
 

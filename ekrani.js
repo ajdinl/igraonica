@@ -331,6 +331,8 @@ const MOZGALICE = [
   { e: '🧩', ime: 'Slagalica', href: '#/slagalica' },
   { e: '🧣', ime: 'Obuci Sovicu', href: '#/obuci' },
   { e: '🧹', ime: 'Spremi sobu', href: '#/soba' },
+  { e: '🐄', ime: 'Ko se krije?', href: '#/zvukovi' },
+  { e: '🐸', ime: 'Žabice pjevaju', href: '#/zabice' },
   { e: '🃏', ime: 'Parovi', href: '#/parovi' },
   { e: '👤', ime: 'Sjene', href: '#/sjene' },
   { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },
