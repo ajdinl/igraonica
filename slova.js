@@ -111,7 +111,7 @@ function pisanje() {
       potez++;
       idx = 0;
       crta = false;
-      if (potez < potezi.length) { pokaziStart(); reci(potezi.length > 1 ? `Sad broj ${BROJEVI[potez] || potez + 1}.` : ''); return; }
+      if (potez < potezi.length) { pokaziStart(); reci(`Sad ${['', 'druga', 'treća', 'četvrta'][potez] || 'sljedeća'} crta.`); return; }
       gotovSlovo();
     }
 
@@ -169,7 +169,7 @@ function pisanje() {
 const OBLICI_BOJE = [
   { id: 'krug', rod: 'm', ime: 'krug', ak: 'krug', svg: '<circle cx="50" cy="50" r="38"/>' },
   { id: 'kvadrat', rod: 'm', ime: 'kvadrat', ak: 'kvadrat', svg: '<rect x="14" y="14" width="72" height="72" rx="6"/>' },
-  { id: 'trokut', rod: 'm', ime: 'trokut', ak: 'trokut', svg: '<path d="M50 10 L90 86 L10 86 Z" stroke-linejoin="round"/>' },
+  { id: 'trokut', rod: 'm', ime: 'trougao', ak: 'trougao', svg: '<path d="M50 10 L90 86 L10 86 Z" stroke-linejoin="round"/>' },
   { id: 'srce', rod: 's', ime: 'srce', ak: 'srce', svg: '<path d="M50 86 C 18 64 8 46 14 30 C 20 14 42 12 50 28 C 58 12 80 14 86 30 C 92 46 82 64 50 86 Z"/>' },
   { id: 'zvijezda', rod: 'z', ime: 'zvijezda', ak: 'zvijezdu', svg: '<path d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z" stroke-linejoin="round"/>' },
   { id: 'pravougaonik', rod: 'm', ime: 'pravougaonik', ak: 'pravougaonik', svg: '<rect x="8" y="26" width="84" height="48" rx="5"/>' },

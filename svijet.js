@@ -37,13 +37,15 @@ function vodic(tekst, klasa = '') {
     <div class="oblacic"><p>${html(tekst)}</p><button class="ponovi" aria-label="Ponovi pitanje">🔊</button></div>
   </div>`;
 }
-// S2: zvučnik u oblačiću uvijek ponovi ono što piše u oblačiću.
+// S2: zvučnik u oblačiću radi isto što i dodir na Sovicu (svaki ekran zna šta treba ponoviti:
+// rečenicu priče, zvuk životinje, pitanje). Ako Sovice nema, pročita tekst oblačića.
 document.addEventListener('click', e => {
   const b = e.target.closest('.oblacic .ponovi');
   if (!b) return;
-  const p = b.parentElement.querySelector('p');
   skoci(b);
-  if (p) reci(p.textContent);
+  const m = b.closest('.vodic') && b.closest('.vodic').querySelector('.vodic-maskota');
+  const p = b.parentElement.querySelector('p');
+  if (m) m.click(); else if (p) reci(p.textContent);
 });
 
 function stanjeMaskote(stanje, ms = 1400) {

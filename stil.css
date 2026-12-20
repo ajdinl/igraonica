@@ -1833,3 +1833,5 @@ body.noc #pozadina { opacity: 0; transition: opacity 1s; }
 .oblici-komadi { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; }
 .oblik-komad { width: 92px; height: 92px; }
 .oblik-komad .oblik-svg { width: 80%; height: 80%; }
+.traka .oblacic { padding-right: 46px; }
+.traka .oblacic .ponovi { width: 32px; height: 32px; font-size: 15px; right: 6px; }
