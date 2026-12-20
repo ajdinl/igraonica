@@ -220,7 +220,7 @@ function slagalica() {
             radost();
             iskreNa(tabla, { broj: 16, daljina: 140 });
             kaziUOblacicu(t, c.ime + '!');
-            await reci(`${pohvala()} To je ${c.ime.toLowerCase()}.`);
+            await reci(`${pohvalaKratka()} To je ${c.ime.toLowerCase()}.`);
             if (!ziv()) return;
             await pauza(700);
             if (!ziv()) return;

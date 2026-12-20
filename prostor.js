@@ -284,7 +284,7 @@ function tackeDoTacke() {
       $$('.tacke i', t)[k].classList.add('puna');
       const Ime = veliko(O.ime);
       kaziUOblacicu(t, Ime + '!');
-      await reci(`${pohvala()} To je ${O.ime}!`);
+      await reci(`${pohvalaKratka()} To je ${O.ime}!`);
       if (!ziv()) return;
       await pauza(700);
       if (!ziv()) return;
@@ -374,7 +374,7 @@ function gdjeJe() {
       iskreNa(meta, { broj: 10, daljina: 60 });
       $$('.tacke i', t)[i].classList.add('puna');
       (async () => {
-        const recPohvale = `${pohvala()} ${veliko(p.nom)} je ${MJESTA_GDJE[m].gdje}.`;
+        const recPohvale = `${pohvalaKratka()} ${veliko(p.nom)} je ${MJESTA_GDJE[m].gdje}.`;
         kaziUOblacicu(t, `${veliko(p.nom)} je ${MJESTA_GDJE[m].gdje}.`);
         await reci(recPohvale);
         if (!ziv()) return;

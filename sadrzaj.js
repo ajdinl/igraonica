@@ -200,10 +200,17 @@ const SLOGOVI = [
 /* ---------- Mozgalice ---------- */
 
 const PAROVI_SPOJI = {
-  hrana: { ime: 'Ko šta jede?', pitaj: 'Spoji životinju sa hranom koju voli.', parovi: [
-    ['🐰', '🥕'], ['🐶', '🦴'], ['🐝', '🌸'], ['🐒', '🍌'], ['🐭', '🧀'], ['🐱', '🐟'], ['🐼', '🎋'], ['🐿️', '🌰']] },
-  zajedno: { ime: 'Šta ide zajedno?', pitaj: 'Spoji ono što ide zajedno.', parovi: [
-    ['🪥', '🦷'], ['🧦', '👟'], ['☂️', '🌧️'], ['🔑', '🚪'], ['✏️', '📒'], ['🥣', '🥄'], ['🧤', '❄️'], ['🪣', '🏖️']] },
+  // [lijevo, desno, ime lijevo, ime desno, rečenica kad se spoje]
+  hrana: { ime: 'Ko šta jede?', pitaj: 'Spoji životinju sa hranom koju voli.', pitajLijevo: ime => `Šta jede ${ime}?`, parovi: [
+    ['🐰', '🥕', 'zeko', 'mrkva', 'Zeko jede mrkvu.'], ['🐶', '🦴', 'pas', 'koska', 'Pas glođe kosku.'], ['🐝', '🌸', 'pčela', 'cvijet', 'Pčela pije sok iz cvijeta.'],
+    ['🐒', '🍌', 'majmun', 'banana', 'Majmun jede bananu.'], ['🐭', '🧀', 'miš', 'sir', 'Miš jede sir.'], ['🐱', '🐟', 'mačka', 'riba', 'Mačka jede ribu.'],
+    ['🐼', '🎋', 'panda', 'bambus', 'Panda jede bambus.'], ['🐿️', '🌰', 'vjeverica', 'lješnjak', 'Vjeverica jede lješnjak.'],
+    ['🐄', '🌿', 'krava', 'trava', 'Krava jede travu.'], ['🐔', '🌽', 'kokoška', 'kukuruz', 'Kokoška jede kukuruz.']] },
+  zajedno: { ime: 'Šta ide zajedno?', pitaj: 'Spoji ono što ide zajedno.', pitajLijevo: ime => `Šta ide uz ${ime}?`, parovi: [
+    ['🪥', '🦷', 'četkica', 'zubi', 'Četkicom peremo zube.'], ['🧦', '👟', 'čarape', 'patike', 'Prvo obujemo čarape, pa patike.'],
+    ['☂️', '🌧️', 'kišobran', 'kiša', 'Kišobran nosimo kad pada kiša.'], ['🔑', '🚪', 'ključ', 'vrata', 'Ključem otvaramo vrata.'],
+    ['✏️', '📒', 'olovka', 'sveska', 'Olovkom crtamo u svesku.'], ['🥣', '🥄', 'zdjela', 'kašika', 'Kašikom jedemo iz zdjele.'],
+    ['🧤', '❄️', 'rukavice', 'snijeg', 'Rukavice nosimo kad pada snijeg.'], ['🪣', '🏖️', 'kantica', 'plaža', 'Kanticu nosimo na plažu.']] },
 };
 
 // Linije za praćenje prstom (SVG 300x300): [putanja, početak, kraj, poruka]

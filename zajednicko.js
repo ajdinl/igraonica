@@ -188,7 +188,8 @@ if ('speechSynthesis' in window) {
 function reci(tekst, { prekini = true, brzina } = {}) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !tekst) return res();
-    if (prekini) speechSynthesis.cancel();
+    let cekaj = 0;
+    if (prekini && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); cekaj = 90; }
     const u = new SpeechSynthesisUtterance(tekst);
     u.lang = glas ? glas.lang : 'hr-HR';
     if (glas) u.voice = glas;
@@ -206,8 +207,9 @@ function reci(tekst, { prekini = true, brzina } = {}) {
     };
     u.onend = kraj;
     u.onerror = kraj;
-    setTimeout(kraj, 1800 + tekst.length * 120 / u.rate);
-    speechSynthesis.speak(u);
+    setTimeout(kraj, 1800 + cekaj + tekst.length * 120 / u.rate);
+    if (!cekaj) speechSynthesis.speak(u);
+    else setTimeout(() => { if (moj === reci.broj) speechSynthesis.speak(u); else kraj(); }, cekaj);
   });
 }
 reci.broj = 0;
@@ -215,18 +217,25 @@ const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel()
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 const pohvala = () => nasumicno(POHVALE);
+// Uz riječ ili rečenicu: "Bravo, trešnje!" umjesto "Svaka čast! trešnje."
+const pohvalaSa = rijec => `${nasumicno(['Bravo', 'Tako je', 'Super', 'Da'])}, ${rijec}!`;
+const pohvalaKratka = () => nasumicno(['Bravo!', 'Super!', 'Tako je!']);
 
 // iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
-document.addEventListener('pointerdown', function otkljucaj() {
+// Na iPhoneu je pravi gest tek kraj dodira (touchend) ili klik, zato se pokušava na sve tri.
+const GESTOVI = ['pointerdown', 'touchend', 'click'];
+function otkljucaj(e) {
   audio();
   muzika.start();
-  if ('speechSynthesis' in window) {
+  if ('speechSynthesis' in window && !speechSynthesis.speaking) {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
+    u.lang = glas ? glas.lang : 'hr-HR';
     speechSynthesis.speak(u);
   }
-  document.removeEventListener('pointerdown', otkljucaj);
-}, { once: true });
+  if (e.type !== 'pointerdown') GESTOVI.forEach(g => document.removeEventListener(g, otkljucaj, true));
+}
+GESTOVI.forEach(g => document.addEventListener(g, otkljucaj, true));
 
 /* ---------- Snimanje vlastitog glasa ---------- */
 

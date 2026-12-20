@@ -435,7 +435,11 @@ function spoji(id) {
   function odaberi(b) {
     $$('.opcija.izabrano', t).forEach(x => x.classList.remove('izabrano'));
     izabran = b;
-    if (b) { b.classList.add('izabrano'); zvuk.podigni(); }
+    if (b) {
+      b.classList.add('izabrano'); zvuk.podigni();
+      const p = parovi[b.dataset.i];
+      if (p[2]) reci(b.dataset.strana === 'l' ? `${veliko(p[2])}. ${s.pitajLijevo(p[2])}` : veliko(p[3]) + '.');
+    }
   }
   function pokusaj(a, b) {
     odaberi(null);
@@ -446,8 +450,9 @@ function spoji(id) {
       nacrtaj();
       zvuk.tacno(); radost();
       iskreNa(l, { broj: 8, daljina: 60 }); iskreNa(d, { broj: 8, daljina: 60 });
-      if (spojeni.length === parovi.length) setTimeout(() => zavrsi(t, { kljuc: 'spoji', nazad: '#/igre', ponovo: () => pokreni(() => spoji(id)) }), 1200);
-      else reci(pohvala());
+      const rec = parovi[l.dataset.i][4];
+      if (spojeni.length === parovi.length) reci(rec || pohvala()).then(() => setTimeout(() => { if (t.isConnected && $('.spoji', t)) zavrsi(t, { kljuc: 'spoji', nazad: '#/igre', ponovo: () => pokreni(() => spoji(id)) }); }, 400));
+      else reci(rec ? `${pohvalaKratka()} ${rec}` : pohvala());
     } else {
       nacrtaj();
       skoci(b, 'pogresno-kratko');

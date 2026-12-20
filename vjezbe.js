@@ -55,7 +55,7 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
     $$('.tacke i', t)[i].classList.add('puna');
     const p = pitanja[i];
     if (p.poslije) await p.poslije(b, vrh);
-    else await reci(pohvala() + (o.rijec ? ' ' + o.rijec + '.' : ''));
+    else await reci(o.rijec ? pohvalaSa(o.rijec) : pohvala());
     if (!ziv()) return;
     await pauza(350);
     if (!ziv()) return;
@@ -129,7 +129,7 @@ function prviGlasKviz() {
       pitaj: `Šta počinje kao ${primjer.r}?`,
       prikaz: `<div class="prvi-glas"><span class="veliko-slovo">${S}</span><span class="primjer">${primjer.e}</span></div>`,
       opcije: [{ e: odgovor.e, tacno: true, rijec: odgovor.r }, ...drugi.map(x => ({ e: x.e, rijec: x.r }))],
-      poslije: () => reci(`${pohvala()} ${primjer.r}, ${odgovor.r}.`),
+      poslije: () => reci(`${pohvalaKratka()} ${primjer.r}, ${odgovor.r}.`),
     };
   });
   kviz({ nazad: '#/glasovi-sve', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });
@@ -147,7 +147,7 @@ function sjene() {
       pitaj: 'Čija je ovo sjena?',
       prikaz: `<div class="sjena">${cilj[0]}</div>`,
       opcije: [{ e: cilj[0], tacno: true, rijec: cilj[1] }, ...ostali.map(([e, r]) => ({ e, rijec: r }))],
-      poslije: (b, vrh) => { $('.sjena', vrh).classList.add('otkrivena'); return reci(pohvala() + ' ' + cilj[1] + '.'); },
+      poslije: (b, vrh) => { $('.sjena', vrh).classList.add('otkrivena'); return reci(pohvalaSa(cilj[1])); },
     };
   });
   kviz({ nazad: '#/igre', naslov: 'Sjene', kljuc: 'sjene', pitanja, ponovo: () => pokreni(sjene) });
@@ -192,7 +192,7 @@ function nePripada() {
       pitaj: 'Šta ne pripada ovdje?',
       kolone: 2,
       opcije: [{ e: uljez[0], tacno: true, rijec: uljez[1] }, ...tri.map(([e, r]) => ({ e, rijec: r }))],
-      poslije: () => reci(`${pohvala()} ${uljez[1]}. ${a.nije.replace('To nije', 'Ovo nije')}`),
+      poslije: () => reci(`${pohvalaSa(uljez[1])} ${a.nije.replace('To nije', 'Ovo nije')}`),
     };
   });
   kviz({ nazad: '#/igre', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });
