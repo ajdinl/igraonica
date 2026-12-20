@@ -34,9 +34,17 @@ function maskota(klasa = '') {
 function vodic(tekst, klasa = '') {
   return `<div class="vodic ${klasa}">
     <button class="vodic-maskota" aria-label="Ponovi">${maskota()}</button>
-    <div class="oblacic"><p>${html(tekst)}</p></div>
+    <div class="oblacic"><p>${html(tekst)}</p><button class="ponovi" aria-label="Ponovi pitanje">🔊</button></div>
   </div>`;
 }
+// S2: zvučnik u oblačiću uvijek ponovi ono što piše u oblačiću.
+document.addEventListener('click', e => {
+  const b = e.target.closest('.oblacic .ponovi');
+  if (!b) return;
+  const p = b.parentElement.querySelector('p');
+  skoci(b);
+  if (p) reci(p.textContent);
+});
 
 function stanjeMaskote(stanje, ms = 1400) {
   document.body.classList.add(stanje);

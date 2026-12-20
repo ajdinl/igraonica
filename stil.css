@@ -1772,3 +1772,64 @@ body.noc #pozadina { opacity: 0; transition: opacity 1s; }
 .raz-brojac i { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #D8E4EE; }
 .raz-brojac i.puna { background: var(--paradajz); box-shadow: none; }
 .sup-karta:has(.sup-nebo)::after, .sup-karta:has(.sup-balon)::after { display: none; }
+
+/* ================= v21: ime djeteta ================= */
+.ime-red { display: flex; gap: 10px; align-items: center; }
+.ime-red input {
+  flex: 1; min-width: 0; font: inherit; font-size: 18px; font-weight: 700; padding: 10px 14px;
+  border-radius: 14px; border: 2px solid #C9D9E4; background: #fff; color: var(--tinta);
+}
+.ime-red input:focus { outline: none; border-color: var(--more); }
+
+/* ================= v21: zvučnik u oblačiću ================= */
+.oblacic { padding-right: 52px; }
+.oblacic .ponovi {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; border-radius: 50%; font-size: 18px; line-height: 1;
+  display: grid; place-items: center; background: #EEF5FB; box-shadow: 0 3px 0 #C9D9E4;
+}
+.oblacic .ponovi:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 #C9D9E4; }
+.oblacic .ponovi.skoci { animation: none; }
+
+/* ================= v21: Pišemo slova ================= */
+.pisanje-ekran .tijelo { gap: 10px; }
+.pisanje-karta {
+  position: relative; aspect-ratio: 1; width: min(100%, 50vh); align-self: center; border-radius: 34px;
+  background: #fff; box-shadow: 0 7px 0 #C9D9E4, 0 14px 24px rgb(35 48 74 / 0.1);
+  background-image: linear-gradient(transparent 49.5%, #EAF1F7 49.5% 50.5%, transparent 50.5%);
+}
+.pisanje-svg { width: 100%; height: 100%; display: block; touch-action: none; overflow: visible; }
+.p-staza { fill: none; stroke: #E4EDF4; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.p-vodilja { fill: none; stroke: #B9CCDB; stroke-width: 1.2; stroke-dasharray: 2 3; stroke-linecap: round; }
+.p-gotovo { fill: none; stroke: var(--boja); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.pisanje-karta.gotovo .p-gotovo { stroke: url(#duga-slovo); }
+.p-start circle { fill: #2EAA4F; stroke: #fff; stroke-width: 2; }
+.p-start .p-strelica { fill: #fff; }
+.p-start:not(.crta) circle { animation: zove-tacka 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes zove-tacka { 50% { transform: scale(1.35); } }
+.p-start.zove-start circle { animation: zove-tacka 300ms ease-in-out 3; }
+.p-broj { font-size: 8px; font-weight: 900; fill: #2EAA4F; text-anchor: middle; dominant-baseline: middle; }
+.p-slika {
+  position: absolute; right: 6%; bottom: 5%; font-size: 64px; line-height: 1; transform: scale(0);
+  transition: transform 450ms cubic-bezier(.3,1.6,.5,1) 150ms; filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.2));
+}
+.pisanje-karta.gotovo .p-slika { transform: scale(1); }
+
+/* ================= v21: Oblici i boje ================= */
+.oblici-ekran .tijelo { gap: 12px; overflow: visible; }
+.oblik-svg { width: 74%; height: 74%; display: block; filter: drop-shadow(0 5px 3px rgb(0 0 0 / 0.12)); }
+.oblici-opcije { margin-top: auto; margin-bottom: auto; }
+.oblici-opcije[data-kolone="2"] { padding: 0 6%; }
+.rupice {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 18px; border-radius: 30px;
+  background: linear-gradient(#E6B47A, #D29F5E); box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.3), 0 7px 0 #A8743A;
+}
+.rupice[data-n="3"] { grid-template-columns: repeat(3, 1fr); }
+.rupica { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 20px; transition: background 120ms; }
+.rupica.iznad { background: rgb(255 255 255 / 0.3); }
+.oblik-svg.rupa { filter: drop-shadow(0 -3px 0 rgb(0 0 0 / 0.25)); opacity: 0.75; }
+.u-rupi { position: absolute; inset: 0; display: grid; place-items: center; animation: iskoci-kutija 250ms ease-out; }
+.u-rupi .oblik-svg { width: 74%; height: 74%; }
+.oblici-komadi { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; }
+.oblik-komad { width: 92px; height: 92px; }
+.oblik-komad .oblik-svg { width: 80%; height: 80%; }

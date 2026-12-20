@@ -33,6 +33,7 @@ const NAZIVI = {
   oponasaj: 'Oponašaj zvukove', koliko: 'Koliko puta (brojanje zvukova)', sviranje: 'Naučena pjesmica',
   lavirint: 'Lavirint', tacke: 'Tačka do tačke', gdje: 'Gdje je (prijedlozi)',
   suprotnosti: 'Suprotnosti', redoslijed: 'Šta ide prvo (redoslijed)', razlike: 'Pronađi razlike',
+  pisanje: 'Pišemo slova', oblici: 'Oblici i boje',
 };
 function nazivVjezbe(k) {
   if (NAZIVI[k]) return NAZIVI[k];
@@ -53,6 +54,14 @@ function roditelji() {
       <p>${Object.entries(PUT).map(([d, P]) => { const z = zvjezdiceDijela(d); return `${P.ime}: ${Object.keys(z).length} od ${P.nivoi.length} nivoa, ${Object.values(z).reduce((a, b) => a + b, 0)} zvjezdica`; }).join('<br>')}</p>
       ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${v}×</td></tr>`).join('')}</table>`
         : '<p class="tiho">Još nema urađenih vježbi.</p>'}
+    </section>
+    <section class="kartica">
+      <h3>Ime djeteta</h3>
+      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu.</p>
+      <div class="ime-red">
+        <input id="ime-djeteta" type="text" maxlength="20" autocomplete="off" placeholder="npr. Raja" value="${html(postavke.ime || '')}">
+        <button class="tekst-dugme" id="spremi-ime">Spremi</button>
+      </div>
     </section>
     <section class="kartica">
       <h3>Glas</h3>
@@ -101,6 +110,14 @@ function roditelji() {
     zvuk.tacno();
   }));
   $('#probaj-glas', t).addEventListener('click', () => reci('Zdravo! Hajde da se igramo.'));
+  const spremiIme = () => {
+    postavke.ime = $('#ime-djeteta', t).value.trim().slice(0, 20);
+    spremiPostavke();
+    $('#ime-djeteta', t).blur();
+    reci(postavke.ime ? `Zdravo, ${postavke.ime}! Drago mi je.` : 'Ime je obrisano.');
+  };
+  $('#spremi-ime', t).addEventListener('click', spremiIme);
+  $('#ime-djeteta', t).addEventListener('keydown', e => { if (e.key === 'Enter') spremiIme(); });
   $('#obrisi-napredak', t).addEventListener('click', () => {
     if (!confirm('Obrisati sve zvjezdice, naljepnice i statistiku?')) return;
     napredak.zvjezdice = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
@@ -110,10 +127,15 @@ function roditelji() {
 
 /* ---------- Početni ekran ---------- */
 
-const POZDRAVI = ['Zdravo! Ja sam Sovica. Šta ćemo danas igrati?', 'Hajde da se igramo!', 'Izaberi igru!'];
+function pozdravi(prvi) {
+  const i = imeDjeteta(), sat = new Date().getHours();
+  const dobar = sat < 10 ? 'Dobro jutro' : sat >= 18 ? 'Dobro veče' : 'Zdravo';
+  if (prvi) return i ? `${dobar}, ${i}! Ja sam Sovica. Šta ćemo danas igrati?` : `${dobar}! Ja sam Sovica. Šta ćemo danas igrati?`;
+  return nasumicno(i ? [`Hajde da se igramo, ${i}!`, `${i}, izaberi igru!`, `Šta ćemo sad, ${i}?`] : ['Hajde da se igramo!', 'Izaberi igru!']);
+}
 function pocetna() {
   prikazi('pocetna');
-  const tekst = $('.pocetna-vodic').dataset.bio ? nasumicno(POZDRAVI.slice(1)) : POZDRAVI[0];
+  const tekst = pozdravi(!$('.pocetna-vodic').dataset.bio);
   $('.pocetna-vodic').dataset.bio = '1';
   $('.pocetna-vodic').innerHTML = vodic(tekst, 'veliki');
   $('.pocetna-vodic .vodic-maskota').addEventListener('click', () => { radost(); reci(tekst); });
@@ -177,6 +199,8 @@ const RUTE = {
   redoslijed: redoslijedIgra,
   razlike: razlike,
   'laku-noc': lakuNoc,
+  pisanje: pisanje,
+  oblici: obliciIgra,
   sjene: sjene,
   spoji: spoji,
   'pronadji-sve': pronadjiSve,

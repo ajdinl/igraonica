@@ -208,6 +208,7 @@ const LAKU_NOC = [
   'Duboko udahni, i polako izdahni.',
   'Laku noć. Lijepo sanjaj.',
 ];
+const lakuNocTekst = () => LAKU_NOC.map((r, n) => (n === LAKU_NOC.length - 1 && imeDjeteta() ? `Laku noć, ${imeDjeteta()}. Lijepo sanjaj.` : r));
 
 const uspavanka = {
   svira: false, tajmer: null, kraj: 0, izlaz: null, korak: 0, sljedeca: 0,
@@ -305,7 +306,7 @@ function lakuNoc() {
     const moje = ++citanje;
     if (!uspavanka.svira) { uspavanka.start(4); muz.classList.add('ukljuceno'); }
     pricaB.classList.add('ukljuceno');
-    for (const r of LAKU_NOC) {
+    for (const r of lakuNocTekst()) {
       if (!ziv() || moje !== citanje) return;
       tekst.textContent = r;
       tekst.classList.remove('vidi'); void tekst.offsetWidth; tekst.classList.add('vidi');

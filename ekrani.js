@@ -23,6 +23,7 @@ function glasoviMeni() {
       { e: '🔤', ime: 'Prvi glas', href: '#/prvi-glas', boja: 'var(--sljiva)' },
       { e: '👏', ime: 'Slogovi', href: '#/slogovi', boja: 'var(--trava)' },
       { e: '🐮', ime: 'Oponašaj', href: '#/oponasaj', boja: 'var(--narandza)' },
+      { e: '✏️', ime: 'Pišemo slova', href: '#/pisanje', boja: 'var(--more)' },
     ],
   });
 }
@@ -341,6 +342,7 @@ const MOZGALICE = [
   { e: '✍️', ime: 'Tačka do tačke', href: '#/tacke' },
   { e: '🌅', ime: 'Šta ide prvo?', href: '#/redoslijed' },
   { e: '🔎', ime: 'Razlike', href: '#/razlike' },
+  { e: '🔺', ime: 'Oblici i boje', href: '#/oblici' },
   { e: '🃏', ime: 'Parovi', href: '#/parovi' },
   { e: '👤', ime: 'Sjene', href: '#/sjene' },
   { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },

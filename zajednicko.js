@@ -216,10 +216,13 @@ reci.broj = 0;
 const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); muzika.prilagodi(); };
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
-const pohvala = () => nasumicno(POHVALE);
+// Ime djeteta (upisuje se u dijelu za roditelje). Sovica ga ponekad doda u pohvalu.
+const imeDjeteta = () => (postavke.ime || '').trim();
+const saImenom = () => imeDjeteta() && Math.random() < 0.35;
+const pohvala = () => (saImenom() ? `${nasumicno(['Bravo', 'Super', 'Odlično'])}, ${imeDjeteta()}!` : nasumicno(POHVALE));
 // Uz riječ ili rečenicu: "Bravo, trešnje!" umjesto "Svaka čast! trešnje."
 const pohvalaSa = rijec => `${nasumicno(['Bravo', 'Tako je', 'Super', 'Da'])}, ${rijec}!`;
-const pohvalaKratka = () => nasumicno(['Bravo!', 'Super!', 'Tako je!']);
+const pohvalaKratka = () => (saImenom() ? `Bravo, ${imeDjeteta()}!` : nasumicno(['Bravo!', 'Super!', 'Tako je!']));
 
 // iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
 // Na iPhoneu je pravi gest tek kraj dodira (touchend) ili klik, zato se pokušava na sve tri.

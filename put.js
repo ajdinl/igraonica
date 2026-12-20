@@ -20,6 +20,7 @@ const PUT = {
       N('👂', 1, kolikoPuta), N('🎹', 1, sviranjeNivo), N('👂', 2, kolikoPuta), N('🎹', 2, sviranjeNivo), N('👂', 3, kolikoPuta), N('🎹', 3, sviranjeNivo),
       N('🌀', 1, lavirint), N('✍️', 1, tackeDoTacke), N('🌀', 2, lavirint), N('✍️', 2, tackeDoTacke), N('🌀', 3, lavirint), N('✍️', 3, tackeDoTacke),
       N('🌅', 1, redoslijedIgra), N('🔎', 1, razlike), N('🌅', 2, redoslijedIgra), N('🔎', 2, razlike), N('🌅', 3, redoslijedIgra), N('🔎', 3, razlike),
+      N('🔺', 1, obliciIgra), N('🔺', 2, obliciIgra), N('🔺', 3, obliciIgra),
     ],
   },
   rijeci: {
@@ -50,6 +51,7 @@ const PUT = {
       ...['Lj', 'Nj', 'Dž'].map(g => N(`<b class="nivo-slovo dva">${g}</b>`, 1, () => glasVjezba(g))),
       N('🔤', 3, prviGlasKviz),
       N('🐮', 1, oponasaj), N('🐮', 2, oponasaj), N('🐮', 3, oponasaj),
+      N('✏️', 1, pisanje), N('✏️', 2, pisanje), N('✏️', 3, pisanje),
     ],
   },
   price: {
