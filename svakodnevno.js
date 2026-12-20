@@ -106,7 +106,7 @@ const REDOSLIJEDI = [
   { id: 'biljka', ime: 'Biljka raste', e: '🌱', koraci: [['🌰', 'posadimo sjeme'], ['🌱', 'izraste klica'], ['🌿', 'naraste biljka'], ['🌻', 'procvjeta cvijet']] },
   { id: 'pile', ime: 'Pile', e: '🐣', koraci: [['🥚', 'je jaje'], ['🐣', 'se izleže pile'], ['🐥', 'pile raste'], ['🐔', 'postane kokoška']] },
   { id: 'kisa', ime: 'Kiša', e: '🌧️', koraci: [['☁️', 'dođu oblaci'], ['🌧️', 'pada kiša'], ['🌈', 'izađe duga']] },
-  { id: 'snjegovic', ime: 'Snjegović', e: '⛄', koraci: [['🌨️', 'pada snijeg'], ['⛄', 'napravimo snjegovića'], ['☀️', 'izađe sunce'], ['💧', 'snjegović se otopi']] },
+  { id: 'snjegovic', ime: 'Snjegović', e: '⛄', koraci: [['🌨️', 'pada snijeg'], ['⛄', 'napravimo snjegovića'], ['☀️', 'izađe sunce'], ['💧', 'se snjegović otopi']] },
   { id: 'ruke', ime: 'Peremo ruke', e: '🧼', koraci: [['🚰', 'pustimo vodu'], ['🧼', 'uzmemo sapun'], ['👐', 'trljamo ruke'], ['🧻', 'obrišemo ruke']] },
   { id: 'kolac', ime: 'Kolač', e: '🎂', koraci: [['🥚', 'uzmemo jaja i brašno'], ['🥣', 'sve izmiješamo'], ['♨️', 'pečemo u rerni'], ['🎂', 'jedemo kolač']] },
 ];
@@ -148,9 +148,9 @@ function redoslijedIgra() {
           return false;
         }
         el.dataset.zakljucano = '1';
+        meta.classList.add('puno'); // odmah, da brzi sljedeći dodir ne ode u isto mjesto
         await pristani(klon, meta.getBoundingClientRect());
         el.classList.add('spremljeno');
-        meta.classList.add('puno');
         meta.insertAdjacentHTML('beforeend', `<span class="red-em">${koraci[j][0]}</span>`);
         zvuk.pop();
         iskreNa(meta, { broj: 8, daljina: 50 });
@@ -222,12 +222,16 @@ const uspavanka = {
       this.svira = true; this.korak = 0;
       this.sljedeca = a.currentTime + 0.3;
       this.kraj = a.currentTime + minuta * 60;
+      // Ekran ostaje upaljen dok svira uspavanka (iOS 16.4+).
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { this.budan = l; }).catch(() => {}); } catch (e) {}
       this.zakazi();
     } catch (e) {}
   },
   zakazi() {
     if (!this.svira) return;
     const a = audio(), OTK = 0.62;
+    // Poslije zaključanog ekrana ne sviraj propuštene note odjednom.
+    if (this.sljedeca < a.currentTime) this.sljedeca = a.currentTime + 0.1;
     while (this.sljedeca < a.currentTime + 1) {
       const [m, d] = USPAVANKA[this.korak % USPAVANKA.length];
       if (m) {
@@ -262,7 +266,8 @@ const uspavanka = {
     this.svira = false;
     clearTimeout(this.tajmer);
     const g = this.izlaz;
-    try { g.gain.setTargetAtTime(0.0001, audio().currentTime, polako / 3); setTimeout(() => g.disconnect(), polako * 1000 + 500); } catch (e) {}
+    try { if (this.budan) { this.budan.release(); this.budan = null; } } catch (e) {}
+    try { const sad = audio().currentTime; g.gain.cancelScheduledValues(sad); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), sad); g.gain.setTargetAtTime(0.0001, sad, polako / 3); setTimeout(() => g.disconnect(), polako * 1000 + 500); } catch (e) {}
     if (uspavanka.kadStane) uspavanka.kadStane();
   },
 };
@@ -315,14 +320,6 @@ function lakuNoc() {
     ton(hz([72, 76, 79, 84, 88][n % 5]), hz([72, 76, 79, 84, 88][n % 5]), 0.8, 'sine', 0.08);
   }));
   $('.noc-sovica', t).addEventListener('click', () => reci('Psst. Sovica spava.', { brzina: 0.7 }));
-  // Izlaz: ugasi uspavanku i noćni izgled.
-  const stani = setInterval(() => {
-    if (ziv()) return;
-    clearInterval(stani);
-    citanje++;
-    uspavanka.stop();
-    document.body.classList.remove('noc');
-  }, 400);
   reci('Vrijeme je za spavanje. Hoćeš uspavanku ili priču?', { brzina: 0.8 });
 }
 
@@ -348,7 +345,7 @@ function razlike() {
     const mjesta = promijesaj(Array.from({ length: 12 }, (_, i) => i)).slice(0, 8);
     const stvari = uzmi(S.stvari, 8);
     const predmeti = mjesta.map((m, i) => ({
-      e: stvari[i], x: 12 + (m % 4) * 25 + ((i * 7) % 7) - 3, y: 16 + Math.floor(m / 4) * 31 + ((i * 11) % 7) - 3, v: 40 + (i * 13) % 14,
+      e: stvari[i], x: 12 + (m % 4) * 25 + ((i * 7) % 7) - 3, y: 21 + Math.floor(m / 4) * 29 + ((i * 11) % 7) - 3, v: 40 + (i * 13) % 14,
     }));
     const zamjene = S.stvari.filter(x => !stvari.includes(x));
     const razl = uzmi(predmeti.map((_, i) => i), brojRazlika).map((i, n) => {
@@ -363,7 +360,7 @@ function razlike() {
       return `<span class="raz-stvar" style="left:${p.x}%;top:${p.y}%;font-size:${v}px">${e}</span>`;
     };
     const slika = druga => `<div class="raz-slika" data-druga="${druga ? 1 : 0}" style="background:${S.boja}">${predmeti.map((p, i) => prikaz(p, i, druga)).join('')}</div>`;
-    const poruka = `Slike nisu iste. Pronađi ${['', '', '', 'tri', 'četiri', 'pet'][brojRazlika]} razlike i dodirni ih.`;
+    const poruka = `Slike nisu iste. Pronađi ${['', '', '', 'tri razlike', 'četiri razlike', 'pet razlika'][brojRazlika]} i dodirni ih.`;
     t.innerHTML = `${tackeHtml(scene.length, k)}
       ${vodic(poruka)}
       <div class="raz-slike">${slika(false)}${slika(true)}</div>
@@ -373,12 +370,18 @@ function razlike() {
     const nadjene = new Set();
     $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
 
-    slike.forEach(sl => sl.addEventListener('pointerdown', e => {
-      if (gotovo) return;
+    let dole = null;
+    const udaljenost = (x, y, p) => Math.hypot(x - p.x, (y - p.y) * 0.6);
+    slike.forEach(sl => sl.addEventListener('pointerdown', e => { dole = [e.clientX, e.clientY]; }));
+    slike.forEach(sl => sl.addEventListener('pointerup', e => {
+      if (gotovo || !dole || Math.hypot(e.clientX - dole[0], e.clientY - dole[1]) > 12) return;
+      dole = null;
       const b = sl.getBoundingClientRect();
       const x = (e.clientX - b.left) / b.width * 100, y = (e.clientY - b.top) / b.height * 100;
-      // Pogodak: blizu mjesta razlike (u procentima slike, malo šire po visini jer je slika niža).
-      const r = razl.find(r => !nadjene.has(r.i) && Math.hypot((x - predmeti[r.i].x) * 1, (y - predmeti[r.i].y) * 0.6) < 11);
+      // Najbliža stvar ispod prsta; ako je to već pronađena razlika, ništa.
+      const najbliza = predmeti.map((p, i) => [i, udaljenost(x, y, p)]).sort((a, c) => a[1] - c[1])[0];
+      if (najbliza && najbliza[1] < 11 && nadjene.has(najbliza[0])) return;
+      const r = najbliza && najbliza[1] < 11 ? razl.find(q => q.i === najbliza[0]) : null;
       if (!r) {
         krivi++;
         if (krivi % 3 === 0) greska();

@@ -116,7 +116,7 @@ const muzika = {
     this.svira = false;
     clearTimeout(this.tajmer);
     const g = this.izlaz;
-    try { g.gain.setTargetAtTime(0.0001, audio().currentTime, 0.2); setTimeout(() => g.disconnect(), 1200); } catch (e) {}
+    try { const sad = audio().currentTime; g.gain.cancelScheduledValues(sad); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), sad); g.gain.setTargetAtTime(0.0001, sad, 0.2); setTimeout(() => g.disconnect(), 1200); } catch (e) {}
   },
   jacina() { return document.body.classList.contains('govori') ? JACINA_MUZIKE * 0.3 : JACINA_MUZIKE; },
   // Tiše dok Sovica govori, da se riječi jasno čuju.

@@ -193,6 +193,8 @@ function ruta() {
   const fn = RUTE[dijelovi[0]] || RUTE[''];
   if (dijelovi[0] !== 'nivo') igra.nivo = null;
   muzika.utisana = false;
+  // Izlaz iz Laku noć: odmah ugasi uspavanku i noćni izgled.
+  if (dijelovi[0] !== 'laku-noc') { uspavanka.stop(); document.body.classList.remove('noc'); }
   pokreni(() => fn(...dijelovi.slice(1)));
   if (!muzika.utisana) muzika.start();
 }
