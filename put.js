@@ -19,6 +19,7 @@ const PUT = {
       N('🐄', 1, zvukovi), N('🐸', 1, zabice), N('🐄', 2, zvukovi), N('🐸', 2, zabice), N('🐄', 3, zvukovi), N('🐸', 3, zabice),
       N('👂', 1, kolikoPuta), N('🎹', 1, sviranjeNivo), N('👂', 2, kolikoPuta), N('🎹', 2, sviranjeNivo), N('👂', 3, kolikoPuta), N('🎹', 3, sviranjeNivo),
       N('🌀', 1, lavirint), N('✍️', 1, tackeDoTacke), N('🌀', 2, lavirint), N('✍️', 2, tackeDoTacke), N('🌀', 3, lavirint), N('✍️', 3, tackeDoTacke),
+      N('🌅', 1, redoslijedIgra), N('🔎', 1, razlike), N('🌅', 2, redoslijedIgra), N('🔎', 2, razlike), N('🌅', 3, redoslijedIgra), N('🔎', 3, razlike),
     ],
   },
   rijeci: {
@@ -29,6 +30,7 @@ const PUT = {
       ...KATEGORIJE.map(k => ({ e: k.e, t: 3, kat: k.id })),
     ].map((x, i) => N(x.e, x.t, korak => (korak === 'igraj' ? pronadji(x.kat) : upoznaj(x.kat, `#/nivo/rijeci/${i + 1}/igraj`)))).concat([
       N('📦', 1, gdjeJe), N('📦', 2, gdjeJe), N('📦', 3, gdjeJe),
+      N('⚖️', 1, suprotnosti), N('⚖️', 2, suprotnosti), N('⚖️', 3, suprotnosti),
     ]),
   },
   glasovi: {

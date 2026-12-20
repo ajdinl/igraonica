@@ -9,7 +9,7 @@ const tackeHtml = (n, i) => `<div class="tacke">${Array.from({ length: n }, (_, 
 /* ========== Meniji ========== */
 
 function rijeciMeni() {
-  meni({ nazad: '#/rijeci', naslov: 'Riječi', pozdrav: 'Koje riječi učimo danas?', stavke: [...KATEGORIJE.map(k => ({ e: k.e, ime: k.ime, href: '#/rijeci/' + k.id })), { e: '📦', ime: 'Gdje je?', href: '#/gdje' }] });
+  meni({ nazad: '#/rijeci', naslov: 'Riječi', pozdrav: 'Koje riječi učimo danas?', stavke: [...KATEGORIJE.map(k => ({ e: k.e, ime: k.ime, href: '#/rijeci/' + k.id })), { e: '📦', ime: 'Gdje je?', href: '#/gdje' }, { e: '⚖️', ime: 'Suprotnosti', href: '#/suprotnosti' }] });
 }
 
 function priceMeni() {
@@ -339,6 +339,8 @@ const MOZGALICE = [
   { e: '🎹', ime: 'Sviraj', href: '#/sviraj' },
   { e: '🌀', ime: 'Lavirint', href: '#/lavirint' },
   { e: '✍️', ime: 'Tačka do tačke', href: '#/tacke' },
+  { e: '🌅', ime: 'Šta ide prvo?', href: '#/redoslijed' },
+  { e: '🔎', ime: 'Razlike', href: '#/razlike' },
   { e: '🃏', ime: 'Parovi', href: '#/parovi' },
   { e: '👤', ime: 'Sjene', href: '#/sjene' },
   { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },
