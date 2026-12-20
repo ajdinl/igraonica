@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#CFEAFB"/>
+  <g transform="translate(256 256)" stroke="#23304A" stroke-width="12" stroke-linejoin="round">
+    <g fill="#FF9A2E">
+      <path d="M-40 -150 L0 -215 L40 -150 Z"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(45)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(90)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(135)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(180)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(225)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(270)"/>
+      <path d="M-40 -150 L0 -215 L40 -150 Z" transform="rotate(315)"/>
+    </g>
+    <circle r="140" fill="#FFD93B"/>
+    <circle cx="-48" cy="-24" r="15" fill="#23304A" stroke="none"/>
+    <circle cx="48" cy="-24" r="15" fill="#23304A" stroke="none"/>
+    <path d="M-62 34 Q0 96 62 34" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

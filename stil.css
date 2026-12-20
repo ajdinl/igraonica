@@ -1,0 +1,235 @@
+:root {
+  --nebo: #CFEAFB;
+  --tinta: #23304A;
+  --papir: #FFFFFF;
+  --paradajz: #FF6B5B;
+  --suncokret: #FFC93C;
+  --trava: #4CC36F;
+  --more: #3C8CE7;
+  --sljiva: #A06CD5;
+  --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --sigurno-gore: env(safe-area-inset-top, 0px);
+  --sigurno-dole: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--nebo);
+  color: var(--tinta);
+  font-family: var(--font);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+.ekran {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--sigurno-gore) + 12px) 16px calc(var(--sigurno-dole) + 16px);
+  gap: 14px;
+}
+.ekran[hidden] { display: none; }
+
+/* Igračka-dugme: debela donja usna koja se utisne pri dodiru */
+.plocica, .dugme, .slicica {
+  --usna: 7px;
+  position: relative;
+  border-radius: 28px;
+  background: var(--boja, var(--papir));
+  box-shadow: 0 var(--usna) 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta));
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.plocica:active, .dugme:active, .slicica:active,
+.plocica.pritisnuto, .dugme.pritisnuto, .slicica.pritisnuto {
+  transform: translateY(calc(var(--usna) - 1px));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta));
+}
+
+/* Početna */
+.naslov {
+  margin: 8px 0 4px;
+  text-align: center;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+.plocice {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 18px;
+  padding-bottom: 8px;
+}
+.plocica {
+  --usna: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.18);
+}
+.plocica .ikona { font-size: 64px; line-height: 1; text-shadow: none; }
+.plocica.uskoro { opacity: 0.35; pointer-events: none; }
+
+/* Gornja traka */
+.traka { display: flex; align-items: center; gap: 8px; min-height: 60px; }
+.razmak { flex: 1; }
+.dugme.okruglo {
+  --usna: 5px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.dugme.okruglo[disabled] { opacity: 0.4; }
+
+/* Galerija bojanki */
+.galerija {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 4px 2px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.slicica { aspect-ratio: 1; padding: 10px; }
+.slicica { overflow: hidden; }
+.slicica svg { width: 100%; height: auto; aspect-ratio: 1; display: block; }
+
+/* Crtež (SVG ili canvas) */
+.platno-okvir { flex: 1; min-height: 0; display: grid; place-items: center; }
+.crtez {
+  width: min(100%, var(--max-h, 100%));
+  aspect-ratio: 1;
+  background: var(--papir);
+  border-radius: 28px;
+  box-shadow: 0 7px 0 #A9C7DA;
+  overflow: hidden;
+}
+#platno.crtez { width: 100%; height: 100%; aspect-ratio: auto; touch-action: none; }
+.crtez svg { width: 100%; height: 100%; display: block; touch-action: none; overflow: hidden; }
+
+svg .r { fill: #fff; stroke: var(--tinta); stroke-width: 4.5; stroke-linejoin: round; transition: fill 120ms; }
+svg .d { fill: var(--tinta); pointer-events: none; }
+svg .l { fill: none; stroke: var(--tinta); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.slicica svg .r, .slicica svg .l { stroke-width: 6; }
+
+/* Paleta */
+.paleta {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px 8px;
+  justify-items: center;
+  padding: 6px 8px 0;
+}
+.boja {
+  width: 100%;
+  max-width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--b);
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.18), 0 0 0 3px var(--nebo);
+  transition: transform 120ms ease-out, box-shadow 120ms;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.boja.izabrano {
+  transform: scale(1.18);
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.18), 0 0 0 3px var(--nebo), 0 0 0 7px var(--tinta);
+}
+.boja.gumica { background: #fff; }
+
+/* Debljina četke */
+.debljine { display: flex; gap: 6px; }
+.debljina {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.55);
+}
+.debljina i { width: var(--d); height: var(--d); border-radius: 50%; background: var(--tinta); }
+.debljina.izabrano { background: #fff; box-shadow: 0 0 0 4px var(--tinta); }
+
+/* Potvrda */
+.potvrda {
+  position: fixed;
+  inset: 0;
+  background: rgb(35 48 74 / 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.potvrda[hidden] { display: none; }
+.potvrda-kutija {
+  background: #fff;
+  border-radius: 32px;
+  padding: 26px 28px 32px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+}
+.potvrda-kutija p { margin: 0 0 22px; }
+.potvrda-dugmad { display: flex; gap: 22px; justify-content: center; }
+.dugme.veliko { width: 96px; height: 96px; font-size: 48px; color: #fff; font-weight: 900; }
+
+/* Konfete */
+.konfete { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.konfeta {
+  position: absolute;
+  top: -20px;
+  width: 14px;
+  height: 20px;
+  border-radius: 4px;
+  animation: pad var(--t, 1.8s) cubic-bezier(.25,.6,.5,1) forwards;
+}
+@keyframes pad {
+  to { transform: translate(var(--x, 0), 110vh) rotate(var(--r, 540deg)); }
+}
+.bravo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 96px;
+  animation: iskoci 1.6s ease-out forwards;
+}
+@keyframes iskoci {
+  0% { transform: scale(0.2); opacity: 0; }
+  20% { transform: scale(1.15); opacity: 1; }
+  30% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .konfeta { display: none; }
+  .plocica, .dugme, .slicica, .boja { transition: none; }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Igraonica">
+  <meta name="theme-color" content="#CFEAFB">
+  <title>Igraonica</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="ikone/ikona-180.png">
+  <link rel="icon" href="ikone/ikona-192.png">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+  <!-- Početna -->
+  <section id="pocetna" class="ekran">
+    <h1 class="naslov">Igraonica</h1>
+    <nav class="plocice">
+      <a class="plocica" href="#/bojanke" style="--boja:var(--paradajz)"><span class="ikona">🎨</span><span>Bojanka</span></a>
+      <a class="plocica" href="#/crtanje" style="--boja:var(--more)"><span class="ikona">🖍️</span><span>Crtanje</span></a>
+      <a class="plocica uskoro" style="--boja:var(--trava)"><span class="ikona">🗣️</span><span>Glasovi</span></a>
+      <a class="plocica uskoro" style="--boja:var(--sljiva)"><span class="ikona">🧩</span><span>Mozgalice</span></a>
+    </nav>
+  </section>
+
+  <!-- Izbor bojanke -->
+  <section id="bojanke" class="ekran" hidden>
+    <header class="traka">
+      <a class="dugme okruglo" href="#/" aria-label="Nazad">‹</a>
+    </header>
+    <div id="galerija" class="galerija"></div>
+  </section>
+
+  <!-- Bojanje -->
+  <section id="bojanje" class="ekran" hidden>
+    <header class="traka">
+      <a class="dugme okruglo" href="#/bojanke" aria-label="Nazad">‹</a>
+      <span class="razmak"></span>
+      <button class="dugme okruglo" id="bojanje-nazad" aria-label="Poništi">↶</button>
+    </header>
+    <div class="platno-okvir"><div id="crtez" class="crtez"></div></div>
+    <div class="paleta" data-za="bojanje"></div>
+  </section>
+
+  <!-- Slobodno crtanje -->
+  <section id="crtanje" class="ekran" hidden>
+    <header class="traka">
+      <a class="dugme okruglo" href="#/" aria-label="Nazad">‹</a>
+      <span class="razmak"></span>
+      <div class="debljine">
+        <button class="debljina" data-d="8" aria-label="Tanko"><i style="--d:8px"></i></button>
+        <button class="debljina izabrano" data-d="14" aria-label="Srednje"><i style="--d:16px"></i></button>
+        <button class="debljina" data-d="28" aria-label="Debelo"><i style="--d:26px"></i></button>
+      </div>
+      <span class="razmak"></span>
+      <button class="dugme okruglo" id="crtanje-nazad" aria-label="Poništi">↶</button>
+      <button class="dugme okruglo" id="crtanje-obrisi" aria-label="Obriši sve">🗑️</button>
+    </header>
+    <div class="platno-okvir"><canvas id="platno" class="crtez"></canvas></div>
+    <div class="paleta" data-za="crtanje"></div>
+  </section>
+
+  <!-- Potvrda brisanja -->
+  <div id="potvrda" class="potvrda" hidden>
+    <div class="potvrda-kutija">
+      <p>Obrisati crtež?</p>
+      <div class="potvrda-dugmad">
+        <button class="dugme veliko" id="potvrda-ne" style="--boja:var(--more)">✗</button>
+        <button class="dugme veliko" id="potvrda-da" style="--boja:var(--paradajz)">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="konfete" class="konfete" aria-hidden="true"></div>
+
+  <script src="crtezi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
