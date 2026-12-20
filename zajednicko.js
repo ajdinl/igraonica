@@ -29,6 +29,8 @@ const spremiPostavke = () => spremi('postavke', postavke);
    provjeravaju ziv() i prekidaju se kad dijete ode sa ekrana. */
 
 let sesija = 0;
+// Trenutna igra: nivo sa puta (ili null) i broj grešaka. pokreni() ih vraća na početak.
+const igra = { nivo: null, greske: 0 };
 function sesijaZiva() { const s = sesija; return () => s === sesija; }
 
 /* ---------- Zvuk ---------- */
@@ -257,6 +259,13 @@ const ZVJEZDICA_PO_NALJEPNICI = 3;
 const napredak = Object.assign({ zvjezdice: 0, vjezbe: {} }, ucitaj('napredak', {}));
 const brojNaljepnica = () => Math.min(NALJEPNICE.length, Math.floor(napredak.zvjezdice / ZVJEZDICA_PO_NALJEPNICI));
 
+// Težina 1 do 3. Na putu je zadaje nivo, inače raste s brojem odigranih puta.
+function tezina(kljuc, pragovi = [3, 8]) {
+  if (igra.nivo) return igra.nivo.tezina || 1;
+  const n = napredak.vjezbe[kljuc] || 0;
+  return n >= pragovi[1] ? 3 : n >= pragovi[0] ? 2 : 1;
+}
+
 function zabiljezi(kljuc) {
   napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
   spremi('napredak', napredak);
@@ -306,34 +315,55 @@ function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {
   return $('.tijelo', s);
 }
 
-// Meni sa pločicama: stavke = [{e, ime, href, boja}]
-function meni({ nazad, naslov, stavke, kolone = 2 }) {
-  const t = ekran({ nazad, naslov, klasa: 'meni-ekran' });
-  t.innerHTML = `<nav class="meni" style="--kolone:${kolone}">${stavke.map((x, i) => `
+// Meni sa pločicama: stavke = [{e, ime, href, boja}]. pozdrav = šta Sovica kaže na vrhu.
+function meni({ nazad, naslov, stavke, kolone = 2, pozdrav = '', klasa = '' }) {
+  const t = ekran({ nazad, naslov, klasa: 'meni-ekran ' + klasa });
+  t.innerHTML = `${pozdrav ? vodic(pozdrav) : ''}<nav class="meni" style="--kolone:${kolone}" data-kolone="${kolone}">${stavke.map((x, i) => `
     <a class="plocica mala" href="${x.href}" style="--boja:${x.boja || PALETA_MENIJA[i % PALETA_MENIJA.length]}">
-      <span class="ikona">${x.e}</span><span>${html(x.ime)}</span>
+      <span class="ikona">${x.e}</span><span class="ime">${html(x.ime)}</span>
     </a>`).join('')}</nav>`;
+  if (pozdrav) {
+    $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(pozdrav); });
+    reci(pozdrav);
+  }
   return t;
 }
 const PALETA_MENIJA = ['var(--paradajz)', 'var(--more)', 'var(--trava)', 'var(--sljiva)', 'var(--narandza)', 'var(--tirkiz)', 'var(--roza)', 'var(--suncokret-tamni)'];
 
-// Završni ekran vježbe: zvjezdica, eventualno naljepnica, dugmad Ponovo i Nazad.
+// Završni ekran vježbe: Sovica slavi, zvjezdice padnu na mjesto, dugmad Nazad, Ponovo (i Dalje na putu).
+const ZVIJEZDA = '<svg class="zv-svg" viewBox="0 0 100 100" aria-hidden="true"><path class="zv-t" d="M50 8 L62 36 L93 39 L69 59 L77 90 L50 74 L23 90 L31 59 L7 39 L38 36 Z"/><path class="zv-s" d="M41 41 L50 19 L55 35 Z"/></svg>';
+
 function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
-  const nova = nagrada(kljuc);
+  // Na putu: nivoGotov vrati { zvj: 1 do 3, nove: koliko novih zvjezdica, dalje: href sljedećeg nivoa }
+  const n = igra.nivo ? nivoGotov(igra.nivo, igra.greske) : null;
+  const osvojeno = n ? n.zvj : 1;
+  const dodati = n ? n.nove : 1;
+  let nova = null;
+  for (let k = 0; k < dodati; k++) nova = nagrada(k === 0 ? kljuc : null) || nova;
+  if (!dodati && kljuc) zabiljezi(kljuc);
   slavlje();
-  setTimeout(() => reci(pohvala()), 400);
-  tijelo.innerHTML = `<div class="kraj">
-      <div class="kraj-zvijezda">⭐</div>
-      <p class="kraj-plus">+1</p>
+  const rijec = n ? ['Bravo!', 'Bravo!', 'Super! Dvije zvjezdice!', 'Odlično! Tri zvjezdice!'][osvojeno] : pohvala();
+  setTimeout(() => reci(rijec), 500);
+  const mjesta = n ? 3 : 1;
+  if (n) nazad = n.mapa;
+  tijelo.innerHTML = `<div class="kraj ${n ? 'na-putu' : ''}">
+      <div class="kraj-zvijezde">${Array.from({ length: mjesta }, (_, k) => `<span class="kraj-zv ${k < osvojeno ? 'puna' : ''}" style="--k:${k}">${ZVIJEZDA}</span>`).join('')}</div>
+      <p class="kraj-plus">${dodati ? '+' + dodati + ' ⭐' : ''}</p>
+      <div class="kraj-sovica">${maskota('slavi')}</div>
       <div class="kraj-dugmad">
-        <a class="dugme veliko" href="${nazad}" style="--boja:var(--more)" aria-label="Nazad">‹</a>
-        <button class="dugme veliko" style="--boja:var(--trava)" aria-label="Ponovo">↻</button>
+        <a class="dugme veliko" href="${nazad}" style="--boja:var(--more)" aria-label="Nazad">${n ? '🗺️' : '‹'}</a>
+        <button class="dugme veliko ponovo" style="--boja:var(--narandza)" aria-label="Ponovo">↻</button>
+        ${n && n.dalje ? `<a class="dugme veliko dalje" href="${n.dalje}" style="--boja:var(--trava)" aria-label="Sljedeći nivo">›</a>` : ''}
       </div>
     </div>`;
-  $('.kraj button', tijelo).addEventListener('click', () => { zvuk.klik(); ponovo(); });
-  setTimeout(() => { if (tijelo.isConnected) letiZvijezda($('.kraj-zvijezda', tijelo)); }, 700);
+  $('.kraj .ponovo', tijelo).addEventListener('click', () => { zvuk.klik(); ponovo(); });
+  const zv = $$('.kraj-zv.puna', tijelo);
+  zv.forEach((z, k) => setTimeout(() => {
+    if (tijelo.isConnected) { zvuk.zvjezdica(); iskreNa(z, { broj: 8, daljina: 70 }); }
+  }, 500 + k * 400));
+  if (dodati) setTimeout(() => { if (tijelo.isConnected && zv.length) letiZvijezda(zv[zv.length - 1]); }, 800 + zv.length * 400);
   radost();
-  if (nova) setTimeout(() => pokaziNaljepnicu(nova), 1600);
+  if (nova) setTimeout(() => pokaziNaljepnicu(nova), 2000 + zv.length * 400);
 }
 
 // Dugi pritisak (npr. ulaz za roditelje)

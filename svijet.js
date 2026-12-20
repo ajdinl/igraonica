@@ -45,6 +45,14 @@ function stanjeMaskote(stanje, ms = 1400) {
 }
 const radost = () => { document.body.classList.remove('hmm'); stanjeMaskote('radost', 1500); };
 const hmm = () => stanjeMaskote('hmm', 1000);
+// Pogrešan odgovor: Sovica se zamisli, a greška se broji za zvjezdice na nivou.
+const greska = () => { igra.greske++; hmm(); };
+
+// Kratko "skoči" na elementu (ponovo pokreće CSS animaciju).
+function skoci(el, klasa = 'skoci') {
+  if (!el) return;
+  el.classList.remove(klasa); void el.offsetWidth; el.classList.add(klasa);
+}
 
 // Treptanje
 (function trepci() {

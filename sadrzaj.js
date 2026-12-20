@@ -42,7 +42,7 @@ const gdje = r => (MNOZINA.has(r) ? 'Gdje su ' : 'Gdje je ') + r + '?';
 const B = (boja, ime) => ({ boja, ime });
 
 const PRICE = [
-  { id: 'maca', ime: 'Maca', e: '🐱', scena: ['🧶', '🥛'], recenice: [
+  { id: 'maca', mjesto: 'kuca', ime: 'Maca', e: '🐱', scena: ['🧶', '🥛'], recenice: [
     ['Ovo je maca.'], ['Maca je narandžaste boje.'], ['Maca pije mlijeko.', 'tresi'], ['Maca se igra klupkom vune.', 'skoci'], ['Maca kaže mijau.']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐶', '🐱', '🐰'], t: 1 },
@@ -50,7 +50,7 @@ const PRICE = [
       { p: 'Šta maca pije?', o: ['🧃', '☕', '🥛'], t: 2 },
       { p: 'Čime se maca igra?', o: ['🧶', '🚗', '🪁'], t: 0 },
     ] },
-  { id: 'pas', ime: 'Pas', e: '🐶', scena: ['🦴', '🏠'], recenice: [
+  { id: 'pas', mjesto: 'dvoriste', ime: 'Pas', e: '🐶', scena: ['🦴', '🏠'], recenice: [
     ['Ovo je pas.'], ['Pas voli glodati kost.', 'tresi'], ['Pas čuva kuću.'], ['Pas veselo trči po dvorištu.', 'skoci'], ['Pas kaže av av.']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐷', '🐱', '🐶'], t: 2 },
@@ -58,7 +58,7 @@ const PRICE = [
       { p: 'Šta pas čuva?', o: ['🚗', '🏠', '🌳'], t: 1 },
       { p: 'Ko kaže av av?', o: ['🐮', '🐱', '🐶'], t: 2 },
     ] },
-  { id: 'kokoska', ime: 'Kokoška', e: '🐔', scena: ['🥚', '🌾'], recenice: [
+  { id: 'kokoska', mjesto: 'selo', ime: 'Kokoška', e: '🐔', scena: ['🥚', '🌾'], recenice: [
     ['Ovo je kokoška.'], ['Kokoška živi na selu.'], ['Kokoška nese jaja.', 'tresi'], ['Kokoška jede zrnje.'], ['Mladunče kokoške je pile.']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🦆', '🐔', '🐦'], t: 1 },
@@ -66,7 +66,7 @@ const PRICE = [
       { p: 'Šta kokoška jede?', o: ['🌾', '🐟', '🍕'], t: 0 },
       { p: 'Kako izgleda mladunče kokoške?', o: ['🐷', '🐣', '🐰'], t: 1 },
     ] },
-  { id: 'zaba', ime: 'Žaba', e: '🐸', scena: ['🪷', '🦟'], recenice: [
+  { id: 'zaba', mjesto: 'bara', ime: 'Žaba', e: '🐸', scena: ['🪷', '🦟'], recenice: [
     ['Ovo je žaba.'], ['Žaba je zelena.'], ['Žaba živi u bari.'], ['Žaba skače visoko.', 'skoci'], ['Žaba jede mušice.'], ['Žaba kaže kre kre.']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐢', '🐍', '🐸'], t: 2 },
@@ -74,7 +74,7 @@ const PRICE = [
       { p: 'Gdje žaba živi?', o: ['🏜️', '🪷', '🏔️'], t: 1 },
       { p: 'Šta žaba jede?', o: ['🦟', '🍰', '🥕'], t: 0 },
     ] },
-  { id: 'zeko', ime: 'Zeko', e: '🐰', scena: ['🥕', '🌳'], recenice: [
+  { id: 'zeko', mjesto: 'suma', ime: 'Zeko', e: '🐰', scena: ['🥕', '🌳'], recenice: [
     ['Ovo je zeko.'], ['Zeko ima duge uši.'], ['Zeko jede mrkvu.', 'tresi'], ['Zeko živi u šumi.'], ['Zeko brzo skače.', 'skoci']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐰', '🐭', '🐻'], t: 0 },
@@ -82,7 +82,7 @@ const PRICE = [
       { p: 'Gdje zeko živi?', o: ['🌊', '🏜️', '🌳'], t: 2 },
       { p: 'Koje je boje mrkva?', o: [B('#2F6FE0', 'plava'), B('#FF9A2E', 'narandžasta'), B('#9B5BD6', 'ljubičasta')], t: 1 },
     ] },
-  { id: 'ribica', ime: 'Ribica', e: '🐠', scena: ['🌊', '🫧'], recenice: [
+  { id: 'ribica', mjesto: 'more', ime: 'Ribica', e: '🐠', scena: ['🌊', '🫧'], recenice: [
     ['Ovo je ribica.'], ['Ribica živi u moru.'], ['Ribica brzo pliva.', 'plivaj'], ['Ribica je žuta i plava.'], ['Ribica nema noge.']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐦', '🐠', '🐢'], t: 1 },
@@ -90,7 +90,7 @@ const PRICE = [
       { p: 'Ko pliva u moru?', o: ['🐄', '🐿️', '🐠'], t: 2 },
       { p: 'Koje je boje ribica?', o: [B('#F2453D', 'crvena'), B('#2B2B2B', 'crna'), B('linear-gradient(90deg,#FFD93B 50%,#2F6FE0 50%)', 'žuta i plava')], t: 2 },
     ] },
-  { id: 'medo', ime: 'Medo', e: '🐻', scena: ['🍯', '🌲'], recenice: [
+  { id: 'medo', mjesto: 'suma', ime: 'Medo', e: '🐻', scena: ['🍯', '🌲'], recenice: [
     ['Ovo je medo.'], ['Medo je smeđi.'], ['Medo voli med.', 'tresi'], ['Medo živi u šumi.'], ['Zimi medo dugo spava.', 'spavaj']],
     pitanja: [
       { p: 'Koja je ovo životinja?', o: ['🐶', '🐻', '🐷'], t: 1 },
