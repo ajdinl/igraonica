@@ -1237,3 +1237,21 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 .ekran.ulaz-z { animation: ulaz-z 260ms cubic-bezier(.2,.8,.3,1); }
 @keyframes ulaz-n { from { opacity: 0; transform: translateX(44px); } }
 @keyframes ulaz-z { from { opacity: 0; transform: translateX(-44px); } }
+
+/* ================= v10: duga četkica i pečati ================= */
+.paleta[data-za="crtanje"] { grid-template-columns: repeat(8, 1fr); gap: 10px 6px; }
+.boja.duga { background: conic-gradient(#F2453D, #FF9A2E, #FFD93B, #4CC36F, #2F6FE0, #9B5BD6, #F2453D); }
+.boja.pecat { font-size: 24px; }
+.pecati {
+  display: flex; gap: 6px; overflow-x: auto; padding: 6px 8px;
+  background: rgb(255 255 255 / 0.7); border-radius: 22px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.pecati[hidden] { display: none; }
+.pecat-izbor {
+  flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
+  font-size: 28px; line-height: 1; display: grid; place-items: center;
+  background: #fff; box-shadow: 0 3px 0 #C9D9E4;
+  transition: transform 120ms;
+}
+.pecat-izbor.izabrano { transform: scale(1.15); box-shadow: 0 3px 0 #C9D9E4, 0 0 0 4px var(--tinta); }

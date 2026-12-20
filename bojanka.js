@@ -4,23 +4,50 @@
 
 const izabranaBoja = { bojanje: BOJE[0], crtanje: BOJE[6] };
 
+// Samo za crtanje: duga četkica i pečati (naljepnice koje se utisnu dodirom).
+const DUGA = { b: 'duga', ime: 'duga' };
+const PECAT = { b: 'pecat', ime: 'pečati' };
+const PECATI = ['⭐', '❤️', '🌸', '🦋', '🐞', '☀️', '🌈', '🐶', '🐱', '🚗', '🍎', '🎈'];
+let izabraniPecat = PECATI[0];
+
 function napraviPaletu(el) {
   const za = el.dataset.za;
   el.innerHTML = '';
-  BOJE.forEach(boja => {
+  const izbor = za === 'crtanje' ? [...BOJE, DUGA, PECAT] : BOJE;
+  izbor.forEach(boja => {
     const d = document.createElement('button');
-    d.className = 'boja' + (boja.b ? '' : ' gumica');
-    d.style.setProperty('--b', boja.b || '#fff');
+    d.className = 'boja' + (boja.b ? '' : ' gumica') + (boja === DUGA ? ' duga' : '') + (boja === PECAT ? ' pecat' : '');
+    d.style.setProperty('--b', boja.b && boja.b[0] === '#' ? boja.b : '#fff');
     d.setAttribute('aria-label', boja.ime);
     if (!boja.b) d.textContent = '🧽';
+    if (boja === PECAT) d.textContent = izabraniPecat;
     if (boja === izabranaBoja[za]) d.classList.add('izabrano');
     d.addEventListener('pointerdown', () => {
       izabranaBoja[za] = boja;
       $$('.boja', el).forEach(x => x.classList.toggle('izabrano', x === d));
       zvuk.klik();
-      reci(boja.ime);
+      if (za === 'crtanje') pokaziPecate(boja === PECAT);
+      reci(boja === PECAT ? 'Izaberi pečat i dodirni crtež.' : boja.ime);
     });
     el.appendChild(d);
+  });
+}
+
+function pokaziPecate(da) {
+  const r = $('.pecati');
+  r.hidden = !da;
+  if (!da || r.childElementCount) return;
+  PECATI.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pecat-izbor' + (p === izabraniPecat ? ' izabrano' : '');
+    b.textContent = p;
+    b.addEventListener('pointerdown', () => {
+      izabraniPecat = p;
+      $$('.pecat-izbor', r).forEach(x => x.classList.toggle('izabrano', x === b));
+      $('.boja.pecat').textContent = p;
+      zvuk.pop();
+    });
+    r.appendChild(b);
   });
 }
 $$('.paleta').forEach(napraviPaletu);
@@ -130,12 +157,33 @@ function velicinaPlatna() {
 function nacrtajPotez(p) {
   const w = platno.width, h = platno.width;
   const s = w / 360; // debljina je zadana za širinu od 360 px
+  const t = p.t;
+  if (p.s) { // pečat
+    ctx.font = `${p.d * s * 3.4}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.s, t[0][0] * w, t[0][1] * h);
+    return;
+  }
+  if (p.b === 'duga') { // svaki komadić poteza u drugoj boji
+    ctx.lineWidth = p.d * s;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < t.length; i++) {
+      const a = t[Math.max(0, i - 1)], b = t[i];
+      ctx.strokeStyle = ctx.fillStyle = `hsl(${(i * 7) % 360} 90% 55%)`;
+      ctx.beginPath();
+      ctx.moveTo(a[0] * w, a[1] * h);
+      ctx.lineTo(b[0] * w + 0.01, b[1] * h);
+      ctx.stroke();
+    }
+    return;
+  }
   ctx.strokeStyle = p.b || '#fff';
   ctx.fillStyle = p.b || '#fff';
   ctx.lineWidth = p.d * s * (p.b ? 1 : 1.8);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const t = p.t;
   if (t.length === 1) {
     ctx.beginPath();
     ctx.arc(t[0][0] * w, t[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
@@ -169,6 +217,16 @@ function tacka(e) {
 platno.addEventListener('pointerdown', e => {
   if (trenutni) return; // samo jedan prst
   e.preventDefault();
+  if (izabranaBoja.crtanje === PECAT) {
+    const [x, y] = tacka(e);
+    const p = { s: izabraniPecat, d: debljina, t: [[Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]] };
+    potezi.push(p);
+    spremi('crtanje2', potezi);
+    nacrtajSve();
+    zvuk.pop();
+    iskre(e.clientX, e.clientY, { broj: 6, daljina: 40, znakovi: ['✨'] });
+    return;
+  }
   platno.setPointerCapture(e.pointerId);
   trenutni = { b: izabranaBoja.crtanje.b, d: debljina, t: [tacka(e)], id: e.pointerId };
   nacrtajPotez(trenutni);

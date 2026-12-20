@@ -109,6 +109,14 @@ const SLAGALICE = {
   macka: { poz: '#E3F4FF', b: ['#FF9A2E', '#FFB25E', '#FFE6C4', '#FF9A2E', '#FF9A2E', '#FFB25E', '#FFE6C4', '#FFE6C4'] },
   leptir: { poz: '#DFF5D8', b: ['#9B5BD6', '#9B5BD6', '#FF8FC8', '#FF8FC8', '#FFD93B', '#FFD93B', '#FFFFFF', '#FFFFFF', '#6B4A2E', '#6B4A2E'] },
   sladoled: { poz: '#FFEAF4', b: ['#E8B464', '#FF8FC8', '#8B5A34', '#FFF3D6', '#F2453D'] },
+  sova: { poz: '#DDEFFF', b: ['#FFB23F', '#FFB23F', '#7462D4', '#7462D4', '#7462D4', '#7462D4', '#8C7AE6', '#F1ECFF', '#F8F5FF', '#F8F5FF', '#FFB23F'] },
+  zeko: { poz: '#DFF5D8', b: ['#F4F1F7', '#F4F1F7', '#FF9EC4', '#FF9EC4', '#FFFFFF', '#E6E0EC', '#FFFFFF', '#F4F1F7', '#F4F1F7', '#F4F1F7', '#4CC36F', '#FF9A2E'] },
+  kornjaca: { poz: '#CFF0FF', b: ['#8ED277', '#8ED277', '#8ED277', '#2EAA4F', '#FFC93C', '#9BDB4D', '#9BDB4D', '#9BDB4D', '#9BDB4D', '#9BDB4D', '#8ED277'] },
+  raketa: { poz: '#2B3A67', b: ['#FFD93B', '#FFD93B', '#FFD93B', '#FF9A2E', '#FFD93B', '#F2453D', '#F2453D', '#EAF1F8', '#F2453D', '#2F6FE0', '#7FD3F7', '#F2453D'] },
+  brod: { poz: '#CFEFFF', b: ['#FFD93B', '#8B5A34', '#FFF3D6', '#FFD1E6', '#F2453D', '#2F6FE0', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#7FD3F7'] },
+  gljiva: { poz: '#E3F4FF', b: ['#FFF3D6', '#F2453D', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFF3D6', '#FF9A2E', '#9BDB4D', '#FF8FC8', '#FF8FC8', '#FF8FC8', '#FF8FC8', '#FF8FC8', '#FFD93B'] },
+  drvo: { poz: '#CFEFFF', b: ['#7ACB5C', '#FFD93B', '#8B5A34', '#2EAA4F', '#F2453D', '#F2453D', '#F2453D', '#F2453D', '#F2453D', '#F2453D'] },
+  duga: { poz: '#BFE6FF', b: ['#FFD93B', '#F2453D', '#FFC93C', '#4CC36F', '#2F6FE0', '#FFFFFF', '#FFFFFF', '#7FD3F7', '#7FD3F7', '#7FD3F7', '#7FD3F7'] },
 };
 
 // Rub dijela slagalice od A do B. tip: 0 ravno, 1 ispupčenje prema van, -1 udubljenje.
