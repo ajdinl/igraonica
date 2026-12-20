@@ -18,6 +18,7 @@ const PUT = {
       // v13: nove igre slušanja (samo na kraj, napredak je spremljen po broju nivoa)
       N('🐄', 1, zvukovi), N('🐸', 1, zabice), N('🐄', 2, zvukovi), N('🐸', 2, zabice), N('🐄', 3, zvukovi), N('🐸', 3, zabice),
       N('👂', 1, kolikoPuta), N('🎹', 1, sviranjeNivo), N('👂', 2, kolikoPuta), N('🎹', 2, sviranjeNivo), N('👂', 3, kolikoPuta), N('🎹', 3, sviranjeNivo),
+      N('🌀', 1, lavirint), N('✍️', 1, tackeDoTacke), N('🌀', 2, lavirint), N('✍️', 2, tackeDoTacke), N('🌀', 3, lavirint), N('✍️', 3, tackeDoTacke),
     ],
   },
   rijeci: {
@@ -26,7 +27,9 @@ const PUT = {
     nivoi: [
       ...KATEGORIJE.map(k => ({ e: k.e, t: 1, kat: k.id })),
       ...KATEGORIJE.map(k => ({ e: k.e, t: 3, kat: k.id })),
-    ].map((x, i) => N(x.e, x.t, korak => (korak === 'igraj' ? pronadji(x.kat) : upoznaj(x.kat, `#/nivo/rijeci/${i + 1}/igraj`)))),
+    ].map((x, i) => N(x.e, x.t, korak => (korak === 'igraj' ? pronadji(x.kat) : upoznaj(x.kat, `#/nivo/rijeci/${i + 1}/igraj`)))).concat([
+      N('📦', 1, gdjeJe), N('📦', 2, gdjeJe), N('📦', 3, gdjeJe),
+    ]),
   },
   glasovi: {
     ime: 'Glasovi', tema: 'more', sve: '#/glasovi-sve',
