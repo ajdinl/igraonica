@@ -76,8 +76,8 @@ function lavirint() {
       ${vodic(L.poruka)}
       <div class="lavirint-okvir">
         <div class="lavirint" style="aspect-ratio:${K}/${R};width:min(100%, calc(54vh * ${(K / R).toFixed(3)}))">
-          <svg viewBox="-1 -1 ${K * 10 + 2} ${R * 10 + 2}" preserveAspectRatio="none">
-            <rect x="-1" y="-1" width="${K * 10 + 2}" height="${R * 10 + 2}" rx="4" fill="#3E9B45"/>
+          <svg viewBox="0 0 ${K * 10} ${R * 10}" preserveAspectRatio="none">
+            <rect width="${K * 10}" height="${R * 10}" fill="#3E9B45"/>
             <g fill="#58BD5A" opacity=".7">${grm}</g>
             <path d="${staze}" stroke="#C99E5C" stroke-width="7" stroke-linecap="round" fill="none"/>
             <path d="${staze}" stroke="#F6E2B0" stroke-width="5.6" stroke-linecap="round" fill="none"/>
@@ -120,7 +120,7 @@ function lavirint() {
       if (meta === sad) return;
       const p = putLavirinta(c, K, sad, meta);
       // Prst smije "preskočiti" najviše dvije ćelije, da lik ne prolazi kroz živicu.
-      if (p && p.length - 1 <= 2) p.slice(1).forEach(korak);
+      if (p && p.length - 1 <= 2) { for (const j of p.slice(1)) { korak(j); if (gotovo) break; } }
       else if (prviDodir) skoci(lik, 'udari');
     }
 
@@ -128,8 +128,9 @@ function lavirint() {
       e.preventDefault();
       try { polje.setPointerCapture(e.pointerId); } catch (err) {}
       idiPrema(e, true);
-      const mic = ev => idiPrema(ev, false);
-      const stani = () => { polje.removeEventListener('pointermove', mic); polje.removeEventListener('pointerup', stani); polje.removeEventListener('pointercancel', stani); };
+      const mic = ev => { if (ev.pointerId === e.pointerId) idiPrema(ev, false); };
+      const stani = ev => {
+        if (ev.pointerId !== e.pointerId) return; polje.removeEventListener('pointermove', mic); polje.removeEventListener('pointerup', stani); polje.removeEventListener('pointercancel', stani); };
       polje.addEventListener('pointermove', mic);
       polje.addEventListener('pointerup', stani);
       polje.addEventListener('pointercancel', stani);
@@ -175,10 +176,10 @@ const OBLICI = [
   { id: 'riba', ime: 'riba', e: '🐟', boja: '#FF9A2E', t: [[12, 50], [30, 30], [56, 26], [72, 42], [90, 26], [90, 74], [72, 58], [56, 74], [30, 70]] },
   { id: 'zvijezda', ime: 'zvijezda', e: '⭐', boja: '#FFC93B', t: zvijezdaTacke() },
   { id: 'srce', ime: 'srce', e: '❤️', boja: '#FF5A7A', t: srceTacke() },
-  { id: 'brod', ime: 'brod', e: '⛵', boja: '#2F8FE0', t: [[48, 8], [80, 56], [50, 56], [50, 64], [90, 64], [74, 88], [26, 88], [10, 64], [46, 64], [46, 10]] },
+  { id: 'brod', ime: 'brod', e: '⛵', boja: '#2F8FE0', t: [[50, 6], [80, 48], [54, 48], [54, 62], [92, 62], [74, 90], [26, 90], [8, 62]] },
   { id: 'macka', ime: 'mačka', e: '🐱', boja: '#FFB13B', t: [[18, 32], [30, 10], [44, 28], [56, 28], [70, 10], [82, 32], [86, 56], [70, 80], [50, 88], [30, 80], [14, 56]] },
   { id: 'raketa', ime: 'raketa', e: '🚀', boja: '#A46BDB', t: [[50, 6], [64, 26], [64, 64], [80, 80], [80, 94], [62, 84], [38, 84], [20, 94], [20, 80], [36, 64], [36, 26]] },
-  { id: 'jelka', ime: 'jelka', e: '🌲', boja: '#4CC36F', t: [[50, 6], [70, 30], [60, 30], [78, 54], [64, 54], [84, 78], [56, 78], [56, 94], [44, 94], [44, 78], [16, 78], [36, 54], [22, 54], [40, 30], [30, 30]] },
+  { id: 'jelka', ime: 'jelka', e: '🌲', boja: '#4CC36F', t: [[50, 6], [72, 30], [58, 30], [78, 54], [64, 54], [86, 78], [57, 78], [57, 94], [43, 94], [43, 78], [14, 78], [36, 54], [22, 54], [42, 30], [28, 30]] },
 ];
 
 function tackeDoTacke() {
@@ -233,10 +234,10 @@ function tackeDoTacke() {
       if (gotovo) return;
       const [x, y] = tacka(ev);
       const [nx, ny] = T[sljedeca];
-      if (Math.hypot(x - nx, y - ny) < 8) return spoji();
+      if (Math.hypot(x - nx, y - ny) < 6.5) return spoji();
       if (prvi) {
         // Dodir druge tačke: samo pokaži koja je sljedeća (greška se broji jednom po tački).
-        const druga = T.findIndex((p, i) => i > sljedeca && Math.hypot(x - p[0], y - p[1]) < 6);
+        const druga = T.findIndex((p, i) => i > sljedeca && Math.hypot(x - p[0], y - p[1]) < 5);
         if (druga >= 0) {
           if (provjeri.zadnja !== sljedeca) { greska(); provjeri.zadnja = sljedeca; }
           zvuk.netacno();
@@ -251,6 +252,7 @@ function tackeDoTacke() {
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
       provjeri(e, true);
       const mic = ev => {
+        if (ev.pointerId !== e.pointerId) return;
         provjeri(ev, false);
         if (sljedeca > 0 && !gotovo) {
           const [x, y] = tacka(ev), [ax, ay] = T[sljedeca - 1];
@@ -258,7 +260,8 @@ function tackeDoTacke() {
           vuce.classList.add('vidi');
         }
       };
-      const stani = () => {
+      const stani = ev => {
+        if (ev.pointerId !== e.pointerId) return;
         vuce.classList.remove('vidi');
         svg.removeEventListener('pointermove', mic); svg.removeEventListener('pointerup', stani); svg.removeEventListener('pointercancel', stani);
       };
@@ -266,7 +269,7 @@ function tackeDoTacke() {
       svg.addEventListener('pointerup', stani);
       svg.addEventListener('pointercancel', stani);
     });
-    $('.vodic-maskota', t).addEventListener('click', () => reci(`Traži broj ${BROJEVI[sljedeca] || sljedeca + 1}.`));
+    $('.vodic-maskota', t).addEventListener('click', () => !gotovo && reci(`Traži broj ${BROJEVI[sljedeca] || sljedeca + 1}.`));
 
     async function gotovKrug() {
       gotovo = true;

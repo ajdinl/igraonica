@@ -119,6 +119,7 @@ function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
   el.addEventListener('pointerdown', e => {
     if (el.classList.contains('prazno') || el.dataset.zakljucano) return;
     e.preventDefault();
+    const prst = e.pointerId;
     let r = el.getBoundingClientRect();
     let dx = e.clientX - r.left, dy = e.clientY - r.top;
     if (velicina) {
@@ -146,6 +147,7 @@ function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
       return naj;
     };
     const pomjeri = ev => {
+      if (ev.pointerId !== prst) return;
       const x = ev.clientX - dx - r.left, y = ev.clientY - dy - r.top;
       pomak = Math.max(pomak, Math.hypot(x, y));
       klon.style.transform = `translate(${x}px, ${y}px) scale(1.15) rotate(${Math.max(-12, Math.min(12, x / 20))}deg)`;
@@ -161,6 +163,7 @@ function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
       setTimeout(gotovo, 450);
     };
     const kraj = async ev => {
+      if (ev.pointerId !== prst) return;
       window.removeEventListener('pointermove', pomjeri);
       window.removeEventListener('pointerup', kraj);
       window.removeEventListener('pointercancel', kraj);

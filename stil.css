@@ -1581,8 +1581,10 @@ body.govori .zs-uho { animation: zove 900ms ease-in-out infinite; }
   font-size: calc(var(--celija, 60px) * 0.7);
 }
 .lav-lik { z-index: 3; transition: left 110ms linear, top 110ms linear; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.25)); }
-.lav-cilj { z-index: 2; animation: zove 1.2s ease-in-out infinite; }
-.lav-zvj { font-size: calc(var(--celija, 60px) * 0.45); animation: lebdi 2.4s ease-in-out infinite; }
+.lav-cilj { z-index: 2; animation: zove-c 1.2s ease-in-out infinite; }
+.lav-zvj { font-size: calc(var(--celija, 60px) * 0.45); animation: lebdi-c 2.4s ease-in-out infinite; }
+@keyframes zove-c { 50% { transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes lebdi-c { 50% { transform: translate(-50%, -62%) rotate(-6deg); } }
 .lav-lik.udari { animation: udari 300ms; }
 @keyframes udari { 25% { transform: translate(-56%, -50%); } 75% { transform: translate(-44%, -50%); } }
 .lavirint.gotov .lav-lik { animation: skok-lav 500ms ease-out 2; }
@@ -1638,7 +1640,8 @@ body.govori .zs-uho { animation: zove 900ms ease-in-out infinite; }
 .gdje-kutija .prednja { position: absolute; inset: 0; background: linear-gradient(#E3B577, #D29F5E); border-radius: 4px 4px 8px 8px; z-index: 4; box-shadow: inset 0 5px 0 rgb(255 255 255 / 0.25); }
 .gdje-kutija .prednja b { position: absolute; left: 42%; width: 16%; top: 0; bottom: 0; background: rgb(255 255 255 / 0.35); }
 .gdje-postavljeno { position: absolute; inset: 0; pointer-events: none; }
-.gdje-tu { position: absolute; font-size: clamp(46px, 13vw, 62px); line-height: 1; transform: translate(-50%, -100%); animation: iskoci-kutija 300ms ease-out; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.18)); }
+.gdje-tu { position: absolute; font-size: clamp(46px, 13vw, 62px); line-height: 1; transform: translate(-50%, -100%); animation: iskoci-tu 300ms ease-out; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.18)); }
+@keyframes iskoci-tu { from { transform: translate(-50%, -100%) scale(0.5); opacity: 0; } }
 .gdje-tu.na-na-stol { left: 24%; top: 47%; z-index: 3; }
 .gdje-tu.na-ispod-stola { left: 24%; top: 85%; z-index: 1; }
 .gdje-tu.na-u-kutiju { left: 71%; top: 70%; z-index: 3; }
