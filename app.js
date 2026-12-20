@@ -88,8 +88,13 @@ function roditelji() {
 
 /* ---------- Početni ekran ---------- */
 
+const POZDRAVI = ['Zdravo! Ja sam Sovica. Šta ćemo danas igrati?', 'Hajde da se igramo!', 'Izaberi igru!'];
 function pocetna() {
   prikazi('pocetna');
+  const tekst = $('.pocetna-vodic').dataset.bio ? nasumicno(POZDRAVI.slice(1)) : POZDRAVI[0];
+  $('.pocetna-vodic').dataset.bio = '1';
+  $('.pocetna-vodic').innerHTML = vodic(tekst, 'veliki');
+  $('.pocetna-vodic .vodic-maskota').addEventListener('click', () => { radost(); reci(tekst); });
   $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; });
 }
 dugiPritisak($('#roditelji-ulaz'), 1500, () => { zvuk.klik(); location.hash = '#/roditelji'; });
@@ -119,6 +124,7 @@ const RUTE = {
   slogovi: slogoviIgra,
   mozgalice: mozgaliceMeni,
   parovi: parovi,
+  nahrani: nahrani,
   sjene: sjene,
   spoji: spoji,
   'pronadji-sve': pronadjiSve,

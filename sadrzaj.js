@@ -159,3 +159,11 @@ const LINIJE = [
   ['M40 240 H130 Q160 240 160 210 V110 Q160 80 190 80 H265', '🚗', '🏠', 'Odvezi auto do kuće.'],
   ['M150 50 A100 100 0 1 1 95 66', '🐌', '🍃', 'Puž ide u krug.'],
 ];
+
+// Nahrani životinju: [životinja, ime, hrana, hrana u rečenici "jede ..."]
+const HRANJENJE = [
+  ['🐰', 'zeko', '🥕', 'mrkvu'], ['🐶', 'kuca', '🦴', 'kost'], ['🐒', 'majmun', '🍌', 'bananu'],
+  ['🐭', 'miš', '🧀', 'sir'], ['🐱', 'maca', '🐟', 'ribu'], ['🐼', 'panda', '🎋', 'bambus'],
+  ['🐿️', 'vjeverica', '🌰', 'orah'], ['🐔', 'koka', '🌽', 'kukuruz'], ['🐻', 'medo', '🍯', 'med'],
+  ['🐄', 'krava', '🌿', 'travu'], ['🐦', 'ptica', '🪱', 'crva'], ['🐴', 'konj', '🍎', 'jabuku'],
+];

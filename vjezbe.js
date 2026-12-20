@@ -21,12 +21,12 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
   function prikaziPitanje() {
     const p = pitanja[i];
     zakljucano = false;
-    vrh.innerHTML = `${p.prikaz || ''}
-      <div class="pitanje"><button class="dugme okruglo slusaj" aria-label="Ponovi pitanje">🔊</button>
-      <p>${html(p.pitaj)}</p></div>`;
-    $('.slusaj', vrh).addEventListener('click', () => reci(p.pitaj));
+    vrh.innerHTML = `${vodic(p.pitaj)}${p.prikaz || ''}`;
+    $('.vodic-maskota', vrh).addEventListener('click', () => reci(p.pitaj));
     const opcije = p.redom ? p.opcije : promijesaj(p.opcije);
-    op.style.setProperty('--kolone', p.kolone || (opcije.length === 4 ? 2 : opcije.length));
+    const kol = p.kolone || (opcije.length === 4 ? 2 : opcije.length);
+    op.style.setProperty('--kolone', kol);
+    op.dataset.kolone = kol;
     op.innerHTML = '';
     opcije.forEach(o => {
       const b = document.createElement('button');
@@ -43,12 +43,15 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
     if (!o.tacno) {
       b.classList.add('pogresno');
       zvuk.netacno();
+      hmm();
       reci(o.rijec ? `${o.rijec}. Pokušaj ponovo.` : 'Pokušaj ponovo.');
       return;
     }
     zakljucano = true;
     b.classList.add('tacno');
     zvuk.tacno();
+    iskreNa(b);
+    radost();
     $$('.tacke i', t)[i].classList.add('puna');
     const p = pitanja[i];
     if (p.poslije) await p.poslije(b, vrh);
@@ -376,6 +379,7 @@ function slogoviIgra() {
 function mozgaliceMeni() {
   meni({
     nazad: '#/', naslov: 'Mozgalice', kolone: 3, stavke: [
+      { e: '🥕', ime: 'Nahrani', href: '#/nahrani' },
       { e: '🃏', ime: 'Parovi', href: '#/parovi' },
       { e: '👤', ime: 'Sjene', href: '#/sjene' },
       { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },
@@ -502,19 +506,19 @@ function pronadjiSve() {
   const ciljevi = uzmi(k.rijeci, 4);
   const ostali = uzmi(KATEGORIJE.filter(x => x !== k).flatMap(x => x.rijeci).filter(x => !mojiE.has(x[0])), 5);
   const sve = promijesaj([...ciljevi.map(x => [...x, true]), ...ostali.map(x => [...x, false])]);
-  t.innerHTML = `<div class="pitanje"><button class="dugme okruglo slusaj" aria-label="Ponovi">🔊</button><p>${html(k.svi)}</p></div>
+  t.innerHTML = `${vodic(k.svi)}
     <div class="opcije" style="--kolone:3">${sve.map(([e, r, c], i) => `<button class="opcija" data-i="${i}"><span class="em">${e}</span></button>`).join('')}</div>`;
   let nadjeno = 0;
-  $('.slusaj', t).addEventListener('click', () => reci(k.svi));
+  $('.vodic-maskota', t).addEventListener('click', () => reci(k.svi));
   $$('.opcija', t).forEach(b => b.addEventListener('click', () => {
     const [, r, c] = sve[b.dataset.i];
     if (b.classList.contains('tacno') || b.classList.contains('pogresno')) return;
     if (c) {
-      b.classList.add('tacno'); zvuk.tacno(); nadjeno++;
+      b.classList.add('tacno'); zvuk.tacno(); iskreNa(b); radost(); nadjeno++;
       if (nadjeno === ciljevi.length) { reci(r); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/mozgalice', ponovo: () => pokreni(pronadjiSve) }), 900); }
       else reci(r);
     } else {
-      b.classList.add('pogresno'); zvuk.netacno(); reci(`${r}. ${k.nije}`);
+      b.classList.add('pogresno'); zvuk.netacno(); hmm(); reci(`${r}. ${k.nije}`);
     }
   }));
   reci(k.svi);
@@ -596,7 +600,7 @@ function prati() {
   function prikazi() {
     const [d, poc, kraj, poruka] = LINIJE[redoslijed[i]];
     t.innerHTML = `<div class="tacke">${redoslijed.map((_, j) => `<i class="${j < i ? 'puna' : ''}"></i>`).join('')}</div>
-      <div class="pitanje"><button class="dugme okruglo slusaj" aria-label="Ponovi">🔊</button><p>${html(poruka)}</p></div>
+      ${vodic(poruka)}
       <div class="prati-okvir"><svg viewBox="0 0 300 300" class="prati">
         <path class="put" d="${d}"/><path class="vodilja" d="${d}"/>
         <polyline class="trag" points=""/>
@@ -667,8 +671,62 @@ function prati() {
       if (i < redoslijed.length) prikazi();
       else zavrsi(t, { kljuc: 'prati', nazad: '#/mozgalice', ponovo: () => pokreni(prati) });
     }
-    $('.slusaj', t).addEventListener('click', () => reci(poruka));
+    $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
     reci(poruka);
+  }
+  prikazi();
+}
+
+/* --- Nahrani životinju (prevlačenje) --- */
+function nahrani() {
+  const t = ekran({ nazad: '#/mozgalice', naslov: 'Nahrani', klasa: 'nahrani-ekran' });
+  const ziv = sesijaZiva();
+  const red = uzmi(HRANJENJE, 5);
+  let i = 0;
+
+  function prikazi() {
+    const [zE, ime, hE, hRec] = red[i];
+    const pitanje = `Šta ${ime} jede?`;
+    const ostali = uzmi(HRANJENJE.filter(x => x[2] !== hE), 2).map(x => x[2]);
+    t.innerHTML = `<div class="tacke">${red.map((_, j) => `<i class="${j < i ? 'puna' : ''}"></i>`).join('')}</div>
+      ${vodic(pitanje)}
+      <div class="pozornica"><div class="zivotinja"><span class="z-em">${zE}</span><span class="z-bubble"></span></div></div>
+      <div class="pladanj">${promijesaj([hE, ...ostali]).map(e => `<div class="hrana" data-e="${e}">${e}</div>`).join('')}</div>`;
+    const zivotinja = $('.zivotinja', t);
+    const balon = $('.z-bubble', t);
+    $('.vodic-maskota', t).addEventListener('click', () => reci(pitanje));
+    $$('.hrana', t).forEach(h => prevuci(h, {
+      mete: () => [zivotinja],
+      kadPusti: async (meta, klon) => {
+        if (h.dataset.e === hE) {
+          $$('.hrana', t).forEach(x => { x.dataset.zakljucano = '1'; });
+          await upadni(klon, zivotinja);
+          zivotinja.classList.remove('jede'); void zivotinja.offsetWidth; zivotinja.classList.add('jede');
+          balon.textContent = 'njam njam';
+          zvuk.njam();
+          iskreNa(zivotinja, { znakovi: ['💖', '✨', '⭐'], broj: 14 });
+          radost();
+          $$('.tacke i', t)[i].classList.add('puna');
+          (async () => {
+            await reci(`Njam, njam! ${ime[0].toUpperCase() + ime.slice(1)} jede ${hRec}.`);
+            if (!ziv()) return;
+            await pauza(500);
+            if (!ziv()) return;
+            i++;
+            if (i < red.length) prikazi();
+            else zavrsi(t, { kljuc: 'nahrani', nazad: '#/mozgalice', ponovo: () => pokreni(nahrani) });
+          })();
+          return true;
+        }
+        zivotinja.classList.remove('neće'); void zivotinja.offsetWidth; zivotinja.classList.add('neće');
+        balon.textContent = 'bljak';
+        zvuk.bljak();
+        hmm();
+        reci(`${ime[0].toUpperCase() + ime.slice(1)} to ne jede.`);
+        return false;
+      },
+    }));
+    reci(i === 0 ? `Životinje su gladne! ${pitanje} Odvuci hranu do njega.` : pitanje);
   }
   prikazi();
 }

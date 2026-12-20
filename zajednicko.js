@@ -87,6 +87,10 @@ const zvuk = {
   pljesak: () => sum(0.09, 0.45),
   okret: () => ton(500, 800, 0.08, 'sine', 0.1),
   bravo: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.22, 'triangle', 0.18, i * 0.11)),
+  zvjezdica: () => [1319, 1760].forEach((f, i) => ton(f, f, 0.15, 'triangle', 0.14, i * 0.07)),
+  podigni: () => ton(500, 750, 0.08, 'sine', 0.12),
+  njam: () => [0, 0.16, 0.32].forEach(k => ton(260, 180, 0.1, 'square', 0.06, k)),
+  bljak: () => ton(220, 140, 0.25, 'sawtooth', 0.06),
   naljepnica: () => [784, 988, 1175, 1568, 1319, 1568].forEach((f, i) => ton(f, f, 0.2, 'triangle', 0.16, i * 0.09)),
 };
 
@@ -114,14 +118,22 @@ function reci(tekst, { prekini = true, brzina } = {}) {
     u.rate = brzina || postavke.brzina;
     u.pitch = 1.1;
     let gotovo = false;
-    const kraj = () => { if (!gotovo) { gotovo = true; res(); } };
+    const moj = ++reci.broj;
+    document.body.classList.add('govori');
+    const kraj = () => {
+      if (gotovo) return;
+      gotovo = true;
+      if (moj === reci.broj) document.body.classList.remove('govori');
+      res();
+    };
     u.onend = kraj;
     u.onerror = kraj;
     setTimeout(kraj, 1800 + tekst.length * 120 / u.rate);
     speechSynthesis.speak(u);
   });
 }
-const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+reci.broj = 0;
+const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); };
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 const pohvala = () => nasumicno(POHVALE);
@@ -256,7 +268,7 @@ function nagrada(kljuc) {
   napredak.zvjezdice++;
   if (kljuc) napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
   spremi('napredak', napredak);
-  $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; });
+  setTimeout(() => $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; }), 1650);
   const poslije = brojNaljepnica();
   return poslije > prije ? NALJEPNICE[poslije - 1] : null;
 }
@@ -319,6 +331,8 @@ function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
       </div>
     </div>`;
   $('.kraj button', tijelo).addEventListener('click', () => { zvuk.klik(); ponovo(); });
+  setTimeout(() => { if (tijelo.isConnected) letiZvijezda($('.kraj-zvijezda', tijelo)); }, 700);
+  radost();
   if (nova) setTimeout(() => pokaziNaljepnicu(nova), 1600);
 }
 

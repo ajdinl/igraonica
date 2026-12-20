@@ -24,7 +24,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--nebo);
+  background: linear-gradient(180deg, #8FD3FF 0%, #C8EAFF 42%, #EAF7FF 78%) fixed;
   color: var(--tinta);
   font-family: var(--font);
   -webkit-user-select: none;
@@ -45,6 +45,7 @@ a { color: inherit; text-decoration: none; }
   flex-direction: column;
   padding: calc(var(--sigurno-gore) + 12px) 16px calc(var(--sigurno-dole) + 16px);
   gap: 14px;
+  z-index: 1;
 }
 .ekran[hidden] { display: none; }
 
@@ -54,13 +55,13 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   border-radius: 28px;
   background: var(--boja, var(--papir));
-  box-shadow: 0 var(--usna) 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta));
+  box-shadow: 0 var(--usna) 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta)), 0 calc(var(--usna) + 6px) 16px rgb(20 60 100 / 0.14);
   transition: transform 80ms ease-out, box-shadow 80ms ease-out;
 }
 .plocica:active, .dugme:active, .slicica:active, .opcija:active, .stavka:active,
 .plocica.pritisnuto, .dugme.pritisnuto, .slicica.pritisnuto, .opcija.pritisnuto, .stavka.pritisnuto, .karta.pritisnuto {
   transform: translateY(calc(var(--usna) - 1px));
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--boja, #B9D3E4) 62%, var(--tinta)), 0 4px 8px rgb(20 60 100 / 0.12);
 }
 
 /* Početna */
@@ -602,3 +603,171 @@ svg .l { fill: none; stroke: var(--tinta); stroke-width: 4.5; stroke-linecap: ro
 @media (prefers-reduced-motion: reduce) {
   .scena-glavna, .opcija, .karta, .igraj.zove, .kraj-zvijezda, .nn-em { animation: none !important; }
 }
+
+
+/* ================= Svijet: scena, Sovica, iskrice ================= */
+
+#pozadina { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sunce {
+  position: absolute; top: calc(var(--sigurno-gore) - 60px); right: -70px;
+  width: 230px; height: 230px; border-radius: 50%;
+  background: radial-gradient(circle, #FFE66B 0 34%, #FFF3B0 35% 37%, transparent 38%);
+}
+.sunce::before {
+  content: ''; position: absolute; inset: -40px; border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 236 140 / 0.45) 0 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, transparent 30%, #000 31%, transparent 70%);
+  mask: radial-gradient(circle, transparent 30%, #000 31%, transparent 70%);
+  animation: okreci 60s linear infinite;
+}
+@keyframes okreci { to { transform: rotate(360deg); } }
+.oblak { position: absolute; fill: #fff; opacity: 0.85; animation: plovi linear infinite; }
+.o1 { width: 130px; top: 16%; animation-duration: 70s; animation-delay: -20s; }
+.o2 { width: 90px; top: 34%; animation-duration: 95s; animation-delay: -60s; opacity: 0.7; }
+.o3 { width: 170px; top: 6%; animation-duration: 120s; animation-delay: -90s; opacity: 0.6; }
+@keyframes plovi { from { transform: translateX(-220px); } to { transform: translateX(110vw); } }
+.brda { position: absolute; left: 0; bottom: 0; width: 100%; height: 24vh; }
+.brda .b1 { fill: #B5E59A; }
+.brda .b2 { fill: #8ED277; }
+
+/* Sovica */
+.maskota { width: 100%; height: 100%; overflow: visible; display: block; }
+.maskota .m-tijelo { fill: #8C7AE6; }
+.maskota .m-cuperak, .maskota .m-krilo path { fill: #7462D4; }
+.maskota .m-stomak { fill: #F1ECFF; }
+.maskota .m-perje { fill: none; stroke: #CDBFFF; stroke-width: 4; stroke-linecap: round; }
+.maskota .m-lice { fill: #F8F5FF; }
+.maskota .m-zjenica { fill: var(--tinta); transition: transform 200ms; }
+.maskota .m-sretne-oci { fill: none; stroke: var(--tinta); stroke-width: 7; stroke-linecap: round; opacity: 0; }
+.maskota .m-obraz { fill: #FF9EC4; opacity: 0.75; }
+.maskota .m-usta { fill: #7A2E3A; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.maskota .m-kljun { fill: #FFB23F; stroke: #E58F12; stroke-width: 2; stroke-linejoin: round; }
+.maskota .m-noga { fill: #FFB23F; }
+.maskota .m-cvijet { fill: #FF6B9A; }
+.maskota .m-cvijet-s { fill: #FFD93B; }
+.maskota .m-oko { transform-box: fill-box; transform-origin: center; transition: transform 90ms; }
+.maskota.trepce .m-oko { transform: scaleY(0.1); }
+.maskota .m-sve { transform-box: fill-box; transform-origin: 50% 100%; animation: disi 3.2s ease-in-out infinite; }
+.maskota .m-krilo { transform-box: fill-box; }
+.maskota .m-krilo.l { transform-origin: 100% 10%; }
+.maskota .m-krilo.d { transform-origin: 0 10%; }
+@keyframes disi { 50% { transform: scale(1.025, 0.975); } }
+body.govori .maskota .m-usta { animation: govor 0.2s ease-in-out infinite alternate; }
+@keyframes govor { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+body.radost .maskota .m-oko { opacity: 0; }
+body.radost .maskota .m-sretne-oci { opacity: 1; }
+body.radost .maskota .m-sve { animation: skok-m 0.5s ease-out 2; }
+body.radost .maskota .m-krilo.l { animation: mahni-l 0.2s ease-in-out 6 alternate; }
+body.radost .maskota .m-krilo.d { animation: mahni-d 0.2s ease-in-out 6 alternate; }
+@keyframes skok-m { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16%) scale(1.04, 0.96); } }
+@keyframes mahni-l { to { transform: rotate(40deg); } }
+@keyframes mahni-d { to { transform: rotate(-40deg); } }
+body.hmm .maskota .m-sve { animation: nagni 0.9s ease-in-out; }
+body.hmm .maskota .m-zjenica { transform: translate(-4px, -5px); }
+@keyframes nagni { 30%, 70% { transform: rotate(-9deg); } }
+
+/* Vodič: Sovica + oblačić */
+.vodic { display: flex; align-items: center; gap: 12px; width: 100%; }
+.vodic-maskota { width: 84px; height: 94px; flex-shrink: 0; }
+.vodic.veliki .vodic-maskota { width: 118px; height: 130px; }
+.oblacic {
+  position: relative; flex: 1;
+  background: #fff;
+  border-radius: 24px;
+  padding: 12px 16px;
+  box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 10px 18px rgb(20 60 100 / 0.1);
+  transition: box-shadow 200ms;
+}
+.oblacic::before {
+  content: ''; position: absolute; left: -11px; top: 50%;
+  border: 11px solid transparent; border-right-color: #fff; border-left: 0;
+  transform: translateY(-50%);
+}
+.oblacic p { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.vodic.veliki .oblacic p { font-size: 22px; }
+body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36E; }
+
+/* Početna */
+.pocetna-vodic { margin-top: -4px; }
+.plocica {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--boja) 68%, #fff) 0%, var(--boja) 62%);
+  border: 3px solid rgb(255 255 255 / 0.55);
+  overflow: hidden;
+}
+.plocica::after {
+  content: ''; position: absolute; top: 4px; left: 8%; right: 8%; height: 22%;
+  border-radius: 999px;
+  background: linear-gradient(rgb(255 255 255 / 0.32), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+.plocica .ikona { filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.18)); animation: lebdi 3.4s ease-in-out infinite; }
+.plocica:nth-child(2) .ikona { animation-delay: -0.6s; }
+.plocica:nth-child(3) .ikona { animation-delay: -1.2s; }
+.plocica:nth-child(4) .ikona { animation-delay: -1.8s; }
+.plocica:nth-child(5) .ikona { animation-delay: -2.4s; }
+.plocica:nth-child(6) .ikona { animation-delay: -3s; }
+@keyframes lebdi { 50% { transform: translateY(-6px) rotate(-4deg); } }
+
+/* Kartice-slike (opcije) dobiju blagi sjaj */
+.opcija::after, .stavka::after {
+  content: ''; position: absolute; top: 4px; left: 14%; right: 14%; height: 22%;
+  border-radius: 999px; background: linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0)); pointer-events: none;
+}
+.opcija .em, .stavka .em { filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.12)); }
+.opcija.tacno { box-shadow: 0 7px 0 #2E9A4C, 0 0 0 6px rgb(46 170 79 / 0.25), 0 14px 22px rgb(46 170 79 / 0.3); }
+
+/* Iskrice i leteća zvjezdica */
+.iskra { position: fixed; z-index: 60; font-size: 22px; pointer-events: none; line-height: 1; }
+.iskra.leti { font-size: 34px; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.2)); }
+.zvjezdice.puls { animation: skoci 500ms ease-out; }
+
+/* Nahrani */
+.nahrani-ekran .tijelo { overflow: visible; }
+.pozornica { flex: 1; min-height: 200px; display: grid; place-items: center; }
+.zivotinja {
+  position: relative;
+  width: 220px; height: 220px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 88%, rgb(80 160 60 / 0.35) 0 30%, transparent 31%);
+  transition: transform 200ms;
+}
+.zivotinja.iznad { transform: scale(1.12); }
+.z-em { font-size: 160px; line-height: 1; filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.15)); display: inline-block; }
+.zivotinja.jede .z-em { animation: zvace 0.4s ease-in-out 3; }
+.zivotinja.neće .z-em { animation: odmahni 0.6s; }
+@keyframes zvace { 50% { transform: scale(1.14, 0.88); } }
+@keyframes odmahni { 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+.z-bubble {
+  position: absolute; top: 6px; right: -16px;
+  background: #fff; border-radius: 18px; padding: 6px 12px;
+  font-weight: 900; font-size: 20px; opacity: 0;
+  box-shadow: 0 4px 0 rgb(35 48 74 / 0.1);
+}
+.jede .z-bubble, .neće .z-bubble { animation: balon 1.5s; }
+@keyframes balon { 10%, 80% { opacity: 1; transform: translateY(-10px); } 100% { opacity: 0; } }
+.pladanj {
+  display: flex; justify-content: center; gap: 16px;
+  padding: 14px;
+  background: rgb(255 255 255 / 0.55);
+  border-radius: 32px;
+  box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.04);
+}
+.hrana {
+  width: 94px; height: 94px;
+  display: grid; place-items: center;
+  font-size: 62px;
+  background: #fff; border-radius: 28px;
+  box-shadow: 0 6px 0 #A9C7DA, 0 12px 16px rgb(20 60 100 / 0.12);
+  touch-action: none; cursor: grab;
+}
+.hrana.prazno { opacity: 0.25; }
+.hrana.vuce { position: fixed; z-index: 40; margin: 0; pointer-events: none; box-shadow: 0 22px 26px rgb(0 0 0 / 0.22); }
+
+/* Kviz: slike u sredini praznog prostora, veće */
+.kviz-ekran .opcije { margin: auto 0; gap: 16px; }
+.kviz-ekran .opcija { border-radius: 30px; }
+.kviz-ekran .opcija .em { font-size: clamp(62px, 19vw, 90px); }
+.kviz-ekran .opcije[data-kolone="2"] .em { font-size: clamp(76px, 24vw, 110px); }
+.kviz-ekran .opcije[data-kolone="2"] { padding: 0 8%; }
+.kviz-vrh > :not(.vodic) { margin-top: 6px; }
