@@ -1,5 +1,5 @@
 // Povećaj verziju kad se promijeni bilo koji fajl, da telefon preuzme novo.
-const VERZIJA = 'igraonica-v1';
+const VERZIJA = 'igraonica-v3';
 const FAJLOVI = [
   './', 'index.html', 'stil.css', 'app.js', 'crtezi.js', 'manifest.webmanifest',
   'ikone/ikona-180.png', 'ikone/ikona-192.png', 'ikone/ikona-512.png',
@@ -17,9 +17,15 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Prvo mreža (da nove verzije stignu odmah), a bez interneta iz memorije.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))
+    fetch(e.request)
+      .then(r => {
+        if (r.ok) { const kopija = r.clone(); caches.open(VERZIJA).then(c => c.put(e.request, kopija)); }
+        return r;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

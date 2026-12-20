@@ -230,7 +230,8 @@ $('#bojanje-nazad').addEventListener('click', () => {
 
 const platno = $('#platno');
 const ctx = platno.getContext('2d');
-let potezi = ucitaj('crtanje', []); // [{b, d, t:[[x,y],...]}] koordinate 0..1
+// [{b, d, t:[[x,y],...]}] koordinate podijeljene širinom platna, da se oblik ne razvuče kad se ekran okrene
+let potezi = ucitaj('crtanje2', []);
 let debljina = 14;
 let trenutni = null;
 
@@ -244,7 +245,7 @@ function velicinaPlatna() {
 }
 
 function nacrtajPotez(p) {
-  const w = platno.width, h = platno.height;
+  const w = platno.width, h = platno.width;
   const s = w / 360; // debljina je zadana za širinu od 360 px
   ctx.strokeStyle = p.b || '#fff';
   ctx.fillStyle = p.b || '#fff';
@@ -279,7 +280,7 @@ function nacrtajSve() {
 
 function tacka(e) {
   const r = platno.getBoundingClientRect();
-  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
 }
 
 platno.addEventListener('pointerdown', e => {
@@ -302,7 +303,7 @@ function zavrsiPotez(e) {
   // zaokruži na 4 decimale da spremanje bude manje
   potezi.push({ b, d, t: t.map(([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]) });
   trenutni = null;
-  spremi('crtanje', potezi);
+  spremi('crtanje2', potezi);
   nacrtajSve();
 }
 platno.addEventListener('pointerup', zavrsiPotez);
@@ -317,7 +318,7 @@ $$('.debljina').forEach(b => b.addEventListener('click', () => {
 $('#crtanje-nazad').addEventListener('click', () => {
   if (!potezi.length) return;
   potezi.pop();
-  spremi('crtanje', potezi);
+  spremi('crtanje2', potezi);
   nacrtajSve();
   zvuk.nazad();
 });
@@ -331,7 +332,7 @@ $('#potvrda-ne').addEventListener('click', () => { $('#potvrda').hidden = true; 
 $('#potvrda-da').addEventListener('click', () => {
   $('#potvrda').hidden = true;
   potezi = [];
-  spremi('crtanje', potezi);
+  spremi('crtanje2', potezi);
   nacrtajSve();
   zvuk.pop();
 });
