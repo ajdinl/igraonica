@@ -1,0 +1,336 @@
+'use strict';
+// Zajednički alati: zvuk, glas, spremanje, nagrade, ekrani.
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const pauza = ms => new Promise(r => setTimeout(r, ms));
+const nasumicno = niz => niz[Math.floor(Math.random() * niz.length)];
+function promijesaj(niz) {
+  const a = [...niz];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const uzmi = (niz, n) => promijesaj(niz).slice(0, n);
+const html = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Spremanje ---------- */
+
+const spremi = (k, v) => { try { localStorage.setItem('igraonica:' + k, JSON.stringify(v)); } catch (e) {} };
+const ucitaj = (k, def) => { try { const v = localStorage.getItem('igraonica:' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
+
+const postavke = Object.assign({ brzina: 0.85, efekti: true }, ucitaj('postavke', {}));
+const spremiPostavke = () => spremi('postavke', postavke);
+
+/* ---------- Sesija ekrana ----------
+   Svaki prelaz na novi ekran poveća broj sesije. Dugi nizovi (priča, demonstracija)
+   provjeravaju ziv() i prekidaju se kad dijete ode sa ekrana. */
+
+let sesija = 0;
+function sesijaZiva() { const s = sesija; return () => s === sesija; }
+
+/* ---------- Zvuk ---------- */
+
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+
+let ac = null;
+function audio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+
+function ton(od, doF, trajanje, tip = 'sine', jacina = 0.18, kasnjenje = 0) {
+  if (!postavke.efekti) return;
+  try {
+    const a = audio();
+    const t = a.currentTime + kasnjenje;
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = tip;
+    o.frequency.setValueAtTime(od, t);
+    o.frequency.exponentialRampToValueAtTime(doF, t + trajanje * 0.7);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(jacina, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + trajanje);
+    o.connect(g).connect(a.destination);
+    o.start(t);
+    o.stop(t + trajanje + 0.03);
+  } catch (e) {}
+}
+
+function sum(trajanje = 0.08, jacina = 0.35) {
+  if (!postavke.efekti) return;
+  try {
+    const a = audio();
+    const b = a.createBuffer(1, Math.floor(a.sampleRate * trajanje), a.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const s = a.createBufferSource();
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8;
+    const g = a.createGain(); g.gain.value = jacina;
+    s.buffer = b;
+    s.connect(f).connect(g).connect(a.destination);
+    s.start();
+  } catch (e) {}
+}
+
+const zvuk = {
+  klik: () => ton(700, 600, 0.07, 'triangle', 0.12),
+  pop: () => ton(380, 900, 0.12, 'sine', 0.22),
+  nazad: () => ton(500, 300, 0.1, 'triangle', 0.12),
+  tacno: () => { ton(660, 660, 0.12, 'triangle', 0.18); ton(990, 990, 0.18, 'triangle', 0.18, 0.1); },
+  netacno: () => ton(300, 220, 0.18, 'sine', 0.14),
+  pljesak: () => sum(0.09, 0.45),
+  okret: () => ton(500, 800, 0.08, 'sine', 0.1),
+  bravo: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.22, 'triangle', 0.18, i * 0.11)),
+  naljepnica: () => [784, 988, 1175, 1568, 1319, 1568].forEach((f, i) => ton(f, f, 0.2, 'triangle', 0.16, i * 0.09)),
+};
+
+/* ---------- Glas ---------- */
+
+let glas = null;
+function nadjiGlas() {
+  if (!('speechSynthesis' in window)) return;
+  const v = speechSynthesis.getVoices();
+  glas = v.find(x => /^bs/i.test(x.lang)) || v.find(x => /^hr/i.test(x.lang)) || v.find(x => /^sr/i.test(x.lang)) || null;
+}
+if ('speechSynthesis' in window) {
+  nadjiGlas();
+  speechSynthesis.addEventListener('voiceschanged', nadjiGlas);
+}
+
+// Vraća Promise koji se ispuni kad glas završi (ili poslije sigurnosnog vremena).
+function reci(tekst, { prekini = true, brzina } = {}) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window) || !tekst) return res();
+    if (prekini) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(tekst);
+    u.lang = glas ? glas.lang : 'hr-HR';
+    if (glas) u.voice = glas;
+    u.rate = brzina || postavke.brzina;
+    u.pitch = 1.1;
+    let gotovo = false;
+    const kraj = () => { if (!gotovo) { gotovo = true; res(); } };
+    u.onend = kraj;
+    u.onerror = kraj;
+    setTimeout(kraj, 1800 + tekst.length * 120 / u.rate);
+    speechSynthesis.speak(u);
+  });
+}
+const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+
+const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
+const pohvala = () => nasumicno(POHVALE);
+
+// iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
+document.addEventListener('pointerdown', function otkljucaj() {
+  audio();
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  }
+  document.removeEventListener('pointerdown', otkljucaj);
+}, { once: true });
+
+/* ---------- Snimanje vlastitog glasa ---------- */
+
+const snimac = {
+  rec: null, stream: null, url: null, tajmer: null,
+  podrzano: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
+  async snimi(maks = 6000) {
+    utisaj();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const tip = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+    this.rec = new MediaRecorder(this.stream, tip ? { mimeType: tip } : undefined);
+    const dijelovi = [];
+    this.rec.ondataavailable = e => { if (e.data && e.data.size) dijelovi.push(e.data); };
+    const gotovo = new Promise(res => {
+      this.rec.onstop = () => {
+        clearTimeout(this.tajmer);
+        this.stream.getTracks().forEach(t => t.stop());
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        if (this.url) URL.revokeObjectURL(this.url);
+        this.url = dijelovi.length ? URL.createObjectURL(new Blob(dijelovi, { type: this.rec.mimeType || tip || 'audio/mp4' })) : null;
+        res(this.url);
+      };
+    });
+    this.rec.start();
+    this.tajmer = setTimeout(() => this.zaustavi(), maks);
+    return gotovo;
+  },
+  snima() { return !!(this.rec && this.rec.state === 'recording'); },
+  zaustavi() { if (this.snima()) this.rec.stop(); },
+  pusti(url = this.url) {
+    if (!url) return Promise.resolve();
+    return new Promise(res => {
+      const a = new Audio(url);
+      a.onended = res; a.onerror = res;
+      a.play().catch(res);
+    });
+  },
+  ocisti() { this.zaustavi(); if (this.url) URL.revokeObjectURL(this.url); this.url = null; },
+};
+
+/* ---------- Boje za bojanku i crtanje ---------- */
+
+const BOJE = [
+  { b: '#F2453D', ime: 'crvena' },
+  { b: '#FF9A2E', ime: 'narandžasta' },
+  { b: '#FFD93B', ime: 'žuta' },
+  { b: '#9BDB4D', ime: 'svijetlo zelena' },
+  { b: '#2EAA4F', ime: 'zelena' },
+  { b: '#7FD3F7', ime: 'svijetlo plava' },
+  { b: '#2F6FE0', ime: 'plava' },
+  { b: '#9B5BD6', ime: 'ljubičasta' },
+  { b: '#FF8FC8', ime: 'roza' },
+  { b: '#F5C9A0', ime: 'boja kože' },
+  { b: '#8B5A34', ime: 'smeđa' },
+  { b: '#A3ABB5', ime: 'siva' },
+  { b: '#2B2B2B', ime: 'crna' },
+  { b: null, ime: 'gumica' },
+];
+const bojaPoImenu = ime => (BOJE.find(x => x.ime === ime) || {}).b || ime;
+
+/* ---------- Pritisak na dugmad (brži od :active na iOS) ---------- */
+
+const PRITISNI = '.plocica, .dugme, .slicica, .opcija, .karta, .stavka';
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest(PRITISNI);
+  if (t) t.classList.add('pritisnuto');
+});
+const pusti = () => $$('.pritisnuto').forEach(x => x.classList.remove('pritisnuto'));
+document.addEventListener('pointerup', pusti);
+document.addEventListener('pointercancel', pusti);
+
+/* ---------- Konfete ---------- */
+
+function slavlje(znak = '⭐') {
+  const k = $('#konfete');
+  k.innerHTML = '';
+  const boje = BOJE.filter(b => b.b).map(b => b.b);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('i');
+      c.className = 'konfeta';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = boje[i % boje.length];
+      c.style.setProperty('--x', (Math.random() * 120 - 60) + 'px');
+      c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+      c.style.setProperty('--t', (1.4 + Math.random() * 1.2) + 's');
+      c.style.animationDelay = Math.random() * 0.4 + 's';
+      k.appendChild(c);
+    }
+  }
+  const z = document.createElement('div');
+  z.className = 'bravo';
+  z.textContent = znak;
+  k.appendChild(z);
+  zvuk.bravo();
+  setTimeout(() => { k.innerHTML = ''; }, 3200);
+}
+
+/* ---------- Zvjezdice, naljepnice i statistika ---------- */
+
+const NALJEPNICE = ['🦄', '🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧',
+  '🐤', '🦉', '🐴', '🐝', '🦋', '🐞', '🐢', '🦖', '🐙', '🦀', '🐠', '🐬', '🐳', '🐘', '🦒', '🦓', '🦔', '🦩', '🦜', '🐿️',
+  '🐌', '🦕', '🐲', '🌈'];
+const ZVJEZDICA_PO_NALJEPNICI = 3;
+
+const napredak = Object.assign({ zvjezdice: 0, vjezbe: {} }, ucitaj('napredak', {}));
+const brojNaljepnica = () => Math.min(NALJEPNICE.length, Math.floor(napredak.zvjezdice / ZVJEZDICA_PO_NALJEPNICI));
+
+function zabiljezi(kljuc) {
+  napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
+  spremi('napredak', napredak);
+}
+
+// Dodaje zvjezdicu. Vraća novu naljepnicu ako je otključana.
+function nagrada(kljuc) {
+  const prije = brojNaljepnica();
+  napredak.zvjezdice++;
+  if (kljuc) napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
+  spremi('napredak', napredak);
+  $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; });
+  const poslije = brojNaljepnica();
+  return poslije > prije ? NALJEPNICE[poslije - 1] : null;
+}
+
+function pokaziNaljepnicu(n) {
+  const k = document.createElement('div');
+  k.className = 'nova-naljepnica';
+  k.innerHTML = `<div class="nn-kutija"><div class="nn-em">${n}</div><p>Nova naljepnica!</p>
+    <button class="dugme veliko" style="--boja:var(--trava)">✓</button></div>`;
+  document.body.appendChild(k);
+  zvuk.naljepnica();
+  reci('Nova naljepnica!');
+  $('button', k).addEventListener('click', () => { k.remove(); zvuk.klik(); });
+}
+
+/* ---------- Ekrani ---------- */
+
+function prikazi(id) {
+  $$('.ekran').forEach(s => { s.hidden = s.id !== id; });
+}
+
+const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">${napredak.zvjezdice}</b></a>`;
+
+// Prazan dinamički ekran sa gornjom trakom. Vraća element u koji se crta sadržaj.
+function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {
+  const s = $('#dinamicki');
+  s.className = 'ekran ' + klasa;
+  s.innerHTML = `<header class="traka">
+      <a class="dugme okruglo" href="${nazad}" aria-label="Nazad">‹</a>
+      <h2 class="podnaslov">${html(naslov)}</h2>
+      ${desno}${znacka()}
+    </header><div class="tijelo"></div>`;
+  prikazi('dinamicki');
+  s.scrollTop = 0;
+  return $('.tijelo', s);
+}
+
+// Meni sa pločicama: stavke = [{e, ime, href, boja}]
+function meni({ nazad, naslov, stavke, kolone = 2 }) {
+  const t = ekran({ nazad, naslov, klasa: 'meni-ekran' });
+  t.innerHTML = `<nav class="meni" style="--kolone:${kolone}">${stavke.map((x, i) => `
+    <a class="plocica mala" href="${x.href}" style="--boja:${x.boja || PALETA_MENIJA[i % PALETA_MENIJA.length]}">
+      <span class="ikona">${x.e}</span><span>${html(x.ime)}</span>
+    </a>`).join('')}</nav>`;
+  return t;
+}
+const PALETA_MENIJA = ['var(--paradajz)', 'var(--more)', 'var(--trava)', 'var(--sljiva)', 'var(--narandza)', 'var(--tirkiz)', 'var(--roza)', 'var(--suncokret-tamni)'];
+
+// Završni ekran vježbe: zvjezdica, eventualno naljepnica, dugmad Ponovo i Nazad.
+function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
+  const nova = nagrada(kljuc);
+  slavlje();
+  setTimeout(() => reci(pohvala()), 400);
+  tijelo.innerHTML = `<div class="kraj">
+      <div class="kraj-zvijezda">⭐</div>
+      <p class="kraj-plus">+1</p>
+      <div class="kraj-dugmad">
+        <a class="dugme veliko" href="${nazad}" style="--boja:var(--more)" aria-label="Nazad">‹</a>
+        <button class="dugme veliko" style="--boja:var(--trava)" aria-label="Ponovo">↻</button>
+      </div>
+    </div>`;
+  $('.kraj button', tijelo).addEventListener('click', () => { zvuk.klik(); ponovo(); });
+  if (nova) setTimeout(() => pokaziNaljepnicu(nova), 1600);
+}
+
+// Dugi pritisak (npr. ulaz za roditelje)
+function dugiPritisak(el, ms, fn) {
+  let t = null;
+  const stop = () => { clearTimeout(t); el.classList.remove('drzi'); };
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    el.classList.add('drzi');
+    t = setTimeout(() => { stop(); fn(); }, ms);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}

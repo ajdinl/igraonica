@@ -18,14 +18,23 @@
 
   <!-- Početna -->
   <section id="pocetna" class="ekran">
-    <h1 class="naslov">Igraonica</h1>
+    <header class="pocetna-vrh">
+      <button class="roditelji-ulaz" id="roditelji-ulaz" aria-label="Za roditelje (drži)">⚙️</button>
+      <h1 class="naslov">Igraonica</h1>
+      <a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">0</b></a>
+    </header>
     <nav class="plocice">
       <a class="plocica" href="#/bojanke" style="--boja:var(--paradajz)"><span class="ikona">🎨</span><span>Bojanka</span></a>
       <a class="plocica" href="#/crtanje" style="--boja:var(--more)"><span class="ikona">🖍️</span><span>Crtanje</span></a>
-      <a class="plocica uskoro" style="--boja:var(--trava)"><span class="ikona">🗣️</span><span>Glasovi</span></a>
-      <a class="plocica uskoro" style="--boja:var(--sljiva)"><span class="ikona">🧩</span><span>Mozgalice</span></a>
+      <a class="plocica" href="#/rijeci" style="--boja:var(--narandza)"><span class="ikona">🍎</span><span>Riječi</span></a>
+      <a class="plocica" href="#/price" style="--boja:var(--tirkiz)"><span class="ikona">📖</span><span>Priče</span></a>
+      <a class="plocica" href="#/glasovi" style="--boja:var(--trava)"><span class="ikona">🗣️</span><span>Glasovi</span></a>
+      <a class="plocica" href="#/mozgalice" style="--boja:var(--sljiva)"><span class="ikona">🧩</span><span>Mozgalice</span></a>
     </nav>
   </section>
+
+  <!-- Dinamički ekran za vježbe, menije, album -->
+  <section id="dinamicki" class="ekran" hidden></section>
 
   <!-- Izbor bojanke -->
   <section id="bojanke" class="ekran" hidden>
@@ -77,7 +86,11 @@
 
   <div id="konfete" class="konfete" aria-hidden="true"></div>
 
+  <script src="zajednicko.js"></script>
+  <script src="sadrzaj.js"></script>
   <script src="crtezi.js"></script>
+  <script src="bojanka.js"></script>
+  <script src="vjezbe.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

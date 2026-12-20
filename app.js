@@ -1,358 +1,139 @@
 'use strict';
+// Navigacija, početni ekran, album i dio za roditelje.
 
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+/* ---------- Album naljepnica ---------- */
 
-/* ---------- Zvuk i glas ---------- */
-
-// Zvuk radi i kad je iPhone na nečujnom (Safari 16.4+)
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-
-let ac = null;
-function audio() {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
-  return ac;
+function album() {
+  const t = ekran({ nazad: '#/', naslov: 'Album', klasa: 'album-ekran' });
+  const imam = brojNaljepnica();
+  const doSljedece = ZVJEZDICA_PO_NALJEPNICI - (napredak.zvjezdice % ZVJEZDICA_PO_NALJEPNICI);
+  t.innerHTML = `<div class="album-vrh">
+      ${imam < NALJEPNICE.length ? `<div class="do-sljedece">${'<i class="puna">⭐</i>'.repeat(ZVJEZDICA_PO_NALJEPNICI - doSljedece)}${'<i>⭐</i>'.repeat(doSljedece)}<span>→ 🎁</span></div>` : ''}
+    </div>
+    <div class="album">${NALJEPNICE.map((n, i) => i < imam
+      ? `<button class="naljepnica">${n}</button>`
+      : `<span class="naljepnica zakljucana"><span>${n}</span></span>`).join('')}</div>`;
+  $$('button.naljepnica', t).forEach(b => b.addEventListener('click', () => {
+    b.classList.remove('skoci'); void b.offsetWidth; b.classList.add('skoci'); zvuk.pop();
+  }));
+  reci(imam ? `Imaš ${imam} ${imam % 10 === 1 && imam % 100 !== 11 ? 'naljepnicu' : (imam % 10 >= 2 && imam % 10 <= 4 && (imam % 100 < 12 || imam % 100 > 14)) ? 'naljepnice' : 'naljepnica'}!` : 'Skupljaj zvjezdice za naljepnice!');
 }
 
-function ton(od, doF, trajanje, tip = 'sine', jacina = 0.18, kasnjenje = 0) {
-  try {
-    const a = audio();
-    const t = a.currentTime + kasnjenje;
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = tip;
-    o.frequency.setValueAtTime(od, t);
-    o.frequency.exponentialRampToValueAtTime(doF, t + trajanje * 0.7);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(jacina, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + trajanje);
-    o.connect(g).connect(a.destination);
-    o.start(t);
-    o.stop(t + trajanje + 0.03);
-  } catch (e) {}
-}
+/* ---------- Za roditelje ---------- */
 
-const zvuk = {
-  klik: () => ton(700, 600, 0.07, 'triangle', 0.12),
-  pop: () => ton(380, 900, 0.12, 'sine', 0.22),
-  nazad: () => ton(500, 300, 0.1, 'triangle', 0.12),
-  bravo: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.22, 'triangle', 0.18, i * 0.11)),
+const NAZIVI = {
+  pronadji: 'Riječi: pronađi', 'prvi-glas': 'Prvi glas', slogovi: 'Slogovi', parovi: 'Parovi', sjene: 'Sjene',
+  spoji: 'Spoji', 'pronadji-sve': 'Pronađi sve', 'ne-pripada': 'Šta ne pripada', niz: 'Dovrši niz',
+  brojanje: 'Brojanje', prati: 'Prati liniju', bojanka: 'Bojanka završena',
 };
-
-let glas = null;
-function nadjiGlas() {
-  if (!('speechSynthesis' in window)) return;
-  const v = speechSynthesis.getVoices();
-  glas = v.find(x => /^bs/i.test(x.lang)) || v.find(x => /^hr/i.test(x.lang)) || v.find(x => /^sr/i.test(x.lang)) || null;
-}
-if ('speechSynthesis' in window) {
-  nadjiGlas();
-  speechSynthesis.addEventListener('voiceschanged', nadjiGlas);
+function nazivVjezbe(k) {
+  if (NAZIVI[k]) return NAZIVI[k];
+  const [tip, x] = k.split(':');
+  if (tip === 'prica') return 'Priča: ' + ((PRICE.find(p => p.id === x) || {}).ime || x);
+  if (tip === 'glas') return 'Glas ' + x + ' (cijela vježba)';
+  if (tip === 'glas-rijec') return 'Glas ' + x + ' (riječi)';
+  return k;
 }
 
-function reci(tekst) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(tekst);
-  u.lang = glas ? glas.lang : 'hr-HR';
-  if (glas) u.voice = glas;
-  u.rate = 0.85;
-  u.pitch = 1.1;
-  speechSynthesis.speak(u);
-}
-
-/* ---------- Spremanje ---------- */
-
-const spremi = (k, v) => { try { localStorage.setItem('igraonica:' + k, JSON.stringify(v)); } catch (e) {} };
-const ucitaj = (k, def) => { try { const v = localStorage.getItem('igraonica:' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
-
-/* ---------- Boje ---------- */
-
-const BOJE = [
-  { b: '#F2453D', ime: 'crvena' },
-  { b: '#FF9A2E', ime: 'narandžasta' },
-  { b: '#FFD93B', ime: 'žuta' },
-  { b: '#9BDB4D', ime: 'svijetlo zelena' },
-  { b: '#2EAA4F', ime: 'zelena' },
-  { b: '#7FD3F7', ime: 'svijetlo plava' },
-  { b: '#2F6FE0', ime: 'plava' },
-  { b: '#9B5BD6', ime: 'ljubičasta' },
-  { b: '#FF8FC8', ime: 'roza' },
-  { b: '#F5C9A0', ime: 'boja kože' },
-  { b: '#8B5A34', ime: 'smeđa' },
-  { b: '#A3ABB5', ime: 'siva' },
-  { b: '#2B2B2B', ime: 'crna' },
-  { b: null, ime: 'gumica' },
-];
-
-const izabranaBoja = { bojanje: BOJE[0], crtanje: BOJE[6] };
-
-function napraviPaletu(el) {
-  const za = el.dataset.za;
-  el.innerHTML = '';
-  BOJE.forEach(boja => {
-    const d = document.createElement('button');
-    d.className = 'boja' + (boja.b ? '' : ' gumica');
-    d.style.setProperty('--b', boja.b || '#fff');
-    d.setAttribute('aria-label', boja.ime);
-    if (!boja.b) d.textContent = '🧽';
-    if (boja === izabranaBoja[za]) d.classList.add('izabrano');
-    d.addEventListener('pointerdown', () => {
-      izabranaBoja[za] = boja;
-      $$('.boja', el).forEach(x => x.classList.toggle('izabrano', x === d));
-      zvuk.klik();
-      reci(boja.ime);
-    });
-    el.appendChild(d);
-  });
-}
-$$('.paleta').forEach(napraviPaletu);
-
-/* ---------- Pritisak na dugmad (brži od :active na iOS) ---------- */
-
-document.addEventListener('pointerdown', e => {
-  const t = e.target.closest('.plocica, .dugme, .slicica');
-  if (t) t.classList.add('pritisnuto');
-});
-const pusti = () => $$('.pritisnuto').forEach(x => x.classList.remove('pritisnuto'));
-document.addEventListener('pointerup', pusti);
-document.addEventListener('pointercancel', pusti);
-
-/* ---------- Konfete ---------- */
-
-function slavlje() {
-  const k = $('#konfete');
-  k.innerHTML = '';
-  const boje = BOJE.filter(b => b.b).map(b => b.b);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (let i = 0; i < 60; i++) {
-      const c = document.createElement('i');
-      c.className = 'konfeta';
-      c.style.left = Math.random() * 100 + 'vw';
-      c.style.background = boje[i % boje.length];
-      c.style.setProperty('--x', (Math.random() * 120 - 60) + 'px');
-      c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
-      c.style.setProperty('--t', (1.4 + Math.random() * 1.2) + 's');
-      c.style.animationDelay = Math.random() * 0.4 + 's';
-      k.appendChild(c);
-    }
-  }
-  const z = document.createElement('div');
-  z.className = 'bravo';
-  z.textContent = '⭐';
-  k.appendChild(z);
-  zvuk.bravo();
-  setTimeout(() => reci('Bravo!'), 500);
-  setTimeout(() => { k.innerHTML = ''; }, 3200);
-}
-
-/* ---------- Bojanka ---------- */
-
-function svgCrteza(c, boje = {}) {
-  const div = document.createElement('div');
-  div.innerHTML = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">${c.svg}</svg>`;
-  const svg = div.firstChild;
-  $$('.r', svg).forEach((el, i) => {
-    el.dataset.i = i;
-    if (boje[i]) el.style.fill = boje[i];
-  });
-  return svg;
-}
-
-function napraviGaleriju() {
-  const g = $('#galerija');
-  g.innerHTML = '';
-  CRTEZI.forEach(c => {
-    const a = document.createElement('a');
-    a.className = 'slicica';
-    a.href = '#/bojanje/' + c.id;
-    a.setAttribute('aria-label', c.ime);
-    a.appendChild(svgCrteza(c, ucitaj('boje:' + c.id, {})));
-    g.appendChild(a);
+function roditelji() {
+  const t = ekran({ nazad: '#/', naslov: 'Za roditelje', klasa: 'roditelji-ekran' });
+  const stavke = Object.entries(napredak.vjezbe).sort((a, b) => nazivVjezbe(a[0]).localeCompare(nazivVjezbe(b[0]), 'bs'));
+  t.innerHTML = `
+    <section class="kartica">
+      <h3>Napredak</h3>
+      <p>⭐ ${napredak.zvjezdice} zvjezdica, ${brojNaljepnica()} od ${NALJEPNICE.length} naljepnica.</p>
+      ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${v}×</td></tr>`).join('')}</table>`
+        : '<p class="tiho">Još nema urađenih vježbi.</p>'}
+    </section>
+    <section class="kartica">
+      <h3>Glas</h3>
+      <p class="tiho">${glas ? 'Koristi se glas: ' + html(glas.name) + ' (' + html(glas.lang) + ')' : 'Hrvatski glas nije pronađen. Dodaj ga u Postavke, Pristupačnost, Izgovoreni sadržaj, Glasovi.'}</p>
+      <div class="izbor" role="group" aria-label="Brzina govora">
+        ${[[0.7, 'Sporo'], [0.85, 'Normalno'], [1, 'Brže']].map(([v, n]) => `<button class="izbor-dugme ${postavke.brzina === v ? 'izabrano' : ''}" data-v="${v}">${n}</button>`).join('')}
+      </div>
+      <button class="tekst-dugme" id="probaj-glas">Probaj glas</button>
+    </section>
+    <section class="kartica">
+      <h3>Zvučni efekti</h3>
+      <div class="izbor">
+        <button class="izbor-dugme ${postavke.efekti ? 'izabrano' : ''}" data-ef="1">Uključeni</button>
+        <button class="izbor-dugme ${!postavke.efekti ? 'izabrano' : ''}" data-ef="0">Isključeni</button>
+      </div>
+    </section>
+    <section class="kartica">
+      <h3>Savjet</h3>
+      <p class="tiho">Da dijete ne izlazi iz aplikacije, uključi Vođeni pristup: Postavke, Pristupačnost, Vođeni pristup. Zatim trostruki klik na bočno dugme.</p>
+    </section>
+    <section class="kartica">
+      <h3>Brisanje</h3>
+      <button class="tekst-dugme opasno" id="obrisi-napredak">Obriši zvjezdice i napredak</button>
+    </section>`;
+  $$('[data-v]', t).forEach(b => b.addEventListener('click', () => {
+    postavke.brzina = +b.dataset.v; spremiPostavke();
+    $$('[data-v]', t).forEach(x => x.classList.toggle('izabrano', x === b));
+    reci('Ovako sada govorim.');
+  }));
+  $$('[data-ef]', t).forEach(b => b.addEventListener('click', () => {
+    postavke.efekti = b.dataset.ef === '1'; spremiPostavke();
+    $$('[data-ef]', t).forEach(x => x.classList.toggle('izabrano', x === b));
+    zvuk.tacno();
+  }));
+  $('#probaj-glas', t).addEventListener('click', () => reci('Zdravo! Hajde da se igramo.'));
+  $('#obrisi-napredak', t).addEventListener('click', () => {
+    if (!confirm('Obrisati sve zvjezdice, naljepnice i statistiku?')) return;
+    napredak.zvjezdice = 0; napredak.vjezbe = {}; spremi('napredak', napredak);
+    roditelji();
   });
 }
 
-let bojanje = null; // { c, boje, istorija, svg }
+/* ---------- Početni ekran ---------- */
 
-function otvoriBojanku(id) {
-  const c = CRTEZI.find(x => x.id === id);
-  if (!c) { location.hash = '#/bojanke'; return; }
-  const boje = ucitaj('boje:' + c.id, {});
-  const svg = svgCrteza(c, boje);
-  bojanje = { c, boje, istorija: [], svg };
-  const okvir = $('#crtez');
-  okvir.innerHTML = '';
-  okvir.appendChild(svg);
-  $('#bojanje-nazad').disabled = true;
-
-  svg.addEventListener('pointerdown', e => {
-    const el = e.target.closest('.r');
-    if (!el) return;
-    e.preventDefault();
-    const i = el.dataset.i;
-    const nova = izabranaBoja.bojanje.b; // null = gumica
-    const stara = bojanje.boje[i] || null;
-    if (stara === nova) return;
-    bojanje.istorija.push([i, stara]);
-    postaviBoju(i, nova);
-    $('#bojanje-nazad').disabled = false;
-    zvuk.pop();
-    provjeriGotovo(true);
-  });
-  provjeriGotovo(false);
+function pocetna() {
+  prikazi('pocetna');
+  $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; });
 }
-
-function postaviBoju(i, boja) {
-  const el = $(`.r[data-i="${i}"]`, bojanje.svg);
-  if (boja) { bojanje.boje[i] = boja; el.style.fill = boja; }
-  else { delete bojanje.boje[i]; el.style.fill = ''; }
-  spremi('boje:' + bojanje.c.id, bojanje.boje);
-}
-
-function provjeriGotovo(slavi) {
-  const ukupno = $$('.r', bojanje.svg).length;
-  const gotovo = Object.keys(bojanje.boje).length === ukupno;
-  if (gotovo && slavi && !bojanje.bioGotov) slavlje();
-  bojanje.bioGotov = gotovo;
-}
-
-$('#bojanje-nazad').addEventListener('click', () => {
-  if (!bojanje || !bojanje.istorija.length) return;
-  const [i, stara] = bojanje.istorija.pop();
-  postaviBoju(i, stara);
-  provjeriGotovo(false);
-  zvuk.nazad();
-  $('#bojanje-nazad').disabled = !bojanje.istorija.length;
-});
-
-/* ---------- Slobodno crtanje ---------- */
-
-const platno = $('#platno');
-const ctx = platno.getContext('2d');
-// [{b, d, t:[[x,y],...]}] koordinate podijeljene širinom platna, da se oblik ne razvuče kad se ekran okrene
-let potezi = ucitaj('crtanje2', []);
-let debljina = 14;
-let trenutni = null;
-
-function velicinaPlatna() {
-  const r = platno.getBoundingClientRect();
-  if (!r.width) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  platno.width = Math.round(r.width * dpr);
-  platno.height = Math.round(r.height * dpr);
-  nacrtajSve();
-}
-
-function nacrtajPotez(p) {
-  const w = platno.width, h = platno.width;
-  const s = w / 360; // debljina je zadana za širinu od 360 px
-  ctx.strokeStyle = p.b || '#fff';
-  ctx.fillStyle = p.b || '#fff';
-  ctx.lineWidth = p.d * s * (p.b ? 1 : 1.8);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const t = p.t;
-  if (t.length === 1) {
-    ctx.beginPath();
-    ctx.arc(t[0][0] * w, t[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(t[0][0] * w, t[0][1] * h);
-  for (let i = 1; i < t.length - 1; i++) {
-    const mx = (t[i][0] + t[i + 1][0]) / 2, my = (t[i][1] + t[i + 1][1]) / 2;
-    ctx.quadraticCurveTo(t[i][0] * w, t[i][1] * h, mx * w, my * h);
-  }
-  const z = t[t.length - 1];
-  ctx.lineTo(z[0] * w, z[1] * h);
-  ctx.stroke();
-}
-
-function nacrtajSve() {
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, platno.width, platno.height);
-  potezi.forEach(nacrtajPotez);
-  if (trenutni) nacrtajPotez(trenutni);
-  $('#crtanje-nazad').disabled = !potezi.length;
-}
-
-function tacka(e) {
-  const r = platno.getBoundingClientRect();
-  return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
-}
-
-platno.addEventListener('pointerdown', e => {
-  if (trenutni) return; // samo jedan prst
-  e.preventDefault();
-  platno.setPointerCapture(e.pointerId);
-  trenutni = { b: izabranaBoja.crtanje.b, d: debljina, t: [tacka(e)], id: e.pointerId };
-  nacrtajPotez(trenutni);
-});
-platno.addEventListener('pointermove', e => {
-  if (!trenutni || e.pointerId !== trenutni.id) return;
-  let lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  if (!lista.length) lista = [e];
-  lista.forEach(x => trenutni.t.push(tacka(x)));
-  nacrtajSve();
-});
-function zavrsiPotez(e) {
-  if (!trenutni || e.pointerId !== trenutni.id) return;
-  const { b, d, t } = trenutni;
-  // zaokruži na 4 decimale da spremanje bude manje
-  potezi.push({ b, d, t: t.map(([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]) });
-  trenutni = null;
-  spremi('crtanje2', potezi);
-  nacrtajSve();
-}
-platno.addEventListener('pointerup', zavrsiPotez);
-platno.addEventListener('pointercancel', zavrsiPotez);
-
-$$('.debljina').forEach(b => b.addEventListener('click', () => {
-  debljina = +b.dataset.d;
-  $$('.debljina').forEach(x => x.classList.toggle('izabrano', x === b));
-  zvuk.klik();
-}));
-
-$('#crtanje-nazad').addEventListener('click', () => {
-  if (!potezi.length) return;
-  potezi.pop();
-  spremi('crtanje2', potezi);
-  nacrtajSve();
-  zvuk.nazad();
-});
-
-$('#crtanje-obrisi').addEventListener('click', () => {
-  if (!potezi.length) return;
-  zvuk.klik();
-  $('#potvrda').hidden = false;
-});
-$('#potvrda-ne').addEventListener('click', () => { $('#potvrda').hidden = true; zvuk.nazad(); });
-$('#potvrda-da').addEventListener('click', () => {
-  $('#potvrda').hidden = true;
-  potezi = [];
-  spremi('crtanje2', potezi);
-  nacrtajSve();
-  zvuk.pop();
-});
-
-window.addEventListener('resize', () => { if (!$('#crtanje').hidden) velicinaPlatna(); });
+dugiPritisak($('#roditelji-ulaz'), 1500, () => { zvuk.klik(); location.hash = '#/roditelji'; });
 
 /* ---------- Navigacija ---------- */
 
-function prikazi(id) {
-  $$('.ekran').forEach(s => { s.hidden = s.id !== id; });
+function pokreni(fn) {
+  sesija++;
+  utisaj();
+  snimac.zaustavi();
+  fn();
 }
 
+const RUTE = {
+  '': pocetna,
+  bojanke: () => { napraviGaleriju(); prikazi('bojanke'); },
+  bojanje: id => { prikazi('bojanje'); otvoriBojanku(id); },
+  crtanje: () => { prikazi('crtanje'); velicinaPlatna(); },
+  rijeci: id => (id ? upoznaj(id) : rijeciMeni()),
+  pronadji: pronadji,
+  price: priceMeni,
+  prica: prica,
+  'prica-pitanja': pricaPitanja,
+  glasovi: glasoviMeni,
+  glas: g => glasVjezba(g),
+  'prvi-glas': prviGlasKviz,
+  slogovi: slogoviIgra,
+  mozgalice: mozgaliceMeni,
+  parovi: parovi,
+  sjene: sjene,
+  spoji: spoji,
+  'pronadji-sve': pronadjiSve,
+  'ne-pripada': nePripada,
+  niz: niz,
+  brojanje: brojanje,
+  prati: prati,
+  album: album,
+  roditelji: roditelji,
+};
+
 function ruta() {
-  const dijelovi = location.hash.replace(/^#\/?/, '').split('/');
-  switch (dijelovi[0]) {
-    case 'bojanke': napraviGaleriju(); prikazi('bojanke'); break;
-    case 'bojanje': prikazi('bojanje'); otvoriBojanku(dijelovi[1]); break;
-    case 'crtanje': prikazi('crtanje'); velicinaPlatna(); break;
-    default: prikazi('pocetna');
-  }
+  const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const fn = RUTE[dijelovi[0]] || RUTE[''];
+  pokreni(() => fn(...dijelovi.slice(1)));
 }
 window.addEventListener('hashchange', () => { zvuk.klik(); ruta(); });
 ruta();

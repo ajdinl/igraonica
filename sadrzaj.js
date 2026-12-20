@@ -1,0 +1,161 @@
+'use strict';
+// Sav sadržaj vježbi. Sve je napisano za ovu aplikaciju.
+
+/* ---------- Riječi po kategorijama ---------- */
+
+const KATEGORIJE = [
+  { id: 'voce', ime: 'Voće', e: '🍎', svi: 'Pronađi svo voće!', nije: 'To nije voće.', rijeci: [
+    ['🍎', 'jabuka'], ['🍌', 'banana'], ['🍐', 'kruška'], ['🍊', 'narandža'], ['🍇', 'grožđe'], ['🍓', 'jagoda'],
+    ['🍉', 'lubenica'], ['🍒', 'trešnje'], ['🍑', 'breskva'], ['🍋', 'limun'], ['🍍', 'ananas'], ['🥝', 'kivi']] },
+  { id: 'zivotinje', ime: 'Životinje', e: '🐶', svi: 'Pronađi sve životinje!', nije: 'To nije životinja.', rijeci: [
+    ['🐶', 'pas'], ['🐱', 'maca'], ['🐮', 'krava'], ['🐷', 'svinja'], ['🐴', 'konj'], ['🐑', 'ovca'], ['🐔', 'kokoška'],
+    ['🐰', 'zec'], ['🦁', 'lav'], ['🐻', 'medvjed'], ['🐘', 'slon'], ['🐸', 'žaba'], ['🐟', 'riba'], ['🐦', 'ptica'],
+    ['🐭', 'miš'], ['🦒', 'žirafa']] },
+  { id: 'hrana', ime: 'Hrana', e: '🍞', rijeci: [
+    ['🍞', 'hljeb'], ['🥛', 'mlijeko'], ['🧀', 'sir'], ['🥚', 'jaje'], ['🍕', 'pica'], ['🍪', 'keks'], ['🍰', 'kolač'],
+    ['🥕', 'mrkva'], ['🍅', 'paradajz'], ['🥒', 'krastavac'], ['🍫', 'čokolada'], ['🍦', 'sladoled']] },
+  { id: 'kupatilo', ime: 'Kupatilo', e: '🛁', rijeci: [
+    ['🧼', 'sapun'], ['🪥', 'četkica za zube'], ['🪞', 'ogledalo'], ['🛁', 'kada'], ['🚿', 'tuš'], ['🧽', 'spužva'],
+    ['🧴', 'šampon'], ['🦆', 'patkica'], ['🧻', 'papir']] },
+  { id: 'igracke', ime: 'Igračke', e: '🧸', rijeci: [
+    ['🧸', 'meda'], ['⚽', 'lopta'], ['🪁', 'zmaj'], ['🎈', 'balon'], ['🧩', 'slagalica'], ['🥁', 'bubanj'],
+    ['🪀', 'jo-jo'], ['🚂', 'vozić'], ['🎺', 'truba'], ['🪆', 'lutka']] },
+  { id: 'odjeca', ime: 'Odjeća', e: '👕', svi: 'Pronađi svu odjeću!', nije: 'To nije odjeća.', rijeci: [
+    ['👕', 'majica'], ['👖', 'pantalone'], ['🧦', 'čarape'], ['👟', 'patike'], ['🧢', 'kapa'], ['🧤', 'rukavice'],
+    ['🧣', 'šal'], ['👗', 'haljina'], ['🧥', 'jakna'], ['👒', 'šešir']] },
+  { id: 'vozila', ime: 'Vozila', e: '🚗', svi: 'Pronađi sva vozila!', nije: 'To nije vozilo.', rijeci: [
+    ['🚗', 'auto'], ['🚌', 'autobus'], ['🚂', 'voz'], ['✈️', 'avion'], ['🚲', 'bicikl'], ['🚢', 'brod'],
+    ['🚁', 'helikopter'], ['🚜', 'traktor'], ['🚑', 'hitna pomoć'], ['🚒', 'vatrogasci'], ['🚀', 'raketa'], ['🛵', 'motor']] },
+  { id: 'tijelo', ime: 'Tijelo', e: '👀', rijeci: [
+    ['👀', 'oči'], ['👂', 'uho'], ['👃', 'nos'], ['👄', 'usta'], ['🦷', 'zub'], ['✋', 'ruka'], ['🦶', 'stopalo'],
+    ['👅', 'jezik']] },
+];
+
+// Riječi u množini ("Gdje su ...?")
+const MNOZINA = new Set(['trešnje', 'pantalone', 'čarape', 'patike', 'rukavice', 'oči', 'usta', 'vatrogasci']);
+const gdje = r => (MNOZINA.has(r) ? 'Gdje su ' : 'Gdje je ') + r + '?';
+
+/* ---------- Priče (slušaj i odgovori) ----------
+   recenice: [tekst, animacija?]  pitanja: {p, o:[opcije], t: indeks tačne}
+   opcija je emoji ili {boja, ime} */
+
+const B = (boja, ime) => ({ boja, ime });
+
+const PRICE = [
+  { id: 'maca', ime: 'Maca', e: '🐱', scena: ['🧶', '🥛'], recenice: [
+    ['Ovo je maca.'], ['Maca je narandžaste boje.'], ['Maca pije mlijeko.', 'tresi'], ['Maca se igra klupkom vune.', 'skoci'], ['Maca kaže mijau.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐶', '🐱', '🐰'], t: 1 },
+      { p: 'Koje je boje maca?', o: [B('#FF9A2E', 'narandžasta'), B('#2F6FE0', 'plava'), B('#2EAA4F', 'zelena')], t: 0 },
+      { p: 'Šta maca pije?', o: ['🧃', '☕', '🥛'], t: 2 },
+      { p: 'Čime se maca igra?', o: ['🧶', '🚗', '🪁'], t: 0 },
+    ] },
+  { id: 'pas', ime: 'Pas', e: '🐶', scena: ['🦴', '🏠'], recenice: [
+    ['Ovo je pas.'], ['Pas voli glodati kost.', 'tresi'], ['Pas čuva kuću.'], ['Pas veselo trči po dvorištu.', 'skoci'], ['Pas kaže av av.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐷', '🐱', '🐶'], t: 2 },
+      { p: 'Šta pas voli glodati?', o: ['🦴', '🍌', '🍰'], t: 0 },
+      { p: 'Šta pas čuva?', o: ['🚗', '🏠', '🌳'], t: 1 },
+      { p: 'Ko kaže av av?', o: ['🐮', '🐱', '🐶'], t: 2 },
+    ] },
+  { id: 'kokoska', ime: 'Kokoška', e: '🐔', scena: ['🥚', '🌾'], recenice: [
+    ['Ovo je kokoška.'], ['Kokoška živi na selu.'], ['Kokoška nese jaja.', 'tresi'], ['Kokoška jede zrnje.'], ['Mladunče kokoške je pile.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🦆', '🐔', '🐦'], t: 1 },
+      { p: 'Šta kokoška nese?', o: ['🍎', '⚽', '🥚'], t: 2 },
+      { p: 'Šta kokoška jede?', o: ['🌾', '🐟', '🍕'], t: 0 },
+      { p: 'Kako izgleda mladunče kokoške?', o: ['🐷', '🐣', '🐰'], t: 1 },
+    ] },
+  { id: 'zaba', ime: 'Žaba', e: '🐸', scena: ['🪷', '🦟'], recenice: [
+    ['Ovo je žaba.'], ['Žaba je zelena.'], ['Žaba živi u bari.'], ['Žaba skače visoko.', 'skoci'], ['Žaba jede mušice.'], ['Žaba kaže kre kre.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐢', '🐍', '🐸'], t: 2 },
+      { p: 'Koje je boje žaba?', o: [B('#F2453D', 'crvena'), B('#2EAA4F', 'zelena'), B('#9B5BD6', 'ljubičasta')], t: 1 },
+      { p: 'Gdje žaba živi?', o: ['🏜️', '🪷', '🏔️'], t: 1 },
+      { p: 'Šta žaba jede?', o: ['🦟', '🍰', '🥕'], t: 0 },
+    ] },
+  { id: 'zeko', ime: 'Zeko', e: '🐰', scena: ['🥕', '🌳'], recenice: [
+    ['Ovo je zeko.'], ['Zeko ima duge uši.'], ['Zeko jede mrkvu.', 'tresi'], ['Zeko živi u šumi.'], ['Zeko brzo skače.', 'skoci']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐰', '🐭', '🐻'], t: 0 },
+      { p: 'Šta zeko jede?', o: ['🐟', '🥕', '🍫'], t: 1 },
+      { p: 'Gdje zeko živi?', o: ['🌊', '🏜️', '🌳'], t: 2 },
+      { p: 'Koje je boje mrkva?', o: [B('#2F6FE0', 'plava'), B('#FF9A2E', 'narandžasta'), B('#9B5BD6', 'ljubičasta')], t: 1 },
+    ] },
+  { id: 'ribica', ime: 'Ribica', e: '🐠', scena: ['🌊', '🫧'], recenice: [
+    ['Ovo je ribica.'], ['Ribica živi u moru.'], ['Ribica brzo pliva.', 'plivaj'], ['Ribica je žuta i plava.'], ['Ribica nema noge.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐦', '🐠', '🐢'], t: 1 },
+      { p: 'Gdje ribica živi?', o: ['🌊', '🌳', '🏜️'], t: 0 },
+      { p: 'Ko pliva u moru?', o: ['🐄', '🐿️', '🐠'], t: 2 },
+      { p: 'Koje je boje ribica?', o: [B('#F2453D', 'crvena'), B('#2B2B2B', 'crna'), B('linear-gradient(90deg,#FFD93B 50%,#2F6FE0 50%)', 'žuta i plava')], t: 2 },
+    ] },
+  { id: 'medo', ime: 'Medo', e: '🐻', scena: ['🍯', '🌲'], recenice: [
+    ['Ovo je medo.'], ['Medo je smeđi.'], ['Medo voli med.', 'tresi'], ['Medo živi u šumi.'], ['Zimi medo dugo spava.', 'spavaj']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐶', '🐻', '🐷'], t: 1 },
+      { p: 'Koje je boje medo?', o: [B('#FF8FC8', 'roza'), B('#2F6FE0', 'plava'), B('#8B5A34', 'smeđa')], t: 2 },
+      { p: 'Šta medo voli?', o: ['🍯', '🥕', '🧀'], t: 0 },
+      { p: 'Šta medo radi zimi?', o: ['⚽', '😴', '🏊'], t: 1 },
+    ] },
+];
+
+/* ---------- Glasovi: [emoji, riječ, rečenica] ---------- */
+
+const GLASOVI = [
+  { g: 'S', boja: 'var(--paradajz)', rijeci: [
+    ['☀️', 'sunce', 'Sunce sija na nebu.'], ['🧀', 'sir', 'Sara jede sir.'], ['🐘', 'slon', 'Slon pije sok.'],
+    ['🦉', 'sova', 'Sova sjedi na grani.'], ['⌚', 'sat', 'Sat stoji na stolu.'], ['🧃', 'sok', 'Sestra voli sok.']] },
+  { g: 'Š', boja: 'var(--more)', rijeci: [
+    ['👒', 'šešir', 'Šešir je na glavi.'], ['🧣', 'šal', 'Moj šal je šaren.'], ['🐭', 'miš', 'Mali miš se krije.'],
+    ['🏫', 'škola', 'Škola je velika.'], ['🐾', 'šapa', 'Pas daje šapu.'], ['🌲', 'šuma', 'U šumi raste bor.']] },
+  { g: 'Z', boja: 'var(--trava)', rijeci: [
+    ['🐰', 'zec', 'Zec jede zelenu travu.'], ['🦷', 'zub', 'Zubi su bijeli.'], ['🔔', 'zvono', 'Zvono glasno zvoni.'],
+    ['⭐', 'zvijezda', 'Zvijezda sija noću.'], ['🦓', 'zebra', 'Zebra ima pruge.']] },
+  { g: 'Ž', boja: 'var(--sljiva)', rijeci: [
+    ['🐸', 'žaba', 'Žaba je zelena.'], ['🦒', 'žirafa', 'Žirafa ima dug vrat.'], ['🦔', 'jež', 'Jež ima bodlje.'],
+    ['🌹', 'ruža', 'Ruža lijepo miriše.'], ['🐥', 'žuto pile', 'Pile je žuto.']] },
+  { g: 'C', boja: 'var(--narandza)', rijeci: [
+    ['🌸', 'cvijet', 'Cvijet je lijep.'], ['👞', 'cipela', 'Cipela je nova.'], ['🐦', 'ptica', 'Ptica leti visoko.'],
+    ['🦊', 'lisica', 'Lisica ima dug rep.'], ['🎪', 'cirkus', 'U cirkusu je klovn.']] },
+  { g: 'Č', boja: 'var(--tirkiz)', rijeci: [
+    ['🍵', 'čaj', 'Čaj je topao.'], ['🧦', 'čarape', 'Čarape su na nogama.'], ['🍫', 'čokolada', 'Čokolada je slatka.'],
+    ['🔨', 'čekić', 'Tata ima čekić.'], ['⛵', 'čamac', 'Čamac plovi po moru.'], ['🐝', 'pčela', 'Pčela pravi med.']] },
+  { g: 'R', boja: 'var(--roza)', rijeci: [
+    ['🐟', 'riba', 'Riba pliva u rijeci.'], ['✋', 'ruka', 'Ruka ima pet prstiju.'], ['🚀', 'raketa', 'Raketa leti gore.'],
+    ['🦀', 'rak', 'Rak hoda unazad.'], ['🍐', 'kruška', 'Kruška je zrela.'], ['🌹', 'ruža', 'Ruža raste u vrtu.']] },
+  { g: 'L', boja: 'var(--suncokret-tamni)', rijeci: [
+    ['🦁', 'lav', 'Lav je jako jak.'], ['⚽', 'lopta', 'Lopta je okrugla.'], ['🍋', 'limun', 'Limun je kiseo.'],
+    ['🌷', 'lala', 'Lala je lijepa.'], ['🍃', 'list', 'List je zelen.'], ['🦊', 'lisica', 'Lisica lovi miša.']] },
+  { g: 'K', boja: 'var(--paradajz)', rijeci: [
+    ['🏠', 'kuća', 'Kuća ima krov.'], ['🧢', 'kapa', 'Kapa je na glavi.'], ['🐄', 'krava', 'Krava daje mlijeko.'],
+    ['🔑', 'ključ', 'Ključ otvara vrata.'], ['🍰', 'kolač', 'Kolač je sladak.'], ['🐔', 'kokoška', 'Kokoška nese jaja.']] },
+];
+/* ---------- Slogovi ---------- */
+
+const SLOGOVI = [
+  ['🦁', 'lav'], ['🧃', 'sok'], ['🐭', 'miš'], ['🐘', 'slon'],
+  ['☀️', 'sun-ce'], ['⚽', 'lop-ta'], ['🍋', 'li-mun'], ['🐟', 'ri-ba'], ['🦓', 'ze-bra'], ['🏠', 'ku-ća'],
+  ['🍌', 'ba-na-na'], ['🍎', 'ja-bu-ka'], ['🐢', 'kor-nja-ča'], ['✈️', 'a-vi-on'], ['🐊', 'kro-ko-dil'], ['☂️', 'ki-šo-bran'],
+  ['🍫', 'čo-ko-la-da'], ['🍉', 'lu-be-ni-ca'], ['🚁', 'he-li-kop-ter'],
+];
+
+/* ---------- Mozgalice ---------- */
+
+const PAROVI_SPOJI = {
+  hrana: { ime: 'Ko šta jede?', pitaj: 'Spoji životinju sa hranom koju voli.', parovi: [
+    ['🐰', '🥕'], ['🐶', '🦴'], ['🐝', '🌸'], ['🐒', '🍌'], ['🐭', '🧀'], ['🐱', '🐟'], ['🐼', '🎋'], ['🐿️', '🌰']] },
+  zajedno: { ime: 'Šta ide zajedno?', pitaj: 'Spoji ono što ide zajedno.', parovi: [
+    ['🪥', '🦷'], ['🧦', '👟'], ['☂️', '🌧️'], ['🔑', '🚪'], ['✏️', '📒'], ['🥣', '🥄'], ['🧤', '❄️'], ['🪣', '🏖️']] },
+};
+
+// Linije za praćenje prstom (SVG 300x300): [putanja, početak, kraj, poruka]
+const LINIJE = [
+  ['M40 150 H260', '🐝', '🌸', 'Odvedi pčelicu do cvijeta.'],
+  ['M150 40 V260', '💧', '🌱', 'Spusti kapljicu do biljke.'],
+  ['M40 230 Q150 10 260 230', '⚽', '🥅', 'Šutni loptu u gol.'],
+  ['M30 150 C70 60 110 60 150 150 S230 240 270 150', '🐠', '🐚', 'Odvedi ribicu do školjke.'],
+  ['M30 210 L80 100 L130 210 L180 100 L230 210 L270 110', '🐸', '🪷', 'Žabica skače do lista.'],
+  ['M40 240 H130 Q160 240 160 210 V110 Q160 80 190 80 H265', '🚗', '🏠', 'Odvezi auto do kuće.'],
+  ['M150 50 A100 100 0 1 1 95 66', '🐌', '🍃', 'Puž ide u krug.'],
+];
