@@ -8,8 +8,8 @@ function maskota(klasa = '') {
     <g class="m-sve">
       <ellipse class="m-noga" cx="78" cy="208" rx="17" ry="8"/>
       <ellipse class="m-noga" cx="122" cy="208" rx="17" ry="8"/>
-      <g class="m-krilo l"><path d="M36 108 C4 136 8 184 48 194 C42 166 46 136 36 108 Z"/></g>
-      <g class="m-krilo d"><path d="M164 108 C196 136 192 184 152 194 C158 166 154 136 164 108 Z"/></g>
+      <g class="m-krilo lijevo"><path d="M36 108 C4 136 8 184 48 194 C42 166 46 136 36 108 Z"/></g>
+      <g class="m-krilo desno"><path d="M164 108 C196 136 192 184 152 194 C158 166 154 136 164 108 Z"/></g>
       <path class="m-cuperak" d="M50 70 L38 16 L90 50 Z"/>
       <path class="m-cuperak" d="M150 70 L162 16 L110 50 Z"/>
       <path class="m-tijelo" d="M100 32 C162 32 186 88 182 138 C178 190 146 212 100 212 C54 212 22 190 18 138 C14 88 38 32 100 32 Z"/>
@@ -113,23 +113,38 @@ function letiZvijezda(odEl) {
    Ako kadPusti vrati false, stvar se vrati na mjesto. Kratak dodir bez pomjeranja
    se računa kao "baci na prvu metu", da i dijete koje ne zna prevlačiti može igrati. */
 
-function prevuci(el, { mete, kadPusti }) {
+// Opcije: dodir = false isključuje "kratak dodir baca na prvu metu" (kad ima više meta),
+// velicina = () => [w, h] daje klonu drugu veličinu dok se vuče (npr. dio slagalice u punoj veličini).
+function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
   el.addEventListener('pointerdown', e => {
     if (el.classList.contains('prazno') || el.dataset.zakljucano) return;
     e.preventDefault();
-    const r = el.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    let dx = e.clientX - r.left, dy = e.clientY - r.top;
+    if (velicina) {
+      const [w, h] = velicina();
+      dx *= w / r.width; dy *= h / r.height;
+      r = { left: e.clientX - dx, top: e.clientY - dy, width: w, height: h };
+    }
     const klon = el.cloneNode(true);
     klon.classList.add('vuce');
     Object.assign(klon.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     document.body.appendChild(klon);
     el.classList.add('prazno');
     zvuk.podigni();
-    const dx = e.clientX - r.left, dy = e.clientY - r.top;
     let pomak = 0, iznad = null;
-    const nadji = ev => mete().find(m => {
-      const b = m.getBoundingClientRect();
-      return ev.clientX > b.left - 20 && ev.clientX < b.right + 20 && ev.clientY > b.top - 20 && ev.clientY < b.bottom + 20;
-    }) || null;
+    // Od meta ispod prsta (uz malo tolerancije) uzmi onu čija je sredina najbliža.
+    const nadji = ev => {
+      let naj = null, d = Infinity;
+      mete().forEach(m => {
+        const b = m.getBoundingClientRect();
+        if (ev.clientX > b.left - 20 && ev.clientX < b.right + 20 && ev.clientY > b.top - 20 && ev.clientY < b.bottom + 20) {
+          const x = Math.hypot(ev.clientX - b.left - b.width / 2, ev.clientY - b.top - b.height / 2);
+          if (x < d) { d = x; naj = m; }
+        }
+      });
+      return naj;
+    };
     const pomjeri = ev => {
       const x = ev.clientX - dx - r.left, y = ev.clientY - dy - r.top;
       pomak = Math.max(pomak, Math.hypot(x, y));
@@ -140,7 +155,9 @@ function prevuci(el, { mete, kadPusti }) {
     const vrati = () => {
       const gotovo = () => { klon.remove(); el.classList.remove('prazno'); };
       if (!klon.animate) return gotovo();
-      klon.animate([{ transform: klon.style.transform || 'none' }, { transform: 'translate(0,0) scale(1)' }], { duration: 280, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' }).onfinish = gotovo;
+      const o = el.getBoundingClientRect();
+      const nazad = `translate(${o.left + o.width / 2 - r.left - r.width / 2}px, ${o.top + o.height / 2 - r.top - r.height / 2}px) scale(${o.width / r.width}, ${o.height / r.height})`;
+      klon.animate([{ transform: klon.style.transform || 'none' }, { transform: nazad }], { duration: 280, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' }).onfinish = gotovo;
       setTimeout(gotovo, 450);
     };
     const kraj = async ev => {
@@ -149,13 +166,28 @@ function prevuci(el, { mete, kadPusti }) {
       window.removeEventListener('pointercancel', kraj);
       if (iznad) iznad.classList.remove('iznad');
       let meta = nadji(ev);
-      if (!meta && pomak < 10) meta = mete()[0] || null;
+      if (!meta && pomak < 10 && dodir) meta = mete()[0] || null;
       const ok = meta ? await kadPusti(meta, klon) : false;
       if (ok) klon.remove(); else vrati();
     };
     window.addEventListener('pointermove', pomjeri);
     window.addEventListener('pointerup', kraj);
     window.addEventListener('pointercancel', kraj);
+  });
+}
+
+// Klon "sjedne" tačno na zadani pravougaonik (npr. dio slagalice na svoje mjesto).
+function pristani(klon, cilj) {
+  const L = parseFloat(klon.style.left), T = parseFloat(klon.style.top);
+  const w = parseFloat(klon.style.width), h = parseFloat(klon.style.height);
+  return new Promise(res => {
+    if (!klon.animate) return res();
+    const a = klon.animate([
+      { transform: klon.style.transform || 'none' },
+      { transform: `translate(${cilj.left + cilj.width / 2 - L - w / 2}px, ${cilj.top + cilj.height / 2 - T - h / 2}px) scale(${cilj.width / w}, ${cilj.height / h})` },
+    ], { duration: 180, easing: 'ease-out', fill: 'forwards' });
+    a.onfinish = res;
+    setTimeout(res, 320);
   });
 }
 

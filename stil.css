@@ -649,16 +649,16 @@ svg .l { fill: none; stroke: var(--tinta); stroke-width: 4.5; stroke-linecap: ro
 .maskota.trepce .m-oko { transform: scaleY(0.1); }
 .maskota .m-sve { transform-box: fill-box; transform-origin: 50% 100%; animation: disi 3.2s ease-in-out infinite; }
 .maskota .m-krilo { transform-box: fill-box; }
-.maskota .m-krilo.l { transform-origin: 100% 10%; }
-.maskota .m-krilo.d { transform-origin: 0 10%; }
+.maskota .m-krilo.lijevo { transform-origin: 100% 10%; }
+.maskota .m-krilo.desno { transform-origin: 0 10%; }
 @keyframes disi { 50% { transform: scale(1.025, 0.975); } }
 body.govori .maskota .m-usta { animation: govor 0.2s ease-in-out infinite alternate; }
 @keyframes govor { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
 body.radost .maskota .m-oko { opacity: 0; }
 body.radost .maskota .m-sretne-oci { opacity: 1; }
 body.radost .maskota .m-sve { animation: skok-m 0.5s ease-out 2; }
-body.radost .maskota .m-krilo.l { animation: mahni-l 0.2s ease-in-out 6 alternate; }
-body.radost .maskota .m-krilo.d { animation: mahni-d 0.2s ease-in-out 6 alternate; }
+body.radost .maskota .m-krilo.lijevo { animation: mahni-l 0.2s ease-in-out 6 alternate; }
+body.radost .maskota .m-krilo.desno { animation: mahni-d 0.2s ease-in-out 6 alternate; }
 @keyframes skok-m { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16%) scale(1.04, 0.96); } }
 @keyframes mahni-l { to { transform: rotate(40deg); } }
 @keyframes mahni-d { to { transform: rotate(-40deg); } }
@@ -948,8 +948,8 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 .maskota.slavi .m-oko { opacity: 0; }
 .maskota.slavi .m-sretne-oci { opacity: 1; }
 .maskota.slavi .m-sve { animation: skok-m 0.7s ease-in-out infinite; }
-.maskota.slavi .m-krilo.l { animation: mahni-l 0.35s ease-in-out infinite alternate; }
-.maskota.slavi .m-krilo.d { animation: mahni-d 0.35s ease-in-out infinite alternate; }
+.maskota.slavi .m-krilo.lijevo { animation: mahni-l 0.35s ease-in-out infinite alternate; }
+.maskota.slavi .m-krilo.desno { animation: mahni-d 0.35s ease-in-out infinite alternate; }
 .maskota.slavi .m-usta { transform: scaleY(0.8); }
 
 /* ---------- Album ---------- */
@@ -987,3 +987,149 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 }
 .naljepnica.zakljucana span { opacity: 0.09; }
 .dugme.veliko { display: grid; place-items: center; line-height: 1; }
+
+
+/* ================= v7: igre s prevlačenjem ================= */
+
+.stvar, .komad { touch-action: none; cursor: grab; }
+.vuce { position: fixed !important; z-index: 40; margin: 0 !important; pointer-events: none; }
+.stvar.prazno, .komad.prazno { opacity: 0.25; }
+.stvar.spremljeno, .komad.spremljeno { visibility: hidden; }
+.stvar {
+  width: 78px; height: 78px; flex-shrink: 0;
+  display: grid; place-items: center;
+  font-size: 50px; line-height: 1;
+  background: #fff; border-radius: 24px;
+  box-shadow: 0 6px 0 #A9C7DA, 0 12px 16px rgb(20 60 100 / 0.12);
+  transform: rotate(var(--ugao, 0deg));
+}
+.stvar.vuce { box-shadow: 0 22px 26px rgb(0 0 0 / 0.22); }
+.odbij { animation: tresi 400ms; }
+
+/* ---------- Razvrstaj ---------- */
+.korpe-ekran .tijelo { gap: 10px; overflow: visible; }
+.gomila {
+  flex: 1; min-height: 0;
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px 10px;
+  padding: 6px;
+}
+.posude { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.posude[data-broj="3"] { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.posuda { position: relative; height: 150px; transition: transform 160ms; }
+.posuda.iznad { transform: scale(1.07); }
+.posuda.primi { animation: primi 380ms ease-out; }
+@keyframes primi { 30% { transform: scale(1.08, 0.92); } 65% { transform: scale(0.97, 1.04); } }
+.posuda-unutra {
+  position: absolute; left: 6%; right: 6%; top: 8px; bottom: 40%;
+  border-radius: 22px 22px 0 0;
+  background: rgb(0 0 0 / 0.12);
+  display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center;
+  padding: 0 6px; overflow: hidden;
+}
+.posuda-unutra span { font-size: 34px; line-height: 1; margin: -6px -3px; transform: rotate(var(--ugao)) translateY(14px); animation: upade 300ms ease-out; }
+@keyframes upade { from { transform: translateY(-40px) scale(1.3); } }
+.posuda-prednja {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 64%;
+  border-radius: 14px 14px 30px 30px;
+  display: grid; place-items: center;
+  background: var(--prednja, #fff);
+  box-shadow: 0 7px 0 rgb(0 0 0 / 0.18), inset 0 6px 0 rgb(255 255 255 / 0.35), 0 14px 18px rgb(20 60 100 / 0.14);
+}
+.posuda-znak { font-size: 46px; line-height: 1; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.2)); }
+.posude[data-broj="3"] .posuda-znak { font-size: 38px; }
+.tema-pletena .posuda-prednja { background: repeating-linear-gradient(45deg, #D9A35E 0 8px, #C88B46 8px 16px), #D9A35E; }
+.tema-pletena .posuda-unutra { background: #9C6A33; }
+.tema-karton .posuda-prednja { background: linear-gradient(90deg, transparent 44%, #E8C98F 44% 56%, transparent 56%), #D4A86A; }
+.tema-karton .posuda-unutra { background: #A57B42; border-radius: 6px 6px 0 0; }
+.tema-voda .posuda-prednja { background: radial-gradient(ellipse 20px 8px at 30% 28%, rgb(255 255 255 / 0.5) 98%, transparent), linear-gradient(#5CC2F2, #2F8FD8); }
+.tema-voda .posuda-unutra { background: #1F6FB5; }
+.tema-livada .posuda-prednja { background: radial-gradient(circle at 20% 30%, #FFE66B 0 5px, transparent 6px), radial-gradient(circle at 75% 60%, #FF8FC8 0 5px, transparent 6px), linear-gradient(#8ED277, #5DB34B); }
+.tema-livada .posuda-unutra { background: #3E8E39; }
+.tema-crvena .posuda-prednja { background: linear-gradient(#FF7A6B, #E8473B); }
+.tema-crvena .posuda-unutra { background: #A82A22; }
+.tema-zuta .posuda-prednja { background: linear-gradient(#FFE27A, #FFC93C); }
+.tema-zuta .posuda-unutra { background: #C99400; }
+.tema-zima .posuda-prednja { background: radial-gradient(circle at 25% 30%, #fff 0 4px, transparent 5px), radial-gradient(circle at 70% 55%, #fff 0 3px, transparent 4px), linear-gradient(#D6ECFA, #A9D2F0); }
+.tema-zima .posuda-unutra { background: #6E9CC0; }
+.tema-ljeto .posuda-prednja { background: linear-gradient(#FFE6A6, #F5CB6E); }
+.tema-ljeto .posuda-unutra { background: #C9973A; }
+.tema-nebo .posuda-prednja { background: linear-gradient(#9BD9FF, #5DB8F5); }
+.tema-nebo .posuda-unutra { background: #2E7FC0; }
+.tema-cesta .posuda-prednja { background: linear-gradient(transparent 46%, #fff 46% 54%, transparent 54%) 0 0 / 28px 100%, #6B7684; }
+.tema-cesta .posuda-unutra { background: #3E4651; }
+
+/* ---------- Slagalica ---------- */
+.slagalica-ekran .tijelo { gap: 10px; overflow: visible; }
+.tabla-okvir { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.tabla {
+  position: relative;
+  width: min(100cqw, 100cqh, 360px); aspect-ratio: 1;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 7px 0 #A9C7DA, 0 0 0 6px rgb(255 255 255 / 0.7);
+}
+.tabla-sjena, .tabla-mreza { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 20px; }
+.tabla-sjena { opacity: 0.2; filter: saturate(0.3); }
+.bez-sjene .tabla-sjena { display: none; }
+.tabla-mreza path { fill: none; stroke: #9DB4C4; stroke-width: 2.5; stroke-dasharray: 6 7; }
+.mjesto { position: absolute; border-radius: 12px; transition: background 150ms; }
+.mjesto.iznad { background: rgb(255 201 60 / 0.35); }
+.komad { position: relative; transform: rotate(var(--ugao, 0deg)); }
+.komad.vuce { transform: none; }
+.komad-svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.22)); }
+.komad-rub { fill: none; stroke: #fff; stroke-width: 3; opacity: 0.9; transition: opacity 400ms; }
+.komad.na-tabli { position: absolute; transform: none; pointer-events: none; animation: sjedne 260ms ease-out; }
+.komad.na-tabli .komad-svg { filter: none; }
+@keyframes sjedne { 50% { transform: scale(1.04); } }
+.tabla.gotova .komad-rub, .tabla.gotova .tabla-mreza { opacity: 0; }
+.tabla.gotova { animation: skoci 700ms ease-out; }
+.ladica {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px;
+  min-height: 120px; padding: 6px 4px;
+  background: rgb(255 255 255 / 0.5); border-radius: 26px;
+}
+
+/* ---------- Obuci Sovicu ---------- */
+.obuci-ekran .tijelo { gap: 10px; overflow: visible; }
+.vrijeme {
+  position: relative; flex: 1; min-height: 260px;
+  border-radius: 30px; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center;
+  box-shadow: 0 7px 0 rgb(35 48 74 / 0.12), inset 0 0 0 4px rgb(255 255 255 / 0.5);
+}
+.v-tlo { position: absolute; left: -10%; right: -10%; bottom: -50px; height: 110px; border-radius: 50% 50% 0 0; }
+.v-padavine { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.v-padavine i { position: absolute; top: -20px; animation: padaj linear infinite; }
+@keyframes padaj { to { transform: translateY(560px); } }
+.v-zima { background: linear-gradient(#B7D3EA, #E8F2FA); }
+.v-zima .v-tlo { background: #fff; box-shadow: inset 0 6px 0 #E4EEF6; }
+.v-zima .v-padavine i { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgb(255 255 255 / 0.9); }
+.v-zima .v-padavine i:nth-child(3n) { width: 6px; height: 6px; }
+.v-kisa { background: linear-gradient(#8FA6BA, #CBD8E2); }
+.v-kisa .v-tlo { background: radial-gradient(ellipse 18% 14% at 28% 30%, #9FC3DD 96%, transparent), radial-gradient(ellipse 14% 10% at 74% 40%, #9FC3DD 96%, transparent), #6DAF5C; }
+.v-kisa .v-padavine i { width: 3px; height: 16px; border-radius: 3px; background: rgb(220 238 255 / 0.85); }
+.v-ljeto { background: linear-gradient(#5EC4FF, #C2ECFF); }
+.v-ljeto::before {
+  content: ''; position: absolute; top: 18px; left: 18px; width: 70px; height: 70px; border-radius: 50%;
+  background: #FFE14D; box-shadow: 0 0 0 14px rgb(255 225 77 / 0.35), 0 0 0 30px rgb(255 225 77 / 0.15);
+  animation: lebdi 4s ease-in-out infinite;
+}
+.v-ljeto .v-tlo { background: linear-gradient(#F8DE9B, #EFC874); }
+.lutka { position: relative; z-index: 2; width: min(210px, 54vw); aspect-ratio: 200 / 220; margin-bottom: 16px; transition: transform 160ms; }
+.lutka.iznad { transform: scale(1.06); }
+.lutka .maskota { overflow: visible; }
+.odjeca { display: none; }
+.odjeca.obuceno { display: inline; transform-box: fill-box; transform-origin: center; animation: obuce 380ms cubic-bezier(.2,1.5,.4,1); }
+@keyframes obuce { from { transform: scale(1.5); opacity: 0; } }
+.lutka.gotova .maskota .m-sve { animation: skok-m 0.6s ease-in-out 3; }
+.ormar {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px;
+  padding: 10px 6px;
+  background: rgb(255 255 255 / 0.5); border-radius: 26px;
+}
+.odjeca-stvar svg { width: 82%; height: 82%; overflow: visible; }
+.odjeca-stvar .em { font-size: 46px; }
+.ladica .komad { width: 56px; height: 56px; }
+.odjeca-stvar { width: 84px; height: 84px; }
+.odjeca-stvar svg { width: 92%; height: 92%; }
+.lutka { width: min(230px, 58vw); }
