@@ -243,7 +243,7 @@ function brojanje() {
       },
     };
   });
-  kviz({ nazad: '#/igre', naslov: 'Brojanje', kljuc: 'brojanje', pitanja, ponovo: () => pokreni(brojanje) });
+  kviz({ nazad: '#/slova-sve', naslov: 'Brojanje', kljuc: 'brojanje', pitanja, ponovo: () => pokreni(brojanje) });
 }
 
 /* --- Nahrani životinju (prevlačenje) --- */

@@ -157,7 +157,7 @@ const GRM = `<svg class="grm" viewBox="0 0 220 130" aria-hidden="true">
 </svg>`;
 
 function zvukovi() {
-  const t = ekran({ nazad: '#/igre', naslov: 'Ko se krije?', klasa: 'zvukovi-ekran' });
+  const t = ekran({ nazad: '#/muzika-sve', naslov: 'Ko se krije?', klasa: 'zvukovi-ekran' });
   tisina();
   const ziv = sesijaZiva();
   const tez = tezina('zvukovi', [2, 5]);
@@ -254,7 +254,7 @@ function zvukovi() {
       const sljedeca = $$('.tacke i', t)[i];
       if (sljedeca) sljedeca.classList.add('sad');
       krug();
-    } else zavrsi(t, { kljuc: 'zvukovi', nazad: '#/igre', ponovo: () => pokreni(zvukovi) });
+    } else zavrsi(t, { kljuc: 'zvukovi', nazad: '#/muzika-sve', ponovo: () => pokreni(zvukovi) });
   }
 
   const ponovi = () => { if (!zakljucano) { zakljucano = true; pustiGlas(krugovi[i]).then(() => { if (ziv()) { kaziUOblacicu(t, 'Ko se tako glasa?'); zakljucano = false; } }); } };
@@ -297,7 +297,7 @@ function pjevajNotu(m, glasnoca = 1) {
 }
 
 function zabice() {
-  const t = ekran({ nazad: '#/igre', naslov: 'Žabice pjevaju', klasa: 'zabice-ekran' });
+  const t = ekran({ nazad: '#/muzika-sve', naslov: 'Žabice pjevaju', klasa: 'zabice-ekran' });
   tisina();
   const ziv = sesijaZiva();
   const tez = tezina('zabice', [2, 5]);
@@ -412,7 +412,7 @@ function zabice() {
       // Završna pjesmica: sve žabice zajedno.
       zabe.forEach((_, j) => setTimeout(() => { if (ziv()) zapjevaj(j, 0.8); }, j * 180));
       await pauza(zabe.length * 180 + 600);
-      if (ziv()) zavrsi(t, { kljuc: 'zabice', nazad: '#/igre', ponovo: () => pokreni(zabice) });
+      if (ziv()) zavrsi(t, { kljuc: 'zabice', nazad: '#/muzika-sve', ponovo: () => pokreni(zabice) });
     }
   }));
   $('.vodic-maskota', t).addEventListener('click', () => { if (!zakljucano) odsviraj(); });
@@ -559,7 +559,7 @@ function oponasaj() {
 /* ========== I2 Koliko puta? (brojanje zvukova) ========== */
 
 function kolikoPuta() {
-  const t = ekran({ nazad: '#/igre', naslov: 'Koliko puta?', klasa: 'koliko-ekran' });
+  const t = ekran({ nazad: '#/muzika-sve', naslov: 'Koliko puta?', klasa: 'koliko-ekran' });
   tisina();
   const ziv = sesijaZiva();
   const tez = tezina('koliko', [2, 5]);
@@ -662,7 +662,7 @@ function kolikoPuta() {
     if (!ziv()) return;
     i++;
     if (i < izvori.length) { $$('.tacke i', t)[i].classList.add('sad'); krug(); }
-    else zavrsi(t, { kljuc: 'koliko', nazad: '#/igre', ponovo: () => pokreni(kolikoPuta) });
+    else zavrsi(t, { kljuc: 'koliko', nazad: '#/muzika-sve', ponovo: () => pokreni(kolikoPuta) });
   }
 
   const ponovi = () => { if (!zakljucano) pusti(pokazi); };
@@ -699,7 +699,7 @@ function sviranjeNivo() {
 }
 
 function sviranje(pjesmaId) {
-  const t = ekran({ nazad: '#/igre', naslov: 'Sviraj sa žabicama', klasa: 'sviranje-ekran' });
+  const t = ekran({ nazad: '#/muzika-sve', naslov: 'Sviraj sa žabicama', klasa: 'sviranje-ekran' });
   tisina();
   const ziv = sesijaZiva();
   const naPutu = !!igra.nivo;
@@ -770,7 +770,7 @@ function sviranje(pjesmaId) {
     iskreNa($('.bara-scena', t), { broj: 16, daljina: 140, znakovi: ['♪', '♫', '✨', '⭐'] });
     await reci('Bravo! Sad je sviraš ti!');
     if (!ziv() || moja !== sesijaPjesme) return;
-    if (naPutu) return zavrsi(t, { kljuc: 'sviranje', nazad: '#/igre', ponovo: () => pokreni(sviranjeNivo) });
+    if (naPutu) return zavrsi(t, { kljuc: 'sviranje', nazad: '#/muzika-sve', ponovo: () => pokreni(sviranjeNivo) });
     const nova = nagrada('sviranje');
     letiZvijezda($('.bara-scena', t));
     if (nova) setTimeout(() => pokaziNaljepnicu(nova), 900);

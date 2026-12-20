@@ -183,7 +183,7 @@ const OBLICI = [
 ];
 
 function tackeDoTacke() {
-  const t = ekran({ nazad: '#/igre', naslov: 'Tačka do tačke', klasa: 'tacke-ekran' });
+  const t = ekran({ nazad: '#/slova-sve', naslov: 'Tačka do tačke', klasa: 'tacke-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('tacke', [2, 5]);
   const izbor = [['zmaj', 'kuca', 'riba'], ['zvijezda', 'srce', 'brod', 'macka'], ['raketa', 'jelka', 'macka', 'zvijezda']][tez - 1];
@@ -290,7 +290,7 @@ function tackeDoTacke() {
       if (!ziv()) return;
       k++;
       if (k < oblici.length) krug();
-      else zavrsi(t, { kljuc: 'tacke', nazad: '#/igre', ponovo: () => pokreni(tackeDoTacke) });
+      else zavrsi(t, { kljuc: 'tacke', nazad: '#/slova-sve', ponovo: () => pokreni(tackeDoTacke) });
     }
     reci(k === 0 ? 'Spoji tačke redom. Kreni od broja jedan.' : 'Kreni od broja jedan.');
   }

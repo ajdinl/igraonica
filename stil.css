@@ -1835,3 +1835,30 @@ body.noc #pozadina { opacity: 0; transition: opacity 1s; }
 .oblik-komad .oblik-svg { width: 80%; height: 80%; }
 .traka .oblacic { padding-right: 46px; }
 .traka .oblacic .ponovi { width: 32px; height: 32px; font-size: 15px; right: 6px; }
+
+/* ================= v23: 8 kategorija na početnoj, novi putevi ================= */
+.plocice[data-n="8"] { gap: 12px; }
+.plocice[data-n="8"] .plocica { font-size: 20px; gap: 4px; text-align: center; line-height: 1.1; padding: 4px; }
+.plocice[data-n="8"] .plocica .ikona { font-size: 46px; }
+@media (max-height: 700px) {
+  .plocice[data-n="8"] { gap: 10px; }
+  .plocice[data-n="8"] .plocica { font-size: 17px; }
+  .plocice[data-n="8"] .plocica .ikona { font-size: 36px; }
+  #pocetna .vodic.veliki .oblacic p { font-size: 17px; }
+}
+.tema-papir .mapa {
+  background:
+    linear-gradient(90deg, transparent 38px, rgb(242 69 61 / 0.35) 38px 40px, transparent 40px),
+    repeating-linear-gradient(transparent 0 33px, #BFD9EE 33px 35px),
+    linear-gradient(#FFFDF4, #FFF8E3);
+}
+.tema-papir .staza-rub { stroke: #E9C7DA; }
+.tema-papir .staza-put { stroke: #FFE8F2; }
+.tema-muzika .mapa {
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.25) 0 2px, transparent 3px) 0 0 / 44px 44px,
+    linear-gradient(#5B3FA8, #8E5BD6 50%, #C88BE8);
+}
+.tema-muzika .staza-rub { stroke: rgb(255 255 255 / 0.35); }
+.tema-muzika .staza-put { stroke: rgb(255 255 255 / 0.6); }
+.tema-muzika .staza-predjeno { stroke: #FFE27A; }

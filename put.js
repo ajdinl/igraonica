@@ -54,6 +54,16 @@ const PUT = {
       N('✏️', 1, pisanje), N('✏️', 2, pisanje), N('✏️', 3, pisanje),
     ],
   },
+  slova: {
+    ime: 'Slova i brojevi', tema: 'papir', sve: '#/slova-sve',
+    dekor: ['✏️', '🔢', '📏', '🖍️', '🔤', '📐', '✂️', '📒', '🖊️', '🧮'],
+    nivoi: [1, 2, 3].flatMap(t => [N('✏️', t, pisanje), N('🔢', t, brojanje), N('✍️', t, tackeDoTacke), N('🔺', t, obliciIgra)]),
+  },
+  muzika: {
+    ime: 'Muzika', tema: 'muzika', sve: '#/muzika-sve',
+    dekor: ['🎵', '🎶', '🥁', '🎺', '🎻', '🪇', '🎸', '🪗', '🎤', '🔔'],
+    nivoi: [1, 2, 3].flatMap(t => [N('🎹', t, sviranjeNivo), N('🐄', t, zvukovi), N('🐸', t, zabice), N('👂', t, kolikoPuta)]),
+  },
   price: {
     ime: 'Priče', tema: 'nebo', sve: '#/price-sve',
     dekor: ['☁️', '⭐', '🌙', '🎈', '☁️', '🪁', '🌈', '⭐', '🦉', '✨'],

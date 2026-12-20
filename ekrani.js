@@ -23,7 +23,6 @@ function glasoviMeni() {
       { e: '🔤', ime: 'Prvi glas', href: '#/prvi-glas', boja: 'var(--sljiva)' },
       { e: '👏', ime: 'Slogovi', href: '#/slogovi', boja: 'var(--trava)' },
       { e: '🐮', ime: 'Oponašaj', href: '#/oponasaj', boja: 'var(--narandza)' },
-      { e: '✏️', ime: 'Pišemo slova', href: '#/pisanje', boja: 'var(--more)' },
     ],
   });
 }
@@ -334,15 +333,9 @@ const MOZGALICE = [
   { e: '🧩', ime: 'Slagalica', href: '#/slagalica' },
   { e: '🧣', ime: 'Obuci Sovicu', href: '#/obuci' },
   { e: '🧹', ime: 'Spremi sobu', href: '#/soba' },
-  { e: '🐄', ime: 'Ko se krije?', href: '#/zvukovi' },
-  { e: '🐸', ime: 'Žabice pjevaju', href: '#/zabice' },
-  { e: '👂', ime: 'Koliko puta?', href: '#/koliko' },
-  { e: '🎹', ime: 'Sviraj', href: '#/sviraj' },
   { e: '🌀', ime: 'Lavirint', href: '#/lavirint' },
-  { e: '✍️', ime: 'Tačka do tačke', href: '#/tacke' },
   { e: '🌅', ime: 'Šta ide prvo?', href: '#/redoslijed' },
   { e: '🔎', ime: 'Razlike', href: '#/razlike' },
-  { e: '🔺', ime: 'Oblici i boje', href: '#/oblici' },
   { e: '🃏', ime: 'Parovi', href: '#/parovi' },
   { e: '👤', ime: 'Sjene', href: '#/sjene' },
   { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },
@@ -350,9 +343,23 @@ const MOZGALICE = [
   { e: '🔍', ime: 'Pronađi sve', href: '#/pronadji-sve' },
   { e: '🤔', ime: 'Šta ne pripada', href: '#/ne-pripada' },
   { e: '🔁', ime: 'Dovrši niz', href: '#/niz' },
-  { e: '🔢', ime: 'Brojanje', href: '#/brojanje' },
   { e: '✏️', ime: 'Prati liniju', href: '#/prati' },
 ];
+
+const SLOVA_IGRE = [
+  { e: '✏️', ime: 'Pišemo slova', href: '#/pisanje' },
+  { e: '🔢', ime: 'Brojanje', href: '#/brojanje' },
+  { e: '✍️', ime: 'Tačka do tačke', href: '#/tacke' },
+  { e: '🔺', ime: 'Oblici i boje', href: '#/oblici' },
+];
+const MUZIKA_IGRE = [
+  { e: '🎹', ime: 'Sviraj', href: '#/sviraj' },
+  { e: '🐸', ime: 'Žabice pjevaju', href: '#/zabice' },
+  { e: '🐄', ime: 'Ko se krije?', href: '#/zvukovi' },
+  { e: '👂', ime: 'Koliko puta?', href: '#/koliko' },
+];
+const slovaMeni = () => meni({ nazad: '#/slova', naslov: 'Slova i brojevi', pozdrav: 'Hajde da pišemo i brojimo!', stavke: SLOVA_IGRE });
+const muzikaMeni = () => meni({ nazad: '#/muzika', naslov: 'Muzika', pozdrav: 'Hajde da sviramo i slušamo!', stavke: MUZIKA_IGRE });
 
 function mozgaliceMeni() {
   meni({ nazad: '#/mozgalice', naslov: 'Sve igre', kolone: 3, pozdrav: 'Izaberi igru!', stavke: MOZGALICE.filter(x => RUTE[x.href.split('/')[1]]) });

@@ -38,7 +38,7 @@ function tackePoteza(d) {
 }
 
 function pisanje() {
-  const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Pišemo slova', klasa: 'pisanje-ekran' });
+  const t = ekran({ nazad: '#/slova-sve', naslov: 'Pišemo slova', klasa: 'pisanje-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('pisanje', [2, 5]);
   const slova = uzmi(SLOVA_PISANJE.filter(s => s[4] === tez), 3);
@@ -157,7 +157,7 @@ function pisanje() {
       if (!ziv()) return;
       k++;
       if (k < slova.length) krug();
-      else zavrsi(t, { kljuc: 'pisanje', nazad: '#/glasovi-sve', ponovo: () => pokreni(pisanje) });
+      else zavrsi(t, { kljuc: 'pisanje', nazad: '#/slova-sve', ponovo: () => pokreni(pisanje) });
     }
     reci(k === 0 ? `Hajde da pišemo. Ovo je slovo ${S}. Kreni od zelene tačke i prati strelicu.` : `Slovo ${S}.`);
   }
@@ -185,7 +185,7 @@ const BOJE_OBLIKA = [
 const oblikSvg = (o, boja, klasa = '') => `<svg class="oblik-svg ${klasa}" viewBox="0 0 100 100"><g fill="${boja}" stroke="rgb(0 0 0 / 0.12)" stroke-width="3">${o.svg}</g></svg>`;
 
 function obliciIgra() {
-  const t = ekran({ nazad: '#/igre', naslov: 'Oblici i boje', klasa: 'oblici-ekran' });
+  const t = ekran({ nazad: '#/slova-sve', naslov: 'Oblici i boje', klasa: 'oblici-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('oblici', [2, 5]);
   const dostupni = OBLICI_BOJE.slice(0, [4, 5, 6][tez - 1]);
@@ -281,7 +281,7 @@ function obliciIgra() {
           await reci(`${pohvalaKratka()} Svi oblici su na svom mjestu.`);
           if (!ziv()) return;
           await pauza(500);
-          if (ziv()) zavrsi(t, { kljuc: 'oblici', nazad: '#/igre', ponovo: () => pokreni(obliciIgra) });
+          if (ziv()) zavrsi(t, { kljuc: 'oblici', nazad: '#/slova-sve', ponovo: () => pokreni(obliciIgra) });
         })();
         return true;
       },
