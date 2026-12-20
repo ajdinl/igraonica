@@ -414,3 +414,403 @@ function zabice() {
   $('.vodic-maskota', t).addEventListener('click', () => { if (!zakljucano) odsviraj(); });
   krug();
 }
+
+/* ========== Zvukovi stvari (za oponašanje i brojanje) ========== */
+
+const zvono = t => [[1, 0.5], [2.4, 0.22], [3.9, 0.1]].map(([p, j]) => gl(t, 1, { tip: 'sine', f: [[0, 1320 * p]], e: [[0.005, j], [0.15, j * 0.5], [1, 0]] }));
+const bum = t => [gl(t, 0.42, { tip: 'sine', f: [[0, 160], [0.14, 55]], e: [[0.005, 1], [0.42, 0]] }), gl(t, 0.08, { sum: 0.5, lp: [[0, 400]], e: [[0.003, 0.5], [0.08, 0]] })];
+const tik = (t, visoko) => [gl(t, 0.05, { tip: 'square', f: [[0, visoko ? 2200 : 1500]], fm: [[visoko ? 2200 : 1500, 4, 1.5]], e: [[0.002, 0.5], [0.05, 0]] })];
+
+const STVARI = [
+  { id: 'voz', e: '🚂', ime: 'voz', kaze: 'šššš', tekst: 'Šššš! Tu-tuuu!', glas: [
+    ...[0, 0.24, 0.48, 0.72].map(t => gl(t, 0.18, { sum: 1, hp: 1800, fm: [[3200, 1, 1.4]], e: [[0.02, 0.45], [0.18, 0]] })),
+    gl(0.95, 0.6, { tip: 'sine', f: [[0, 660]], vib: [6, 4], e: [[0.04, 0.35], [0.5, 0.3], [0.6, 0]] }),
+    gl(0.95, 0.6, { tip: 'sine', f: [[0, 830]], vib: [6, 4], e: [[0.04, 0.25], [0.5, 0.2], [0.6, 0]] })] },
+  { id: 'zvono', e: '🔔', ime: 'zvono', kaze: 'cin cin', tekst: 'Cin! Cin!', jedan: 0.4, glas: [...zvono(0), ...zvono(0.5)] },
+  { id: 'auto', e: '🚗', ime: 'auto', kaze: 'brm brm', tekst: 'Brrrm! Brrrm!', glas: [
+    gl(0, 1.3, { tip: 'sawtooth', f: [[0, 60], [0.3, 95], [0.65, 72], [1.05, 110], [1.3, 90]], am: [26, 0.8], lp: [[0, 520]], q: 2, e: [[0.08, 0.7], [1.1, 0.6], [1.3, 0]] })] },
+  { id: 'sat', e: '⏰', ime: 'sat', kaze: 'tik tak', tekst: 'Tik! Tak!', jedan: 0.3, glas: [0, 0.5, 1, 1.5].flatMap((t, i) => tik(t, i % 2 === 0)) },
+  { id: 'bubanj', e: '🥁', ime: 'bubanj', kaze: 'bum bum', tekst: 'Bum! Bum!', jedan: 0.4, glas: [...bum(0), ...bum(0.48)] },
+];
+// Jedan "poziv" (za brojanje): note do ovog vremena.
+Object.entries({ pas: 0.3, patka: 0.2, zaba: 0.4, svinja: 0.3, kokoska: 0.15, sova: 0.5, ptica: 0.12 })
+  .forEach(([id, j]) => { ZIVOTINJE.find(z => z.id === id).jedan = j; });
+const SVI_ZVUCI = [...ZIVOTINJE, ...STVARI];
+const zvukPoId = id => SVI_ZVUCI.find(z => z.id === id);
+
+/* ========== I1 Oponašaj (Glasovi): čuj zvuk, ponovi, snimi se ========== */
+
+const OPONASAJ_LAKO = ['krava', 'pas', 'macka', 'ovca', 'patka', 'sova', 'bubanj', 'sat', 'konj'];
+const OPONASAJ_TESKO = ['zmija', 'pcela', 'lav', 'voz', 'zvono', 'auto', 'zaba', 'pijetao', 'kokoska', 'svinja'];
+const BOJE_SCENE = ['#FFD5C2', '#CDEBFF', '#D9F2C7', '#EAD9FF', '#FFF0B8', '#FFD6E7'];
+
+function oponasaj() {
+  const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Oponašaj', klasa: 'oponasaj-ekran' });
+  const ziv = sesijaZiva();
+  const tez = tezina('oponasaj', [2, 5]);
+  const plan = [[5, 0], [3, 3], [1, 5]][tez - 1];
+  const lista = [...uzmi(OPONASAJ_LAKO, plan[0]), ...uzmi(OPONASAJ_TESKO, plan[1])].map(zvukPoId);
+  const naPutu = !!igra.nivo && snimac.podrzano();
+  const snimljeno = new Set();
+  let i = 0, karta = 0;
+  snimac.ocisti();
+
+  function prikazi() {
+    const moja = ++karta;
+    const z = lista[i];
+    const poruka = `${veliko(z.ime)} kaže ${z.kaze}. Sad ti!`;
+    t.innerHTML = `${tackeHtml(lista.length, i)}
+      ${vodic(poruka)}
+      <div class="op-scena" style="--pozadina:${BOJE_SCENE[i % BOJE_SCENE.length]}">
+        <div class="op-reflektor"></div>
+        <button class="op-lik" aria-label="${html(z.ime)}">${z.e}</button>
+        <div class="op-oblak"><span>${html(z.tekst)}</span></div>
+      </div>
+      <div class="glas-alati">
+        <button class="dugme okruglo krug op-cuj" style="--boja:var(--sljiva)" aria-label="Poslušaj">🔊</button>
+        ${snimac.podrzano() ? `<button class="dugme okruglo krug snimi" style="--boja:var(--paradajz)" aria-label="Snimi svoj glas">🎤</button>
+        <button class="dugme okruglo krug pusti-me" style="--boja:var(--trava)" aria-label="Poslušaj sebe" disabled>▶</button>` : ''}
+      </div>
+      <div class="glas-nav">
+        <button class="dugme okruglo prije" aria-label="Prethodna" ${i === 0 ? 'disabled' : ''}>‹</button>
+        <button class="dugme siroko dalje" style="--boja:var(--more)" aria-label="Sljedeća">›</button>
+      </div>`;
+    const lik = $('.op-lik', t), oblak = $('.op-oblak', t);
+
+    async function cuj() {
+      if (!ziv() || moja !== karta) return;
+      skoci(lik, 'klimni');
+      oblak.classList.add('vidi');
+      const d = sviraj(z.glas);
+      iskreNa(lik, { broj: 4, daljina: 80, znakovi: ['♪', '♫'] });
+      await pauza(d * 1000 + 120);
+      if (!ziv() || moja !== karta) return;
+      await reci(`${veliko(z.kaze)}!`, { brzina: 0.8 });
+    }
+    lik.addEventListener('click', cuj);
+    $('.op-cuj', t).addEventListener('click', cuj);
+    $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
+    $('.prije', t).addEventListener('click', () => { snimac.zaustavi(); i--; prikazi(); });
+    $('.dalje', t).addEventListener('click', e => {
+      snimac.zaustavi();
+      zabiljezi('oponasaj');
+      iskreNa(e.currentTarget, { broj: 8, daljina: 60 });
+      radost();
+      i++;
+      if (i < lista.length) return prikazi();
+      snimac.ocisti();
+      if (naPutu) igra.greske = snimljeno.size >= Math.ceil(lista.length / 2) ? 0 : snimljeno.size ? 1 : 3;
+      zavrsi(t, { kljuc: 'oponasaj', nazad: '#/glasovi-sve', ponovo: () => pokreni(oponasaj) });
+    });
+
+    const snimi = $('.snimi', t), pustiMe = $('.pusti-me', t);
+    if (snimi) {
+      snimi.addEventListener('click', async () => {
+        if (snimac.snima()) { snimac.zaustavi(); return; }
+        try {
+          snimi.classList.add('snima'); snimi.textContent = '■';
+          kaziUOblacicu(t, 'Slušam te...');
+          const url = await snimac.snimi(5000);
+          if (!ziv() || moja !== karta) return;
+          snimi.classList.remove('snima'); snimi.textContent = '🎤';
+          if (!url) return;
+          snimljeno.add(i);
+          pustiMe.disabled = false;
+          kaziUOblacicu(t, 'Ovo si ti!');
+          await snimac.pusti(url);
+          if (!ziv() || moja !== karta) return;
+          // Lik ti odgovori svojim glasom.
+          kaziUOblacicu(t, `${veliko(z.ime)} ti odgovara!`);
+          t.querySelector('.op-scena').classList.add('sretan');
+          skoci(lik, 'klimni');
+          const d = sviraj(z.glas, 0.8);
+          iskreNa(lik, { broj: 10, daljina: 100, znakovi: ['💛', '✨', '♪'] });
+          await pauza(d * 1000 + 100);
+          if (!ziv() || moja !== karta) return;
+          radost();
+          reci('Bravo! Baš ste isti!');
+        } catch (err) {
+          snimi.classList.remove('snima'); snimi.textContent = '🎤';
+          snimi.disabled = true;
+          kaziUOblacicu(t, poruka);
+          t.insertAdjacentHTML('beforeend', '<p class="napomena">Mikrofon nije dozvoljen. Uključi ga u Postavke, Safari, Mikrofon.</p>');
+        }
+      });
+      pustiMe.addEventListener('click', () => snimac.pusti());
+    }
+
+    (async () => {
+      await reci(i === 0 ? 'Slušaj i oponašaj.' : nasumicno(['A ko je ovo?', 'Slušaj!', 'Hajde dalje!']));
+      if (!ziv() || moja !== karta) return;
+      await cuj();
+      if (!ziv() || moja !== karta) return;
+      kaziUOblacicu(t, snimac.podrzano() ? 'Sad ti! Pritisni mikrofon i ponovi.' : 'Sad ti! Ponovi glasno.');
+      reci('Sad ti!');
+    })();
+  }
+  prikazi();
+}
+
+/* ========== I2 Koliko puta? (brojanje zvukova) ========== */
+
+function kolikoPuta() {
+  const t = ekran({ nazad: '#/igre', naslov: 'Koliko puta?', klasa: 'koliko-ekran' });
+  const ziv = sesijaZiva();
+  const tez = tezina('koliko', [2, 5]);
+  const [od, doB, brojOpcija] = [[1, 3, 3], [1, 4, 4], [2, 5, 4]][tez - 1];
+  const razmak = [0.8, 0.65, 0.52][tez - 1];
+  const izvori = uzmi(SVI_ZVUCI.filter(z => z.jedan), 5);
+  let prosli = 0;
+  const brojevi = izvori.map(() => { let n; do n = od + Math.floor(Math.random() * (doB - od + 1)); while (n === prosli); prosli = n; return n; });
+  let i = 0, zakljucano = true, pokazi = tez < 3;
+
+  t.innerHTML = `${tackeHtml(izvori.length, 0)}
+    ${vodic('Slušaj i broji!')}
+    <div class="koliko-scena">
+      <div class="zs-brdo"></div>
+      <span class="zs-oblak" style="left:6%;top:16px">☁️</span>
+      <button class="koliko-lik" aria-label="Poslušaj još jednom"></button>
+      <div class="koliko-traka"></div>
+      <button class="dugme okruglo zs-uho" style="--boja:var(--sljiva)" aria-label="Poslušaj još jednom">🔊</button>
+    </div>
+    <div class="opcije koliko-opcije"></div>`;
+  const lik = $('.koliko-lik', t), traka = $('.koliko-traka', t), op = $('.koliko-opcije', t);
+
+  async function pusti(saTackama) {
+    const z = izvori[i], n = brojevi[i];
+    const jedan = z.glas.filter(x => x.t < z.jedan);
+    zakljucano = true;
+    traka.innerHTML = '';
+    await pauza(300);
+    for (let k = 0; k < n; k++) {
+      if (!ziv() || izvori[i] !== z) return;
+      sviraj(jedan);
+      skoci(lik, 'klimni');
+      if (saTackama) traka.insertAdjacentHTML('beforeend', `<span class="koliko-znak">${z.e}</span>`);
+      await pauza(razmak * 1000);
+    }
+    await pauza(250);
+    if (!ziv() || izvori[i] !== z) return;
+    kaziUOblacicu(t, `Koliko puta?`);
+    zakljucano = false;
+  }
+
+  async function krug() {
+    const z = izvori[i];
+    lik.textContent = z.e;
+    traka.innerHTML = '';
+    const opcije = new Set([brojevi[i]]);
+    const sve = Array.from({ length: doB - od + 1 }, (_, k) => od + k);
+    promijesaj(sve).forEach(b => { if (opcije.size < brojOpcija) opcije.add(b); });
+    const kol = brojOpcija === 4 ? 2 : 3;
+    op.dataset.kolone = kol;
+    op.style.setProperty('--kolone', kol);
+    op.innerHTML = [...opcije].sort((a, b) => a - b).map(b => `<button class="opcija" data-b="${b}" aria-label="${b}"><span class="broj">${b}</span><span class="tackice">${'<i></i>'.repeat(b)}</span></button>`).join('');
+    $$('.opcija', op).forEach(b => b.addEventListener('click', () => odgovor(b)));
+    const glagol = { pas: 'zalajati', zvono: 'zazvoniti', bubanj: 'udariti', sat: 'otkucati', patka: 'zakvakati', zaba: 'zakreketati', kokoska: 'zakokodakati', sova: 'huknuti', svinja: 'zagroktati', ptica: 'zacvrkutati' }[z.id] || 'se oglasiti';
+    const poruka = `Koliko puta će ${z.ime} ${glagol}?`;
+    kaziUOblacicu(t, poruka);
+    await reci(i === 0 ? `Slušaj i broji. ${poruka}` : poruka);
+    if (!ziv() || izvori[i] !== z) return;
+    pusti(pokazi);
+  }
+
+  async function odgovor(b) {
+    if (zakljucano || b.classList.contains('pogresno')) return;
+    const n = brojevi[i], z = izvori[i];
+    if (+b.dataset.b !== n) {
+      b.classList.add('pogresno');
+      zvuk.netacno();
+      greska();
+      zakljucano = true;
+      kaziUOblacicu(t, 'Slušaj još jednom.');
+      await reci('Hajde da brojimo zajedno.');
+      if (!ziv() || izvori[i] !== z) return;
+      // Ponovo, sad sa sličicama i glasnim brojanjem.
+      traka.innerHTML = '';
+      const jedan = z.glas.filter(x => x.t < z.jedan);
+      for (let k = 0; k < n; k++) {
+        if (!ziv() || izvori[i] !== z) return;
+        sviraj(jedan);
+        skoci(lik, 'klimni');
+        traka.insertAdjacentHTML('beforeend', `<span class="koliko-znak">${z.e}<b>${k + 1}</b></span>`);
+        await reci(BROJEVI[k] || String(k + 1));
+        await pauza(250);
+      }
+      if (!ziv() || izvori[i] !== z) return;
+      kaziUOblacicu(t, 'Koliko puta?');
+      zakljucano = false;
+      return;
+    }
+    zakljucano = true;
+    b.classList.add('tacno');
+    zvuk.tacno();
+    iskreNa(b);
+    radost();
+    traka.innerHTML = Array.from({ length: n }, (_, k) => `<span class="koliko-znak">${z.e}<b>${k + 1}</b></span>`).join('');
+    $$('.tacke i', t)[i].classList.add('puna');
+    $$('.tacke i', t)[i].classList.remove('sad');
+    await reci(`${pohvala()} ${veliko(BROJEVI[n - 1] || String(n))} ${n === 1 ? 'put' : 'puta'}.`);
+    if (!ziv()) return;
+    await pauza(500);
+    if (!ziv()) return;
+    i++;
+    if (i < izvori.length) { $$('.tacke i', t)[i].classList.add('sad'); krug(); }
+    else zavrsi(t, { kljuc: 'koliko', nazad: '#/igre', ponovo: () => pokreni(kolikoPuta) });
+  }
+
+  const ponovi = () => { if (!zakljucano) pusti(pokazi); };
+  lik.addEventListener('click', ponovi);
+  $('.zs-uho', t).addEventListener('click', ponovi);
+  $('.vodic-maskota', t).addEventListener('click', ponovi);
+  krug();
+}
+
+/* ========== I3 Sviraj sa žabicama (slobodno sviranje i učenje pjesmice) ========== */
+
+const ZABE_DUGA = [
+  { boja: '#F2453D', tamna: '#B8302A', svijetla: '#FBC9C4', ime: 'crvena' },
+  { boja: '#FF9A2E', tamna: '#C26A0E', svijetla: '#FFDDB8', ime: 'narandžasta' },
+  { boja: '#FFC93B', tamna: '#D79A00', svijetla: '#FFEDB0', ime: 'žuta' },
+  { boja: '#4CC36F', tamna: '#2E9A4C', svijetla: '#B9EBC4', ime: 'zelena' },
+  { boja: '#3FC1C9', tamna: '#24878D', svijetla: '#C2EEF0', ime: 'tirkizna' },
+  { boja: '#2F8FE0', tamna: '#1D63A8', svijetla: '#BFDDF7', ime: 'plava' },
+  { boja: '#A46BDB', tamna: '#7442A8', svijetla: '#E3CFF5', ime: 'ljubičasta' },
+  { boja: '#FF7FB0', tamna: '#C94C7E', svijetla: '#FFD3E4', ime: 'roza' },
+];
+const SKALA = [72, 74, 76, 77, 79, 81, 83, 84]; // C dur, od do do do
+
+// Naše pjesmice: [stepen skale 0 do 7, trajanje u otkucajima].
+const PJESMICE = [
+  { id: 'zabica', e: '🐸', ime: 'Žabica skače', note: [[0, 1], [2, 1], [4, 1], [2, 1], [0, 1], [2, 1], [4, 2]] },
+  { id: 'kisa', e: '🌧️', ime: 'Kiša pada', note: [[4, 1], [4, 1], [3, 1], [3, 1], [2, 1], [2, 1], [1, 1], [1, 1], [0, 2]] },
+  { id: 'sovica', e: '🦉', ime: 'Sovica leti', note: [[0, 1], [2, 1], [4, 1], [7, 2], [5, 1], [4, 1], [2, 1], [4, 2], [3, 1], [2, 1], [1, 1], [0, 2]] },
+  { id: 'zvjezdica', e: '⭐', ime: 'Zvjezdica sija', note: [[4, 1], [5, 1], [4, 1], [2, 1], [4, 1], [5, 1], [4, 2], [7, 1], [6, 1], [5, 1], [4, 1], [2, 1], [1, 1], [0, 2]] },
+];
+
+function sviranjeNivo() {
+  return igra.nivo ? sviranje(PJESMICE[[0, 2, 3][igra.nivo.tezina - 1]].id) : sviranje();
+}
+
+function sviranje(pjesmaId) {
+  const t = ekran({ nazad: '#/igre', naslov: 'Sviraj sa žabicama', klasa: 'sviranje-ekran' });
+  const ziv = sesijaZiva();
+  const naPutu = !!igra.nivo;
+  let pjesma = null, korak = 0, zakljucano = false, moje = [], sesijaPjesme = 0;
+
+  t.innerHTML = `${vodic(naPutu ? 'Hajde da naučimo pjesmicu!' : 'Dodiruj žabice i sviraj!')}
+    <div class="bara-scena sviranje">
+      <div class="bara-voda"><i></i><i></i><i></i></div>
+      <span class="bara-dekor" style="left:3%;top:8px;font-size:36px">🌿</span>
+      <span class="bara-dekor" style="right:4%;top:6px;font-size:38px">🌾</span>
+      ${ZABE_DUGA.map((z, j) => `<button class="zabica mala" data-j="${j}" style="--boja:${z.boja};--svijetla:${z.svijetla};left:${13 + j * 10.6}%;top:${j % 2 ? 31 : 69}%" aria-label="${z.ime} žabica">
+        <span class="lopoc"></span>${zabaSvg(z)}</button>`).join('')}
+    </div>
+    ${naPutu ? '' : `<div class="pjesmice">
+      ${PJESMICE.map(p => `<button class="pjesmica" data-id="${p.id}"><span>${p.e}</span>${html(p.ime)}</button>`).join('')}
+      <button class="pjesmica moja" disabled><span>🎵</span>Moja pjesma</button>
+    </div>`}`;
+  const dugmad = $$('.zabica', t);
+
+  function zapjevaj(j, trajanje = 450) {
+    const b = dugmad[j];
+    b.classList.remove('pjeva'); void b.offsetWidth; b.classList.add('pjeva');
+    clearTimeout(b._t);
+    b._t = setTimeout(() => b.classList.remove('pjeva'), Math.max(200, trajanje - 60));
+    pjevajNotu(SKALA[j]);
+    iskreNa(b, { broj: 2, daljina: 50, znakovi: ['♪', '♫'] });
+  }
+  const oznaci = j => dugmad.forEach((d, n) => d.classList.toggle('sljedeca', n === j));
+
+  async function odsvirajNiz(niz, otkucaj, moja) {
+    zakljucano = true;
+    for (const [j, d] of niz) {
+      if (!ziv() || moja !== sesijaPjesme) return false;
+      zapjevaj(j, d * otkucaj);
+      await pauza(d * otkucaj);
+    }
+    zakljucano = false;
+    return ziv() && moja === sesijaPjesme;
+  }
+
+  async function nauci(p) {
+    const moja = ++sesijaPjesme;
+    pjesma = p; korak = 0;
+    oznaci(-1);
+    $$('.pjesmica', t).forEach(b => b.classList.toggle('izabrano', b.dataset.id === p.id));
+    kaziUOblacicu(t, `${p.ime}. Slušaj!`);
+    await reci(`${p.ime}. Slušaj!`);
+    if (!ziv() || moja !== sesijaPjesme) return;
+    if (!await odsvirajNiz(p.note, 420, moja)) return;
+    kaziUOblacicu(t, 'Sad ti! Dodiruj žabicu koja svijetli.');
+    reci('Sad ti! Dodiruj žabicu koja svijetli.');
+    oznaci(p.note[0][0]);
+  }
+
+  async function gotovaPjesma(p) {
+    const moja = sesijaPjesme;
+    pjesma = null;
+    oznaci(-1);
+    zakljucano = true;
+    await pauza(500);
+    if (!ziv() || moja !== sesijaPjesme) return;
+    kaziUOblacicu(t, 'Naučili smo pjesmicu!');
+    zvuk.bravo();
+    radost();
+    dugmad.forEach((d, n) => setTimeout(() => { if (d.isConnected) skoci(d, 'skace'); }, n * 70));
+    iskreNa($('.bara-scena', t), { broj: 16, daljina: 140, znakovi: ['♪', '♫', '✨', '⭐'] });
+    await reci('Bravo! Sad je sviraš ti!');
+    if (!ziv() || moja !== sesijaPjesme) return;
+    if (naPutu) return zavrsi(t, { kljuc: 'sviranje', nazad: '#/igre', ponovo: () => pokreni(sviranjeNivo) });
+    const nova = nagrada('sviranje');
+    letiZvijezda($('.bara-scena', t));
+    if (nova) setTimeout(() => pokaziNaljepnicu(nova), 900);
+    zakljucano = false;
+    kaziUOblacicu(t, 'Izaberi novu pjesmicu ili sviraj sam.');
+  }
+
+  dugmad.forEach(b => b.addEventListener('pointerdown', () => {
+    if (zakljucano) return;
+    const j = +b.dataset.j;
+    zapjevaj(j);
+    if (!pjesma) {
+      // Slobodno sviranje: pamti zadnjih 24 note sa ritmom.
+      moje.push([j, performance.now()]);
+      if (moje.length > 24) moje.shift();
+      const m = $('.pjesmica.moja', t);
+      if (m) m.disabled = moje.length < 3;
+      return;
+    }
+    if (j !== pjesma.note[korak][0]) {
+      if (naPutu) greska();
+      skoci(dugmad[pjesma.note[korak][0]], 'skace');
+      return;
+    }
+    korak++;
+    if (korak >= pjesma.note.length) return gotovaPjesma(pjesma);
+    oznaci(pjesma.note[korak][0]);
+  }));
+
+  $$('.pjesmica[data-id]', t).forEach(b => b.addEventListener('click', () => {
+    if (pjesma && pjesma.id === b.dataset.id && zakljucano) return;
+    zvuk.klik();
+    nauci(PJESMICE.find(p => p.id === b.dataset.id));
+  }));
+  const moja = $('.pjesmica.moja', t);
+  if (moja) moja.addEventListener('click', async () => {
+    if (moje.length < 3 || zakljucano) return;
+    ++sesijaPjesme;
+    pjesma = null; oznaci(-1);
+    $$('.pjesmica', t).forEach(b => b.classList.remove('izabrano'));
+    const niz = moje.map(([j, vr], k) => [j, k < moje.length - 1 ? Math.min(900, Math.max(180, moje[k + 1][1] - vr)) : 500]);
+    kaziUOblacicu(t, 'Ovo je tvoja pjesma!');
+    await reci('Slušaj tvoju pjesmu!');
+    if (!ziv()) return;
+    await odsvirajNiz(niz, 1, sesijaPjesme);
+    if (ziv()) { radost(); kaziUOblacicu(t, 'Lijepo sviraš!'); }
+  });
+  $('.vodic-maskota', t).addEventListener('click', () => { if (pjesma && !zakljucano) nauci(pjesma); else reci(naPutu ? 'Dodiruj žabicu koja svijetli.' : 'Dodiruj žabice i sviraj!'); });
+
+  if (pjesmaId) nauci(PJESMICE.find(p => p.id === pjesmaId));
+  else reci('Dodiruj žabice i sviraj! Ili izaberi pjesmicu.');
+}

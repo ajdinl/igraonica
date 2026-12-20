@@ -22,6 +22,7 @@ function glasoviMeni() {
       ...GLASOVI.map(g => ({ e: `<b class="slovo">${g.g}</b>`, ime: g.rijeci[0][1], href: '#/glas/' + encodeURIComponent(g.g), boja: g.boja })),
       { e: '🔤', ime: 'Prvi glas', href: '#/prvi-glas', boja: 'var(--sljiva)' },
       { e: '👏', ime: 'Slogovi', href: '#/slogovi', boja: 'var(--trava)' },
+      { e: '🐮', ime: 'Oponašaj', href: '#/oponasaj', boja: 'var(--narandza)' },
     ],
   });
 }
@@ -333,6 +334,8 @@ const MOZGALICE = [
   { e: '🧹', ime: 'Spremi sobu', href: '#/soba' },
   { e: '🐄', ime: 'Ko se krije?', href: '#/zvukovi' },
   { e: '🐸', ime: 'Žabice pjevaju', href: '#/zabice' },
+  { e: '👂', ime: 'Koliko puta?', href: '#/koliko' },
+  { e: '🎹', ime: 'Sviraj', href: '#/sviraj' },
   { e: '🃏', ime: 'Parovi', href: '#/parovi' },
   { e: '👤', ime: 'Sjene', href: '#/sjene' },
   { e: '🐰', ime: 'Ko šta jede', href: '#/spoji/hrana' },

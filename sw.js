@@ -1,5 +1,5 @@
 // Povećaj verziju kad se promijeni bilo koji fajl, da telefon preuzme novo.
-const VERZIJA = 'igraonica-v13';
+const VERZIJA = 'igraonica-v14';
 const FAJLOVI = [
   './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'put.js', 'app.js',
   'manifest.webmanifest',
