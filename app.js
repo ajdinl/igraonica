@@ -66,6 +66,14 @@ function roditelji() {
       </div>
     </section>
     <section class="kartica">
+      <h3>Muzika u pozadini</h3>
+      <p class="tiho">Tiha melodija dok dijete igra. Utiša se kad Sovica govori.</p>
+      <div class="izbor">
+        <button class="izbor-dugme ${postavke.muzika ? 'izabrano' : ''}" data-muz="1">Uključena</button>
+        <button class="izbor-dugme ${!postavke.muzika ? 'izabrano' : ''}" data-muz="0">Isključena</button>
+      </div>
+    </section>
+    <section class="kartica">
       <h3>Savjet</h3>
       <p class="tiho">Da dijete ne izlazi iz aplikacije, uključi Vođeni pristup: Postavke, Pristupačnost, Vođeni pristup. Zatim trostruki klik na bočno dugme.</p>
     </section>
@@ -77,6 +85,11 @@ function roditelji() {
     postavke.brzina = +b.dataset.v; spremiPostavke();
     $$('[data-v]', t).forEach(x => x.classList.toggle('izabrano', x === b));
     reci('Ovako sada govorim.');
+  }));
+  $$('[data-muz]', t).forEach(b => b.addEventListener('click', () => {
+    postavke.muzika = b.dataset.muz === '1'; spremiPostavke();
+    $$('[data-muz]', t).forEach(x => x.classList.toggle('izabrano', x === b));
+    if (postavke.muzika) muzika.start(); else muzika.stop();
   }));
   $$('[data-ef]', t).forEach(b => b.addEventListener('click', () => {
     postavke.efekti = b.dataset.ef === '1'; spremiPostavke();

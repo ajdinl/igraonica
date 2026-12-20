@@ -1230,3 +1230,10 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 }
 .mapa-brojac .zv-svg { width: 30px; }
 .mapa-brojac span { font-size: 17px; opacity: 0.55; }
+
+
+/* ================= v9: prelazi između ekrana ================= */
+.ekran.ulaz-n { animation: ulaz-n 260ms cubic-bezier(.2,.8,.3,1); }
+.ekran.ulaz-z { animation: ulaz-z 260ms cubic-bezier(.2,.8,.3,1); }
+@keyframes ulaz-n { from { opacity: 0; transform: translateX(44px); } }
+@keyframes ulaz-z { from { opacity: 0; transform: translateX(-44px); } }

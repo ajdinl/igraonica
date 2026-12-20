@@ -21,7 +21,7 @@ const html = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 const spremi = (k, v) => { try { localStorage.setItem('igraonica:' + k, JSON.stringify(v)); } catch (e) {} };
 const ucitaj = (k, def) => { try { const v = localStorage.getItem('igraonica:' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
 
-const postavke = Object.assign({ brzina: 0.85, efekti: true }, ucitaj('postavke', {}));
+const postavke = Object.assign({ brzina: 0.85, efekti: true, muzika: false }, ucitaj('postavke', {}));
 const spremiPostavke = () => spremi('postavke', postavke);
 
 /* ---------- Sesija ekrana ----------
@@ -80,6 +80,81 @@ function sum(trajanje = 0.08, jacina = 0.35) {
   } catch (e) {}
 }
 
+/* ---------- Pozadinska muzika ----------
+   Naša melodija, svira se uživo kroz WebAudio (muzička kutija i tihi bas).
+   Koraci su osmine, 8 koraka po taktu, 8 taktova u krug. null = pauza. */
+
+const MELODIJA = [
+  76, null, 79, null, 81, 79, 76, null,   72, null, 76, null, 74, null, 72, null,
+  69, null, 72, null, 74, 76, 74, null,   74, null, null, null, 67, null, null, null,
+  79, null, 76, null, 79, 81, 79, null,   81, null, 79, null, 76, null, 74, null,
+  74, 76, 74, null, 67, null, 74, null,   72, null, null, null, null, null, null, null,
+];
+const BAS = [48, 45, 41, 43, 48, 41, 43, 48]; // po taktu: C, Am, F, G, C, F, G, C
+const OSMINA = 0.3;
+const JACINA_MUZIKE = 0.05;
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+const muzika = {
+  svira: false, tajmer: null, izlaz: null, korak: 0, sljedeca: 0, krug: 0,
+  start() {
+    if (this.svira || !postavke.muzika || document.hidden) return;
+    try {
+      const a = audio();
+      this.izlaz = a.createGain();
+      this.izlaz.gain.setValueAtTime(0.0001, a.currentTime);
+      this.izlaz.gain.exponentialRampToValueAtTime(this.jacina(), a.currentTime + 1.5);
+      this.izlaz.connect(a.destination);
+      this.svira = true;
+      this.korak = 0; this.krug = 0;
+      this.sljedeca = a.currentTime + 0.15;
+      this.zakazi();
+    } catch (e) {}
+  },
+  stop() {
+    if (!this.svira) return;
+    this.svira = false;
+    clearTimeout(this.tajmer);
+    const g = this.izlaz;
+    try { g.gain.setTargetAtTime(0.0001, audio().currentTime, 0.2); setTimeout(() => g.disconnect(), 1200); } catch (e) {}
+  },
+  jacina() { return document.body.classList.contains('govori') ? JACINA_MUZIKE * 0.3 : JACINA_MUZIKE; },
+  // Tiše dok Sovica govori, da se riječi jasno čuju.
+  prilagodi() { if (this.svira) try { this.izlaz.gain.setTargetAtTime(this.jacina(), audio().currentTime, 0.15); } catch (e) {} },
+  zakazi() {
+    if (!this.svira) return;
+    const a = audio();
+    while (this.sljedeca < a.currentTime + 0.7) {
+      const k = this.korak % MELODIJA.length;
+      const m = MELODIJA[k];
+      // Svaki drugi krug melodija ide oktavu više, da ne dosadi.
+      if (m) this.nota(hz(m + (this.krug % 2 ? 12 : 0)), this.sljedeca, 0.9, 0.5);
+      if (k % 4 === 0) this.nota(hz(BAS[Math.floor(k / 8)] + (k % 8 ? 7 : 0)), this.sljedeca, 0.55, 0.45, true);
+      this.korak++;
+      if (this.korak % MELODIJA.length === 0) this.krug++;
+      this.sljedeca += OSMINA;
+    }
+    this.tajmer = setTimeout(() => this.zakazi(), 200);
+  },
+  nota(f, t, trajanje, jacina, bas = false) {
+    const a = audio();
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(jacina, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + trajanje);
+    g.connect(this.izlaz);
+    [[1, 1], [bas ? 0 : 2, 0.25]].forEach(([puta, j]) => {
+      if (!puta) return;
+      const o = a.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f * puta;
+      if (j < 1) { const gg = a.createGain(); gg.gain.value = j; o.connect(gg).connect(g); } else o.connect(g);
+      o.start(t); o.stop(t + trajanje + 0.05);
+    });
+  },
+};
+document.addEventListener('visibilitychange', () => (document.hidden ? muzika.stop() : muzika.start()));
+
 const zvuk = {
   klik: () => ton(700, 600, 0.07, 'triangle', 0.12),
   pop: () => ton(380, 900, 0.12, 'sine', 0.22),
@@ -122,10 +197,11 @@ function reci(tekst, { prekini = true, brzina } = {}) {
     let gotovo = false;
     const moj = ++reci.broj;
     document.body.classList.add('govori');
+    muzika.prilagodi();
     const kraj = () => {
       if (gotovo) return;
       gotovo = true;
-      if (moj === reci.broj) document.body.classList.remove('govori');
+      if (moj === reci.broj) { document.body.classList.remove('govori'); muzika.prilagodi(); }
       res();
     };
     u.onend = kraj;
@@ -135,7 +211,7 @@ function reci(tekst, { prekini = true, brzina } = {}) {
   });
 }
 reci.broj = 0;
-const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); };
+const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); muzika.prilagodi(); };
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 const pohvala = () => nasumicno(POHVALE);
@@ -143,6 +219,7 @@ const pohvala = () => nasumicno(POHVALE);
 // iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
 document.addEventListener('pointerdown', function otkljucaj() {
   audio();
+  muzika.start();
   if ('speechSynthesis' in window) {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
@@ -158,6 +235,7 @@ const snimac = {
   podrzano: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
   async snimi(maks = 6000) {
     utisaj();
+    muzika.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const tip = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
@@ -172,6 +250,7 @@ const snimac = {
         if (this.url) URL.revokeObjectURL(this.url);
         this.url = dijelovi.length ? URL.createObjectURL(new Blob(dijelovi, { type: this.rec.mimeType || tip || 'audio/mp4' })) : null;
         res(this.url);
+        muzika.start();
       };
     });
     this.rec.start();
@@ -297,7 +376,13 @@ function pokaziNaljepnicu(n) {
 
 function prikazi(id) {
   $$('.ekran').forEach(s => { s.hidden = s.id !== id; });
+  // Kratko klizanje: naprijed s desna, nazad s lijeva.
+  const s = document.getElementById(id);
+  s.classList.remove('ulaz-n', 'ulaz-z');
+  if (!tiho()) { void s.offsetWidth; s.classList.add(prikazi.nazad ? 'ulaz-z' : 'ulaz-n'); }
+  prikazi.nazad = false;
 }
+document.addEventListener('pointerdown', e => { if (e.target.closest('[aria-label="Nazad"]')) prikazi.nazad = true; }, true);
 
 const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">${napredak.zvjezdice}</b></a>`;
 
