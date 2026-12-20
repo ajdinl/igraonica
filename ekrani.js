@@ -183,6 +183,7 @@ function glasVjezba(g) {
     if (snimi) {
       snimi.addEventListener('click', async () => {
         if (snimac.snima()) { snimac.zaustavi(); return; }
+        if (snimi.classList.contains('snima')) return; // mikrofon se još pali
         try {
           snimi.classList.add('snima'); snimi.textContent = '■';
           kaziUOblacicu(t, 'Slušam te...');

@@ -141,6 +141,8 @@ const ZIVOTINJE = [
 ];
 
 const veliko = s => s[0].toUpperCase() + s.slice(1);
+// U igrama slušanja pozadinska muzika šuti (vraća se na drugom ekranu).
+const tisina = () => { muzika.utisana = true; muzika.stop(); };
 
 /* ========== Ko se krije? (zvukovi životinja) ========== */
 
@@ -156,6 +158,7 @@ const GRM = `<svg class="grm" viewBox="0 0 220 130" aria-hidden="true">
 
 function zvukovi() {
   const t = ekran({ nazad: '#/igre', naslov: 'Ko se krije?', klasa: 'zvukovi-ekran' });
+  tisina();
   const ziv = sesijaZiva();
   const tez = tezina('zvukovi', [2, 5]);
   const brojOpcija = [3, 4, 6][tez - 1];
@@ -295,6 +298,7 @@ function pjevajNotu(m, glasnoca = 1) {
 
 function zabice() {
   const t = ekran({ nazad: '#/igre', naslov: 'Žabice pjevaju', klasa: 'zabice-ekran' });
+  tisina();
   const ziv = sesijaZiva();
   const tez = tezina('zabice', [2, 5]);
   const broj = [3, 4, 5][tez - 1];
@@ -446,6 +450,7 @@ const BOJE_SCENE = ['#FFD5C2', '#CDEBFF', '#D9F2C7', '#EAD9FF', '#FFF0B8', '#FFD
 
 function oponasaj() {
   const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Oponašaj', klasa: 'oponasaj-ekran' });
+  tisina();
   const ziv = sesijaZiva();
   const tez = tezina('oponasaj', [2, 5]);
   const plan = [[5, 0], [3, 3], [1, 5]][tez - 1];
@@ -493,7 +498,6 @@ function oponasaj() {
     $('.prije', t).addEventListener('click', () => { snimac.zaustavi(); i--; prikazi(); });
     $('.dalje', t).addEventListener('click', e => {
       snimac.zaustavi();
-      zabiljezi('oponasaj');
       iskreNa(e.currentTarget, { broj: 8, daljina: 60 });
       radost();
       i++;
@@ -507,6 +511,7 @@ function oponasaj() {
     if (snimi) {
       snimi.addEventListener('click', async () => {
         if (snimac.snima()) { snimac.zaustavi(); return; }
+        if (snimi.classList.contains('snima')) return; // mikrofon se još pali
         try {
           snimi.classList.add('snima'); snimi.textContent = '■';
           kaziUOblacicu(t, 'Slušam te...');
@@ -555,6 +560,7 @@ function oponasaj() {
 
 function kolikoPuta() {
   const t = ekran({ nazad: '#/igre', naslov: 'Koliko puta?', klasa: 'koliko-ekran' });
+  tisina();
   const ziv = sesijaZiva();
   const tez = tezina('koliko', [2, 5]);
   const [od, doB, brojOpcija] = [[1, 3, 3], [1, 4, 4], [2, 5, 4]][tez - 1];
@@ -694,6 +700,7 @@ function sviranjeNivo() {
 
 function sviranje(pjesmaId) {
   const t = ekran({ nazad: '#/igre', naslov: 'Sviraj sa žabicama', klasa: 'sviranje-ekran' });
+  tisina();
   const ziv = sesijaZiva();
   const naPutu = !!igra.nivo;
   let pjesma = null, korak = 0, zakljucano = false, moje = [], sesijaPjesme = 0;
@@ -736,12 +743,14 @@ function sviranje(pjesmaId) {
   async function nauci(p) {
     const moja = ++sesijaPjesme;
     pjesma = p; korak = 0;
+    zakljucano = true;
     oznaci(-1);
     $$('.pjesmica', t).forEach(b => b.classList.toggle('izabrano', b.dataset.id === p.id));
     kaziUOblacicu(t, `${p.ime}. Slušaj!`);
     await reci(`${p.ime}. Slušaj!`);
     if (!ziv() || moja !== sesijaPjesme) return;
     if (!await odsvirajNiz(p.note, 420, moja)) return;
+    korak = 0;
     kaziUOblacicu(t, 'Sad ti! Dodiruj žabicu koja svijetli.');
     reci('Sad ti! Dodiruj žabicu koja svijetli.');
     oznaci(p.note[0][0]);
@@ -799,15 +808,17 @@ function sviranje(pjesmaId) {
   const moja = $('.pjesmica.moja', t);
   if (moja) moja.addEventListener('click', async () => {
     if (moje.length < 3 || zakljucano) return;
-    ++sesijaPjesme;
+    const s = ++sesijaPjesme;
+    zakljucano = true;
     pjesma = null; oznaci(-1);
     $$('.pjesmica', t).forEach(b => b.classList.remove('izabrano'));
     const niz = moje.map(([j, vr], k) => [j, k < moje.length - 1 ? Math.min(900, Math.max(180, moje[k + 1][1] - vr)) : 500]);
     kaziUOblacicu(t, 'Ovo je tvoja pjesma!');
     await reci('Slušaj tvoju pjesmu!');
-    if (!ziv()) return;
-    await odsvirajNiz(niz, 1, sesijaPjesme);
-    if (ziv()) { radost(); kaziUOblacicu(t, 'Lijepo sviraš!'); }
+    if (!ziv() || s !== sesijaPjesme) return;
+    if (!await odsvirajNiz(niz, 1, s)) return;
+    radost();
+    kaziUOblacicu(t, 'Lijepo sviraš!');
   });
   $('.vodic-maskota', t).addEventListener('click', () => { if (pjesma && !zakljucano) nauci(pjesma); else reci(naPutu ? 'Dodiruj žabicu koja svijetli.' : 'Dodiruj žabice i sviraj!'); });
 

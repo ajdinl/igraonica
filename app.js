@@ -183,7 +183,9 @@ function ruta() {
   const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = RUTE[dijelovi[0]] || RUTE[''];
   if (dijelovi[0] !== 'nivo') igra.nivo = null;
+  muzika.utisana = false;
   pokreni(() => fn(...dijelovi.slice(1)));
+  if (!muzika.utisana) muzika.start();
 }
 window.addEventListener('hashchange', () => { zvuk.klik(); ruta(); });
 ruta();

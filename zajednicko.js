@@ -98,7 +98,7 @@ const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 const muzika = {
   svira: false, tajmer: null, izlaz: null, korak: 0, sljedeca: 0, krug: 0,
   start() {
-    if (this.svira || !postavke.muzika || document.hidden) return;
+    if (this.svira || this.utisana || !postavke.muzika || document.hidden) return;
     try {
       const a = audio();
       this.izlaz = a.createGain();
@@ -234,6 +234,7 @@ const snimac = {
   rec: null, stream: null, url: null, tajmer: null,
   podrzano: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
   async snimi(maks = 6000) {
+    if (this.snima()) return null;
     utisaj();
     muzika.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
