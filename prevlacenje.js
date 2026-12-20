@@ -380,3 +380,84 @@ function obuci() {
   }
   prikazi();
 }
+
+/* ========== Spremi sobu ==========
+   Igračke u kutiju, knjige na policu, odjeća u ormar. */
+
+const SOBA_MJESTA = [
+  { id: 'polica', gdje: 'na policu', stvari: [['📕', 'crvena knjiga'], ['📗', 'zelena knjiga'], ['📘', 'plava knjiga'], ['📙', 'narandžasta knjiga'], ['📓', 'sveska']] },
+  { id: 'ormar', gdje: 'u ormar', stvari: [['👕', 'majica'], ['👖', 'pantalone'], ['👗', 'haljina'], ['🧦', 'čarape'], ['🧥', 'jakna'], ['🩳', 'šorc']] },
+  { id: 'kutija', gdje: 'u kutiju', stvari: [['🧸', 'meda'], ['🚗', 'autić'], ['⚽', 'lopta'], ['🪀', 'jo-jo'], ['🦖', 'dinosaurus'], ['🪁', 'zmaj'], ['🧩', 'slagalica']] },
+];
+
+function soba() {
+  const t = ekran({ nazad: '#/igre', naslov: 'Spremi sobu', klasa: 'soba-ekran' });
+  const ziv = sesijaZiva();
+  const poVrsti = [2, 3, 4][tezina('soba') - 1];
+  const stvari = promijesaj(SOBA_MJESTA.flatMap((m, k) => uzmi(m.stvari, poVrsti).map(([e, r]) => ({ e, r, k }))));
+  const redova = Math.ceil(stvari.length / 4);
+  const poruka = 'Kakav nered! Igračke u kutiju, knjige na policu, a odjeću u ormar.';
+  t.innerHTML = `${vodic(poruka)}
+    <div class="soba">
+      <div class="soba-zid"><div class="prozor"></div><span class="soba-slika">🖼️</span></div>
+      <div class="soba-pod"><div class="tepih"></div></div>
+      <div class="mjesto-sobe polica" data-k="0"><div class="polica-red"></div><div class="polica-red"></div></div>
+      <div class="mjesto-sobe ormar" data-k="1"><div class="ormar-unutra"></div><div class="vrata lijeva"></div><div class="vrata desna"></div></div>
+      <div class="mjesto-sobe posuda tema-karton" data-k="2"><div class="posuda-unutra"></div><div class="posuda-prednja"><span class="posuda-znak">🧸</span></div></div>
+      ${stvari.map((s, i) => {
+        const red = Math.floor(i / 4), kol = i % 4;
+        const x = 13 + kol * 24.5 + ((i * 37) % 7) - 3, y = (redova === 1 ? 80 : 71 + red * (21 / (redova - 1))) + ((i * 53) % 5) - 2;
+        return `<div class="stvar soba-stvar" data-i="${i}" style="left:${x}%;top:${y}%;--ugao:${(i * 47 % 40) - 20}deg">${s.e}</div>`;
+      }).join('')}
+    </div>`;
+  const mjesta = $$('.mjesto-sobe', t);
+  const ormar = $('.ormar', t);
+  let ostalo = stvari.length;
+  $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
+  $$('.soba-stvar', t).forEach(el => prevuci(el, {
+    dodir: false,
+    mete: () => mjesta,
+    kadPusti: async (meta, klon) => {
+      const s = stvari[el.dataset.i], m = SOBA_MJESTA[s.k];
+      const Ime = s.r[0].toUpperCase() + s.r.slice(1);
+      if (+meta.dataset.k !== s.k) {
+        skoci(meta, 'odbij');
+        zvuk.netacno();
+        greska();
+        reci(`${Ime} ne ide ${SOBA_MJESTA[+meta.dataset.k].gdje}.`);
+        return false;
+      }
+      el.dataset.zakljucano = '1';
+      if (s.k === 1) ormar.classList.add('otvoren');
+      await upadni(klon, meta);
+      el.classList.add('spremljeno');
+      const ugao = `--ugao:${(ostalo * 29 % 16) - 8}deg`;
+      if (s.k === 0) {
+        const redovi = $$('.polica-red', meta);
+        const red = redovi.find(r => r.childElementCount < 3) || redovi[1];
+        red.insertAdjacentHTML('beforeend', `<span style="${ugao}">${s.e}</span>`);
+      } else if (s.k === 1) $('.ormar-unutra', meta).insertAdjacentHTML('beforeend', `<span>${s.e}</span>`);
+      else $('.posuda-unutra', meta).insertAdjacentHTML('beforeend', `<span style="${ugao}">${s.e}</span>`);
+      skoci(meta, 'primi');
+      zvuk.pop();
+      iskreNa(meta, { broj: 8, daljina: 60 });
+      radost();
+      ostalo--;
+      if (ostalo) { reci(`${Ime} ${m.gdje}!`); return true; }
+      (async () => {
+        $('.soba', t).classList.add('cista');
+        ormar.classList.remove('otvoren');
+        zvuk.tacno();
+        iskreNa($('.soba', t), { broj: 18, daljina: 160, znakovi: ['✨', '⭐', '🫧'] });
+        kaziUOblacicu(t, 'Soba je čista!');
+        await reci('Soba je čista! ' + pohvala());
+        if (!ziv()) return;
+        await pauza(600);
+        if (!ziv()) return;
+        zavrsi(t, { kljuc: 'soba', nazad: '#/igre', ponovo: () => pokreni(soba) });
+      })();
+      return true;
+    },
+  }));
+  reci(poruka);
+}

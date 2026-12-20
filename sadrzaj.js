@@ -98,6 +98,54 @@ const PRICE = [
       { p: 'Šta medo voli?', o: ['🍯', '🥕', '🧀'], t: 0 },
       { p: 'Šta medo radi zimi?', o: ['⚽', '😴', '🏊'], t: 1 },
     ] },
+  { id: 'pingvin', mjesto: 'snijeg', ime: 'Pingvin', e: '🐧', scena: ['🐟', '🧊'], recenice: [
+    ['Ovo je pingvin.'], ['Pingvin živi na ledu, gdje je jako hladno.'], ['Pingvin je crn i bijel.'], ['Pingvin ne leti, ali odlično pliva.', 'plivaj'], ['Pingvin jede ribu.', 'tresi']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐧', '🐦', '🦆'], t: 0 },
+      { p: 'Gdje pingvin živi?', o: ['🏜️', '🧊', '🌳'], t: 1 },
+      { p: 'Šta pingvin jede?', o: ['🥕', '🍌', '🐟'], t: 2 },
+      { p: 'Koje je boje pingvin?', o: [B('linear-gradient(90deg,#2B2B2B 50%,#F4F4F4 50%)', 'crn i bijel'), B('#FF9A2E', 'narandžasta'), B('#2EAA4F', 'zelena')], t: 0 },
+    ] },
+  { id: 'krava', mjesto: 'selo', ime: 'Krava', e: '🐮', scena: ['🌿', '🥛'], recenice: [
+    ['Ovo je krava.'], ['Krava živi na farmi.'], ['Krava jede travu.', 'tresi'], ['Krava nam daje mlijeko.'], ['Krava kaže mu.', 'skoci']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐷', '🐮', '🐴'], t: 1 },
+      { p: 'Šta krava jede?', o: ['🌿', '🍖', '🍰'], t: 0 },
+      { p: 'Šta nam krava daje?', o: ['🧃', '🍯', '🥛'], t: 2 },
+      { p: 'Ko kaže mu?', o: ['🐮', '🐶', '🐱'], t: 0 },
+    ] },
+  { id: 'pcelica', mjesto: 'livada', ime: 'Pčelica', e: '🐝', scena: ['🌸', '🍯'], recenice: [
+    ['Ovo je pčelica.'], ['Pčelica leti od cvijeta do cvijeta.', 'skoci'], ['Pčelica je žuta i crna.'], ['Pčelica pravi med.', 'tresi'], ['Pčelica kaže bzz.']],
+    pitanja: [
+      { p: 'Ko je ovo?', o: ['🦋', '🐝', '🐞'], t: 1 },
+      { p: 'Gdje pčelica leti?', o: ['🌸', '🚗', '🏠'], t: 0 },
+      { p: 'Šta pčelica pravi?', o: ['🧀', '🍞', '🍯'], t: 2 },
+      { p: 'Koje je boje pčelica?', o: [B('linear-gradient(90deg,#FFD93B 50%,#2B2B2B 50%)', 'žuta i crna'), B('#2F6FE0', 'plava'), B('#FF8FC8', 'roza')], t: 0 },
+    ] },
+  { id: 'lav', mjesto: 'savana', ime: 'Lav', e: '🦁', scena: ['🌴', '🦓'], recenice: [
+    ['Ovo je lav.'], ['Lav živi tamo gdje je jako toplo.'], ['Lav ima veliku grivu oko glave.', 'tresi'], ['Lav glasno riče.', 'skoci'], ['Kažu da je lav kralj životinja.']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🐯', '🦁', '🐱'], t: 1 },
+      { p: 'Gdje lav živi?', o: ['🏜️', '🧊', '🌊'], t: 0 },
+      { p: 'Ko je kralj životinja?', o: ['🐭', '🦁', '🐰'], t: 1 },
+      { p: 'Koje je boje lav?', o: [B('#2F6FE0', 'plava'), B('#9B5BD6', 'ljubičasta'), B('#E8A33D', 'žuta')], t: 2 },
+    ] },
+  { id: 'patka', mjesto: 'bara', ime: 'Patka', e: '🦆', scena: ['🌾', '🐟'], recenice: [
+    ['Ovo je patka.'], ['Patka pliva u bari.', 'plivaj'], ['Patka ima žuti kljun.'], ['Mladunče patke je pače.'], ['Patka kaže kva kva.', 'skoci']],
+    pitanja: [
+      { p: 'Koja je ovo životinja?', o: ['🦆', '🐔', '🐦'], t: 0 },
+      { p: 'Gdje patka pliva?', o: ['🏜️', '🌳', '🪷'], t: 2 },
+      { p: 'Koje je boje kljun patke?', o: [B('#FFC93C', 'žuta'), B('#2F6FE0', 'plava'), B('#9B5BD6', 'ljubičasta')], t: 0 },
+      { p: 'Ko kaže kva kva?', o: ['🐮', '🦆', '🐶'], t: 1 },
+    ] },
+  { id: 'snjegovic', mjesto: 'snijeg', ime: 'Snjegović', e: '⛄', scena: ['🥕', '🧣'], recenice: [
+    ['Ovo je snjegović.'], ['Djeca su ga napravila od snijega.'], ['Snjegović ima nos od mrkve.', 'tresi'], ['Snjegović voli zimu i hladno.'], ['Kad sunce zagrije, snjegović se otopi.', 'spavaj']],
+    pitanja: [
+      { p: 'Ko je ovo?', o: ['🧸', '⛄', '🤖'], t: 1 },
+      { p: 'Od čega je snjegović?', o: ['❄️', '🪵', '🧱'], t: 0 },
+      { p: 'Od čega je nos snjegovića?', o: ['🍎', '🥕', '🍌'], t: 1 },
+      { p: 'Kada pravimo snjegovića?', o: ['☀️', '🍂', '❄️'], t: 2 },
+    ] },
 ];
 
 /* ---------- Glasovi: [emoji, riječ, rečenica] ---------- */

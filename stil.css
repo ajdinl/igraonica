@@ -1255,3 +1255,81 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
   transition: transform 120ms;
 }
 .pecat-izbor.izabrano { transform: scale(1.15); box-shadow: 0 3px 0 #C9D9E4, 0 0 0 4px var(--tinta); }
+
+/* ================= v11: Spremi sobu ================= */
+.soba-ekran .tijelo { gap: 10px; overflow: visible; }
+.soba {
+  position: relative; flex: 1; min-height: 420px;
+  border-radius: 30px; overflow: hidden;
+  box-shadow: 0 7px 0 rgb(35 48 74 / 0.12), inset 0 0 0 4px rgb(255 255 255 / 0.5);
+}
+.soba-zid { position: absolute; inset: 0 0 42% 0; background: repeating-linear-gradient(90deg, #FFEBCB 0 24px, #FFE2B8 24px 48px); }
+.prozor {
+  position: absolute; left: 6%; top: 6%; width: 28%; height: 24%;
+  border-radius: 10px; border: 5px solid #fff;
+  background: linear-gradient(#7FCBFF, #D2F0FF);
+  box-shadow: 0 0 0 3px #E3C79B;
+}
+.prozor::before, .prozor::after { content: ''; position: absolute; background: #fff; }
+.prozor::before { left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; }
+.prozor::after { top: 50%; left: 0; right: 0; height: 5px; margin-top: -2.5px; }
+.soba-slika { position: absolute; right: 9%; top: 8%; font-size: 40px; }
+.soba-pod { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: repeating-linear-gradient(90deg, #D9A066 0 50px, #CC9259 50px 52px); box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.08); }
+.tepih { position: absolute; left: 10%; right: 10%; top: 26%; bottom: 8%; border-radius: 50%; background: radial-gradient(ellipse, #FF9EC4 0 40%, #FFB9D6 41% 60%, #FF9EC4 61%); opacity: 0.85; }
+.mjesto-sobe { transition: transform 160ms; }
+.mjesto-sobe.iznad { transform: scale(1.06); }
+.polica {
+  position: absolute; left: 4%; top: 24%; width: 30%; height: 34%; z-index: 1;
+  display: flex; flex-direction: column; gap: 6px; padding: 7px;
+  background: #B87A47; border-radius: 8px; box-shadow: 0 6px 0 #8C5A30;
+}
+.polica-red {
+  flex: 1; display: flex; align-items: flex-end; justify-content: center;
+  background: #7A4B26; border-radius: 4px; box-shadow: inset 0 -5px 0 #5E3819;
+  font-size: 30px; line-height: 1; overflow: hidden;
+}
+.polica-red span { transform: rotate(var(--ugao)); margin: 0 -3px 4px; animation: upade 300ms ease-out; }
+.ormar {
+  position: absolute; left: 37%; top: 7%; width: 28%; height: 51%; z-index: 1;
+  background: #A87340; border-radius: 10px; box-shadow: 0 6px 0 #7E5229;
+  perspective: 500px;
+}
+.ormar-unutra {
+  position: absolute; inset: 6px; border-radius: 6px;
+  background: linear-gradient(#5E3B1E 0 10px, #6E4625 10px);
+  display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 2px;
+  padding-top: 14px; font-size: 28px; line-height: 1;
+}
+.ormar-unutra span { animation: upade 300ms ease-out; }
+.vrata {
+  position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px);
+  background: linear-gradient(#CC9058, #B07642); border-radius: 6px;
+  transition: transform 320ms ease-out; z-index: 1;
+}
+.vrata::after { content: ''; position: absolute; top: 48%; width: 8px; height: 8px; border-radius: 50%; background: #FFD45C; }
+.vrata.lijeva { left: 4px; transform-origin: left center; }
+.vrata.lijeva::after { right: 7px; }
+.vrata.desna { right: 4px; transform-origin: right center; }
+.vrata.desna::after { left: 7px; }
+.ormar.iznad .vrata.lijeva { transform: rotateY(-40deg); }
+.ormar.iznad .vrata.desna { transform: rotateY(40deg); }
+.ormar.otvoren .vrata.lijeva { transform: rotateY(-78deg); }
+.ormar.otvoren .vrata.desna { transform: rotateY(78deg); }
+.soba .posuda { position: absolute; right: 3%; top: 44%; width: 31%; height: 22%; z-index: 1; }
+.soba .posuda-znak { font-size: 34px; }
+.soba .posuda-unutra span { font-size: 28px; }
+.soba-stvar {
+  position: absolute; z-index: 2;
+  width: 60px; height: 60px; margin: -30px 0 0 -30px;
+  font-size: 40px; border-radius: 18px;
+}
+.soba.cista .soba-pod { box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.08), inset 0 0 80px rgb(255 255 255 / 0.5); }
+/* nova mjesta radnje za priče */
+.m-snijeg { background: linear-gradient(180deg, #A9CDEB 0%, #E6F1FA 75%); }
+.m-snijeg .pp-sunce { opacity: 0.6; }
+.m-snijeg .pp-tlo { background: linear-gradient(#FFFFFF, #E3EEF7); box-shadow: inset 0 8px 0 #fff; }
+.m-livada { background: linear-gradient(180deg, #8ED3FF 0%, #E2F6FF 70%); }
+.m-livada .pp-tlo { background: radial-gradient(circle at 20% 30%, #FFE66B 0 4px, transparent 5px), radial-gradient(circle at 70% 25%, #FF9EC4 0 4px, transparent 5px), radial-gradient(circle at 45% 50%, #fff 0 4px, transparent 5px), linear-gradient(#9BDB6E, #6FC25A); }
+.m-savana { background: linear-gradient(180deg, #FFC36B 0%, #FFE7B0 70%); }
+.m-savana .pp-sunce { width: 70px; height: 70px; background: radial-gradient(circle, #FFF3B0 50%, transparent 52%); }
+.m-savana .pp-tlo { background: linear-gradient(#E3C26B, #C9A24A); }

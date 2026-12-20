@@ -14,6 +14,7 @@ const PUT = {
       N('🃏', 2, parovi), N('🧩', 2, slagalica), N('🤔', 2, nePripada), N('🧦', 2, () => spoji('zajedno')),
       N('🧣', 2, obuci), N('🔢', 2, brojanje), N('✏️', 3, prati), N('🧺', 3, korpe),
       N('🃏', 3, parovi), N('🧩', 3, slagalica), N('🔁', 3, niz), N('🧣', 3, obuci),
+      N('🧹', 2, soba), N('👤', 3, sjene), N('🔍', 3, pronadjiSve), N('🧹', 3, soba),
     ],
   },
   rijeci: {
