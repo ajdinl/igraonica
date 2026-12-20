@@ -1333,3 +1333,17 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 .m-savana { background: linear-gradient(180deg, #FFC36B 0%, #FFE7B0 70%); }
 .m-savana .pp-sunce { width: 70px; height: 70px; background: radial-gradient(circle, #FFF3B0 50%, transparent 52%); }
 .m-savana .pp-tlo { background: linear-gradient(#E3C26B, #C9A24A); }
+/* put za glasove */
+.tema-more .mapa {
+  background:
+    radial-gradient(ellipse 14px 5px, rgb(255 255 255 / 0.45) 90%, transparent) 0 0 / 60px 44px,
+    linear-gradient(#7FD6E8, #4FB8D8 50%, #7FD6E8);
+}
+.tema-more .staza-rub { stroke: #E2C98A; }
+.tema-more .staza-put { stroke: #FBEBC0; }
+.nivo-slovo { font-size: 36px; font-weight: 900; color: var(--more); line-height: 1; }
+.nivo.trenutni .nivo-slovo { font-size: 42px; }
+.nivo.gotov .nivo-slovo { color: #B26A00; }
+/* pečati na bojanci */
+.paleta[data-za="bojanje"] { grid-template-columns: repeat(8, 1fr); gap: 10px 6px; }
+.pecat-svg { pointer-events: none; }

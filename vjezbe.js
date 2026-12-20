@@ -132,7 +132,7 @@ function prviGlasKviz() {
       poslije: () => reci(`${pohvala()} ${primjer.r}, ${odgovor.r}.`),
     };
   });
-  kviz({ nazad: '#/glasovi', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });
+  kviz({ nazad: '#/glasovi-sve', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });
 }
 
 /* ========== Mozgalice ========== */

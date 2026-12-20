@@ -25,6 +25,22 @@ const PUT = {
       ...KATEGORIJE.map(k => ({ e: k.e, t: 3, kat: k.id })),
     ].map((x, i) => N(x.e, x.t, korak => (korak === 'igraj' ? pronadji(x.kat) : upoznaj(x.kat, `#/nivo/rijeci/${i + 1}/igraj`)))),
   },
+  glasovi: {
+    ime: 'Glasovi', tema: 'more', sve: '#/glasovi-sve',
+    dekor: ['🐚', '🐠', '⛵', '🌴', '🦀', '🐬', '🐚', '🪸', '🐙', '⛱️'],
+    nivoi: [
+      ...['S', 'Z'].map(g => N(`<b class="nivo-slovo">${g}</b>`, 1, () => glasVjezba(g))),
+      N('👏', 1, slogoviIgra),
+      ...['C', 'Š'].map(g => N(`<b class="nivo-slovo">${g}</b>`, 1, () => glasVjezba(g))),
+      N('🔤', 1, prviGlasKviz),
+      ...['Ž', 'Č'].map(g => N(`<b class="nivo-slovo">${g}</b>`, 1, () => glasVjezba(g))),
+      N('👏', 2, slogoviIgra),
+      ...['K', 'L'].map(g => N(`<b class="nivo-slovo">${g}</b>`, 1, () => glasVjezba(g))),
+      N('🔤', 2, prviGlasKviz),
+      N('<b class="nivo-slovo">R</b>', 1, () => glasVjezba('R')),
+      N('👏', 3, slogoviIgra),
+    ],
+  },
   price: {
     ime: 'Priče', tema: 'nebo', sve: '#/price-sve',
     dekor: ['☁️', '⭐', '🌙', '🎈', '☁️', '🪁', '🌈', '⭐', '🦉', '✨'],

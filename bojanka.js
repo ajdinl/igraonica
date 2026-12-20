@@ -13,7 +13,7 @@ let izabraniPecat = PECATI[0];
 function napraviPaletu(el) {
   const za = el.dataset.za;
   el.innerHTML = '';
-  const izbor = za === 'crtanje' ? [...BOJE, DUGA, PECAT] : BOJE;
+  const izbor = za === 'crtanje' ? [...BOJE, DUGA, PECAT] : [...BOJE, PECAT];
   izbor.forEach(boja => {
     const d = document.createElement('button');
     d.className = 'boja' + (boja.b ? '' : ' gumica') + (boja === DUGA ? ' duga' : '') + (boja === PECAT ? ' pecat' : '');
@@ -26,15 +26,15 @@ function napraviPaletu(el) {
       izabranaBoja[za] = boja;
       $$('.boja', el).forEach(x => x.classList.toggle('izabrano', x === d));
       zvuk.klik();
-      if (za === 'crtanje') pokaziPecate(boja === PECAT);
+      pokaziPecate(el, boja === PECAT);
       reci(boja === PECAT ? 'Izaberi pečat i dodirni crtež.' : boja.ime);
     });
     el.appendChild(d);
   });
 }
 
-function pokaziPecate(da) {
-  const r = $('.pecati');
+function pokaziPecate(paleta, da) {
+  const r = paleta.previousElementSibling;
   r.hidden = !da;
   if (!da || r.childElementCount) return;
   PECATI.forEach(p => {
@@ -44,7 +44,7 @@ function pokaziPecate(da) {
     b.addEventListener('pointerdown', () => {
       izabraniPecat = p;
       $$('.pecat-izbor', r).forEach(x => x.classList.toggle('izabrano', x === b));
-      $('.boja.pecat').textContent = p;
+      $('.boja.pecat', paleta).textContent = p;
       zvuk.pop();
     });
     r.appendChild(b);
@@ -54,7 +54,7 @@ $$('.paleta').forEach(napraviPaletu);
 
 /* ---------- Bojanka ---------- */
 
-function svgCrteza(c, boje = {}) {
+function svgCrteza(c, boje = {}, pecati = []) {
   const div = document.createElement('div');
   div.innerHTML = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">${c.svg}</svg>`;
   const svg = div.firstChild;
@@ -62,6 +62,7 @@ function svgCrteza(c, boje = {}) {
     el.dataset.i = i;
     if (boje[i]) el.style.fill = boje[i];
   });
+  pecati.forEach(p => dodajPecatSvg(svg, p));
   return svg;
 }
 
@@ -73,9 +74,19 @@ function napraviGaleriju() {
     a.className = 'slicica';
     a.href = '#/bojanje/' + c.id;
     a.setAttribute('aria-label', c.ime);
-    a.appendChild(svgCrteza(c, ucitaj('boje:' + c.id, {})));
+    a.appendChild(svgCrteza(c, ucitaj('boje:' + c.id, {}), ucitaj('pecati:' + c.id, [])));
     g.appendChild(a);
   });
+}
+
+function dodajPecatSvg(svg, p) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  t.setAttribute('class', 'pecat-svg');
+  t.setAttribute('x', p.x); t.setAttribute('y', p.y);
+  t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+  t.setAttribute('font-size', '42');
+  t.textContent = p.s;
+  svg.appendChild(t);
 }
 
 let bojanje = null; // { c, boje, istorija, svg }
@@ -84,14 +95,28 @@ function otvoriBojanku(id) {
   const c = CRTEZI.find(x => x.id === id);
   if (!c) { location.hash = '#/bojanke'; return; }
   const boje = ucitaj('boje:' + c.id, {});
-  const svg = svgCrteza(c, boje);
-  bojanje = { c, boje, istorija: [], svg };
+  const pecati = ucitaj('pecati:' + c.id, []);
+  const svg = svgCrteza(c, boje, pecati);
+  bojanje = { c, boje, pecati, istorija: [], svg };
   const okvir = $('#crtez');
   okvir.innerHTML = '';
   okvir.appendChild(svg);
   $('#bojanje-nazad').disabled = true;
 
   svg.addEventListener('pointerdown', e => {
+    if (izabranaBoja.bojanje === PECAT) {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect();
+      const p = { s: izabraniPecat, x: Math.round((e.clientX - r.left) / r.width * 300), y: Math.round((e.clientY - r.top) / r.height * 300) };
+      bojanje.pecati.push(p);
+      dodajPecatSvg(svg, p);
+      spremi('pecati:' + c.id, bojanje.pecati);
+      bojanje.istorija.push(['p']);
+      $('#bojanje-nazad').disabled = false;
+      zvuk.pop();
+      iskre(e.clientX, e.clientY, { broj: 6, daljina: 40, znakovi: ['✨'] });
+      return;
+    }
     const el = e.target.closest('.r');
     if (!el) return;
     e.preventDefault();
@@ -130,7 +155,12 @@ function provjeriGotovo(slavi) {
 $('#bojanje-nazad').addEventListener('click', () => {
   if (!bojanje || !bojanje.istorija.length) return;
   const [i, stara] = bojanje.istorija.pop();
-  postaviBoju(i, stara);
+  if (i === 'p') {
+    bojanje.pecati.pop();
+    const zadnji = $$('.pecat-svg', bojanje.svg).pop();
+    if (zadnji) zadnji.remove();
+    spremi('pecati:' + bojanje.c.id, bojanje.pecati);
+  } else postaviBoju(i, stara);
   provjeriGotovo(false);
   zvuk.nazad();
   $('#bojanje-nazad').disabled = !bojanje.istorija.length;

@@ -18,7 +18,7 @@ function priceMeni() {
 
 function glasoviMeni() {
   meni({
-    nazad: '#/', naslov: 'Glasovi', kolone: 3, pozdrav: 'Hajde da vježbamo glasove!', stavke: [
+    nazad: '#/glasovi', naslov: 'Glasovi', kolone: 3, pozdrav: 'Hajde da vježbamo glasove!', stavke: [
       ...GLASOVI.map(g => ({ e: `<b class="slovo">${g.g}</b>`, ime: g.rijeci[0][1], href: '#/glas/' + encodeURIComponent(g.g), boja: g.boja })),
       { e: '🔤', ime: 'Prvi glas', href: '#/prvi-glas', boja: 'var(--sljiva)' },
       { e: '👏', ime: 'Slogovi', href: '#/slogovi', boja: 'var(--trava)' },
@@ -130,16 +130,18 @@ function prica(id, pitanjaHref) {
 function glasVjezba(g) {
   const G = GLASOVI.find(x => x.g === g);
   if (!G) return glasoviMeni();
-  const t = ekran({ nazad: '#/glasovi', naslov: 'Glas ' + g, klasa: 'glas-ekran' });
+  const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Glas ' + g, klasa: 'glas-ekran' });
   t.style.setProperty('--glas-boja', G.boja);
   const ziv = sesijaZiva();
   let i = 0, karta = 0;
+  const snimljeno = new Set(); // na putu: zvjezdice za snimljene riječi
+  const naPutu = !!igra.nivo && snimac.podrzano();
   snimac.ocisti();
 
   function prikazi() {
     const moja = ++karta;
     const [e, r, rec] = G.rijeci[i];
-    const poruka = i === 0 ? `Slušaj i ponovi: ${r}.` : `Ponovi: ${r}.`;
+    const poruka = i === 0 ? (naPutu ? `Ponovi i snimi se mikrofonom: ${r}.` : `Slušaj i ponovi: ${r}.`) : `Ponovi: ${r}.`;
     t.innerHTML = `${tackeHtml(G.rijeci.length, i)}
       ${vodic(poruka)}
       <div class="glas-karta">
@@ -169,7 +171,11 @@ function glasVjezba(g) {
       radost();
       i++;
       if (i < G.rijeci.length) prikazi();
-      else { snimac.ocisti(); zavrsi(t, { kljuc: 'glas:' + g, nazad: '#/glasovi', ponovo: () => pokreni(() => glasVjezba(g)) }); }
+      else {
+        snimac.ocisti();
+        // 3 zvjezdice ako je snimljena bar polovina riječi, 2 ako je bar jedna, inače 1.
+        if (naPutu) igra.greske = snimljeno.size >= Math.ceil(G.rijeci.length / 2) ? 0 : snimljeno.size ? 1 : 3;
+        zavrsi(t, { kljuc: 'glas:' + g, nazad: '#/glasovi-sve', ponovo: () => pokreni(() => glasVjezba(g)) }); }
     });
 
     const snimi = $('.snimi', t), pustiMe = $('.pusti-me', t);
@@ -183,6 +189,7 @@ function glasVjezba(g) {
           if (!ziv() || moja !== karta) return;
           snimi.classList.remove('snima'); snimi.textContent = '🎤';
           if (url) {
+            snimljeno.add(i);
             pustiMe.disabled = false;
             kaziUOblacicu(t, 'Ovo si ti!');
             await snimac.pusti(url);
@@ -216,7 +223,7 @@ function glasVjezba(g) {
 /* ========== Slogovi ========== */
 
 function slogoviIgra() {
-  const t = ekran({ nazad: '#/glasovi', naslov: 'Slogovi', klasa: 'slogovi-ekran' });
+  const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Slogovi', klasa: 'slogovi-ekran' });
   const ziv = sesijaZiva();
   const po = n => SLOGOVI.filter(x => x[1].split('-').length === n);
   const tez = tezina('slogovi');
@@ -275,7 +282,7 @@ function slogoviIgra() {
         await pauza(400);
         i++;
         if (i < rijeci.length) prikazi();
-        else zavrsi(t, { kljuc: 'slogovi', nazad: '#/glasovi', ponovo: () => pokreni(slogoviIgra) });
+        else zavrsi(t, { kljuc: 'slogovi', nazad: '#/glasovi-sve', ponovo: () => pokreni(slogoviIgra) });
       } else {
         zvuk.netacno();
         greska();
