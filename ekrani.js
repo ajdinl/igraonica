@@ -9,11 +9,11 @@ const tackeHtml = (n, i) => `<div class="tacke">${Array.from({ length: n }, (_, 
 /* ========== Meniji ========== */
 
 function rijeciMeni() {
-  meni({ nazad: '#/', naslov: 'Riječi', pozdrav: 'Koje riječi učimo danas?', stavke: KATEGORIJE.map(k => ({ e: k.e, ime: k.ime, href: '#/rijeci/' + k.id })) });
+  meni({ nazad: '#/rijeci', naslov: 'Riječi', pozdrav: 'Koje riječi učimo danas?', stavke: KATEGORIJE.map(k => ({ e: k.e, ime: k.ime, href: '#/rijeci/' + k.id })) });
 }
 
 function priceMeni() {
-  meni({ nazad: '#/', naslov: 'Priče', klasa: 'knjige', pozdrav: 'Koju priču da ti pročitam?', stavke: PRICE.map(p => ({ e: p.e, ime: p.ime, href: '#/prica/' + p.id })) });
+  meni({ nazad: '#/price', naslov: 'Priče', klasa: 'knjige', pozdrav: 'Koju priču da ti pročitam?', stavke: PRICE.map(p => ({ e: p.e, ime: p.ime, href: '#/prica/' + p.id })) });
 }
 
 function glasoviMeni() {
@@ -28,16 +28,16 @@ function glasoviMeni() {
 
 /* ========== Riječi: upoznaj ========== */
 
-function upoznaj(id) {
+function upoznaj(id, igrajHref) {
   const k = KATEGORIJE.find(x => x.id === id);
   if (!k) return rijeciMeni();
-  const t = ekran({ nazad: '#/rijeci', naslov: k.ime, klasa: 'upoznaj-ekran' });
+  const t = ekran({ nazad: '#/rijeci-sve', naslov: k.ime, klasa: 'upoznaj-ekran' });
   const poruka = 'Dodirni sliku i poslušaj.';
   t.innerHTML = `${vodic(poruka)}
     <div class="rijeci-mreza">${k.rijeci.map(([e, r]) => `
       <button class="stavka" data-r="${html(r)}"><span class="em">${e}</span><span class="natpis">${html(r)}</span></button>`).join('')}
     </div>
-    <a class="dugme siroko igraj" href="#/pronadji/${k.id}" style="--boja:var(--trava)">▶ Igraj</a>`;
+    <a class="dugme siroko igraj" href="${igrajHref || '#/pronadji/' + k.id}" style="--boja:var(--trava)">▶ Igraj</a>`;
   const cuo = new Set();
   $$('.stavka', t).forEach(s => s.addEventListener('click', () => {
     skoci(s);
@@ -62,10 +62,10 @@ const DEKOR = {
   more: [['🪸', 2, 14, 56], ['🪸', 86, 10, 44], ['🐚', 30, 10, 28], ['🫧', 70, 120, 26], ['🫧', 14, 150, 18]],
 };
 
-function prica(id) {
+function prica(id, pitanjaHref) {
   const p = PRICE.find(x => x.id === id);
   if (!p) return priceMeni();
-  const t = ekran({ nazad: '#/price', naslov: p.ime, klasa: 'prica-ekran' });
+  const t = ekran({ nazad: '#/price-sve', naslov: p.ime, klasa: 'prica-ekran' });
   const ziv = sesijaZiva();
   const mjesto = p.mjesto || 'dvoriste';
   t.innerHTML = `${tackeHtml(p.recenice.length, 0)}
@@ -82,7 +82,7 @@ function prica(id) {
     ${vodic(p.recenice[0][0], 'pripovjedac')}
     <div class="prica-dugmad">
       <button class="dugme okruglo ispocetka" aria-label="Ispočetka">↺</button>
-      <a class="dugme siroko igraj" href="#/prica-pitanja/${p.id}" style="--boja:var(--trava)">▶ Pitanja</a>
+      <a class="dugme siroko igraj" href="${pitanjaHref || '#/prica-pitanja/' + p.id}" style="--boja:var(--trava)">▶ Pitanja</a>
     </div>`;
   const glavna = $('.scena-glavna', t);
   const tacke = $$('.tacke i', t);
@@ -332,13 +332,13 @@ const MOZGALICE = [
 ];
 
 function mozgaliceMeni() {
-  meni({ nazad: '#/', naslov: 'Mozgalice', kolone: 3, pozdrav: 'Izaberi igru!', stavke: MOZGALICE.filter(x => RUTE[x.href.split('/')[1]]) });
+  meni({ nazad: '#/mozgalice', naslov: 'Sve igre', kolone: 3, pozdrav: 'Izaberi igru!', stavke: MOZGALICE.filter(x => RUTE[x.href.split('/')[1]]) });
 }
 
 /* ========== Parovi (memorija) ========== */
 
 function parovi() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Parovi', klasa: 'parovi-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Parovi', klasa: 'parovi-ekran' });
   const tez = tezina('parovi', [2, 4]);
   const brojParova = [3, 4, 6][tez - 1];
   const kat = nasumicno(KATEGORIJE.filter(k => k.rijeci.length >= 8));
@@ -367,7 +367,7 @@ function parovi() {
         zvuk.tacno(); iskreNa(a, { broj: 8 }); iskreNa(b, { broj: 8 }); radost();
       }, 350);
       nadjeno++;
-      if (nadjeno === brojParova) setTimeout(() => zavrsi(t, { kljuc: 'parovi', nazad: '#/mozgalice', ponovo: () => pokreni(parovi) }), 1300);
+      if (nadjeno === brojParova) setTimeout(() => zavrsi(t, { kljuc: 'parovi', nazad: '#/igre', ponovo: () => pokreni(parovi) }), 1300);
     } else {
       // Greška se broji samo ako je par prve karte već bio viđen (dijete ga je moglo zapamtiti).
       const par = $$('.karta', t).find(x => x !== a && x.dataset.r === a.dataset.r);
@@ -386,7 +386,7 @@ const BOJE_LINIJA = ['#F2453D', '#2F6FE0', '#2EAA4F', '#9B5BD6', '#FF9A2E'];
 function spoji(id) {
   const s = PAROVI_SPOJI[id];
   if (!s) return mozgaliceMeni();
-  const t = ekran({ nazad: '#/mozgalice', naslov: s.ime, klasa: 'spoji-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: s.ime, klasa: 'spoji-ekran' });
   const parovi = uzmi(s.parovi, [3, 4, 5][tezina('spoji') - 1]);
   const desno = promijesaj(parovi.map(p => p[1]));
   t.innerHTML = `${vodic(s.pitaj)}
@@ -427,7 +427,7 @@ function spoji(id) {
       nacrtaj();
       zvuk.tacno(); radost();
       iskreNa(l, { broj: 8, daljina: 60 }); iskreNa(d, { broj: 8, daljina: 60 });
-      if (spojeni.length === parovi.length) setTimeout(() => zavrsi(t, { kljuc: 'spoji', nazad: '#/mozgalice', ponovo: () => pokreni(() => spoji(id)) }), 1200);
+      if (spojeni.length === parovi.length) setTimeout(() => zavrsi(t, { kljuc: 'spoji', nazad: '#/igre', ponovo: () => pokreni(() => spoji(id)) }), 1200);
       else reci(pohvala());
     } else {
       nacrtaj();
@@ -474,7 +474,7 @@ function spoji(id) {
 /* ========== Prati liniju (lik ide za prstom po stazici) ========== */
 
 function prati() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Prati liniju', klasa: 'prati-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Prati liniju', klasa: 'prati-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('prati');
   const izvor = LINIJE.map((_, k) => k).filter(k => tez === 1 ? k < 4 : tez === 2 ? k >= 1 && k < 6 : k >= 3);
@@ -570,7 +570,7 @@ function prati() {
       if (!ziv()) return;
       i++;
       if (i < redoslijed.length) prikazi();
-      else zavrsi(t, { kljuc: 'prati', nazad: '#/mozgalice', ponovo: () => pokreni(prati) });
+      else zavrsi(t, { kljuc: 'prati', nazad: '#/igre', ponovo: () => pokreni(prati) });
     }
     $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
     reci(poruka);

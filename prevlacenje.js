@@ -33,7 +33,7 @@ const RAZVRSTAJ = {
 };
 
 function korpe() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Razvrstaj', klasa: 'korpe-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Razvrstaj', klasa: 'korpe-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('korpe');
   const izbor = tez === 1 ? uzmi(['voce-igracke', 'voda-kopno', 'boje'], 2)
@@ -81,7 +81,7 @@ function korpe() {
             if (!ziv()) return;
             runda++;
             if (runda < izbor.length) prikazi();
-            else zavrsi(t, { kljuc: 'korpe', nazad: '#/mozgalice', ponovo: () => pokreni(korpe) });
+            else zavrsi(t, { kljuc: 'korpe', nazad: '#/igre', ponovo: () => pokreni(korpe) });
           })();
           return true;
         }
@@ -141,7 +141,7 @@ function komadiSlagalice(kol, red) {
 
 let slagalicaBroj = 0;
 function slagalica() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Slagalica', klasa: 'slagalica-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Slagalica', klasa: 'slagalica-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('slagalica');
   const [kol, red] = tez === 1 ? [2, 2] : [3, 2];
@@ -218,7 +218,7 @@ function slagalica() {
             if (!ziv()) return;
             runda++;
             if (runda < slike.length) prikazi();
-            else zavrsi(t, { kljuc: 'slagalica', nazad: '#/mozgalice', ponovo: () => pokreni(slagalica) });
+            else zavrsi(t, { kljuc: 'slagalica', nazad: '#/igre', ponovo: () => pokreni(slagalica) });
           })();
           return true;
         },
@@ -307,7 +307,7 @@ const ikonaOdjece = id => ODJECA[id].ikona
   : `<svg viewBox="${ODJECA[id].okvir}">${ODJECA[id].svg}</svg>`;
 
 function obuci() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Obuci Sovicu', klasa: 'obuci-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Obuci Sovicu', klasa: 'obuci-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('obuci');
   const red = uzmi(VRIJEME, 2);
@@ -357,7 +357,7 @@ function obuci() {
             if (!ziv()) return;
             runda++;
             if (runda < red.length) prikazi();
-            else zavrsi(t, { kljuc: 'obuci', nazad: '#/mozgalice', ponovo: () => pokreni(obuci) });
+            else zavrsi(t, { kljuc: 'obuci', nazad: '#/igre', ponovo: () => pokreni(obuci) });
           })();
           return true;
         }

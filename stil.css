@@ -1133,3 +1133,100 @@ body.govori .oblacic { box-shadow: 0 5px 0 rgb(35 48 74 / 0.1), 0 0 0 4px #FFE36
 .odjeca-stvar { width: 84px; height: 84px; }
 .odjeca-stvar svg { width: 92%; height: 92%; }
 .lutka { width: min(230px, 58vw); }
+
+
+/* ================= v8: put sa nivoima ================= */
+
+.put-ekran .tijelo { gap: 0; padding: 4px 0 0; }
+.dugme.okruglo.sve-igre { font-size: 24px; }
+.mapa {
+  position: relative; flex-shrink: 0; width: 100%;
+  border-radius: 32px; overflow: hidden;
+  box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.55);
+}
+.tema-suma .mapa {
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.22) 0 3px, transparent 4px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgb(60 140 50 / 0.18) 0 5px, transparent 6px) 23px 23px / 46px 46px,
+    linear-gradient(#A9DE8E, #8FD17A 50%, #A9DE8E);
+}
+.tema-vrt .mapa {
+  background:
+    radial-gradient(circle, #FFE66B 0 3px, transparent 4px) 0 0 / 52px 52px,
+    radial-gradient(circle, #FF9EC4 0 3px, transparent 4px) 26px 26px / 52px 52px,
+    linear-gradient(#D7F1B0, #BDE59A 50%, #D7F1B0);
+}
+.tema-nebo .mapa {
+  background:
+    radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 0 0 / 38px 38px,
+    radial-gradient(circle, rgb(255 255 255 / 0.6) 0 1px, transparent 2px) 19px 13px / 38px 38px,
+    linear-gradient(#2F2C78, #5560C2 45%, #8FB4F0);
+}
+.staza { position: absolute; inset: 0; width: 100%; height: 100%; }
+.staza path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.staza-rub { stroke: #CFAE6C; stroke-width: 48px; }
+.staza-put { stroke: #F6E3B4; stroke-width: 38px; }
+.staza-predjeno { stroke: #FFD45C; stroke-width: 38px; }
+.staza-crtice { stroke: #fff; stroke-width: 5px; stroke-dasharray: 1 16; opacity: 0.85; }
+.tema-nebo .staza-rub { stroke: rgb(255 255 255 / 0.3); }
+.tema-nebo .staza-put { stroke: rgb(255 255 255 / 0.5); }
+.tema-nebo .staza-predjeno { stroke: #FFE27A; }
+
+.nivo {
+  position: absolute; z-index: 2;
+  width: 80px; height: 80px; margin: -40px 0 0 -40px;
+  display: grid; place-items: center;
+}
+.nivo-krug {
+  width: 68px; height: 68px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 36px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #fff, #E6EFF6);
+  box-shadow: 0 6px 0 #93AABB, 0 0 0 5px #fff, 0 12px 16px rgb(0 0 0 / 0.18);
+  transition: transform 80ms;
+}
+.nivo:active .nivo-krug { transform: translateY(4px); }
+.nivo.gotov .nivo-krug { background: radial-gradient(circle at 35% 30%, #FFF7D6, #FFD45C); box-shadow: 0 6px 0 #D49A00, 0 0 0 5px #fff, 0 12px 16px rgb(0 0 0 / 0.18); }
+.nivo.trenutni .nivo-krug {
+  width: 80px; height: 80px; font-size: 42px;
+  background: radial-gradient(circle at 35% 30%, #fff, #DDF0FF);
+  animation: zove-nivo 1.4s ease-in-out infinite;
+}
+@keyframes zove-nivo {
+  0%, 100% { box-shadow: 0 6px 0 #3C8CE7, 0 0 0 5px #fff, 0 0 0 9px rgb(255 255 255 / 0.5), 0 12px 16px rgb(0 0 0 / 0.18); }
+  50% { box-shadow: 0 6px 0 #3C8CE7, 0 0 0 5px #fff, 0 0 0 18px rgb(255 255 255 / 0), 0 12px 16px rgb(0 0 0 / 0.18); }
+}
+.nivo.zakljucan .nivo-krug { font-size: 26px; background: #DCE4EA; box-shadow: 0 5px 0 #A9B6C1, 0 0 0 5px rgb(255 255 255 / 0.65); }
+.nivo-broj {
+  position: absolute; top: -2px; right: -4px;
+  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+  display: grid; place-items: center;
+  background: var(--more); color: #fff; font-weight: 900; font-size: 15px;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+}
+.gotov .nivo-broj { background: var(--trava); }
+.zakljucan .nivo-broj { background: #9AA7B2; }
+.nivo-zvj { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 1px; }
+.nivo-zvj i { width: 22px; display: block; }
+.nivo-zvj i:nth-child(2) { width: 27px; margin-bottom: 3px; }
+.nivo-zvj i:not(.puna) .zv-t { fill: rgb(255 255 255 / 0.8); stroke: rgb(35 48 74 / 0.2); }
+.nivo-zvj i:not(.puna) .zv-s { display: none; }
+.nivo.otkljucan .nivo-krug { animation: otkljucaj 900ms cubic-bezier(.2,1.5,.4,1); }
+@keyframes otkljucaj { 0% { transform: scale(0.3) rotate(-90deg); } 100% { transform: none; } }
+.mapa-sovica {
+  position: absolute; z-index: 3;
+  width: 62px; height: 68px; margin: -88px 0 0 -100px;
+  animation: lebdi 2.4s ease-in-out infinite;
+}
+.mapa-cilj { position: absolute; z-index: 1; font-size: 56px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.2)); animation: lebdi 3s ease-in-out infinite; }
+.mapa-dekor { position: absolute; z-index: 1; line-height: 1; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.12)); }
+.mapa-brojac {
+  position: sticky; bottom: 6px; z-index: 5;
+  align-self: center; margin-top: 10px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 16px 6px 10px; border-radius: 999px;
+  background: #fff; box-shadow: 0 5px 0 rgb(35 48 74 / 0.12), 0 10px 18px rgb(20 60 100 / 0.15);
+  font-size: 22px; font-weight: 900;
+}
+.mapa-brojac .zv-svg { width: 30px; }
+.mapa-brojac span { font-size: 17px; opacity: 0.55; }

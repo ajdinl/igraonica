@@ -303,6 +303,7 @@ const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album nalj
 
 // Prazan dinamički ekran sa gornjom trakom. Vraća element u koji se crta sadržaj.
 function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {
+  if (igra.nivo) nazad = '#/put/' + igra.nivo.dio; // na putu se uvijek vraća na mapu
   const s = $('#dinamicki');
   s.className = 'ekran ' + klasa;
   s.innerHTML = `<header class="traka">

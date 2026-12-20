@@ -142,7 +142,7 @@ function sjene() {
   const kat = KATEGORIJE.filter(k => ['zivotinje', 'voce', 'vozila', 'igracke'].includes(k.id));
   const pitanja = Array.from({ length: 5 }, () => {
     const k = nasumicno(kat);
-    const [cilj, ...ostali] = uzmi(k.rijeci, 3);
+    const [cilj, ...ostali] = uzmi(k.rijeci, tezina('sjene') === 3 ? 4 : 3);
     return {
       pitaj: 'Čija je ovo sjena?',
       prikaz: `<div class="sjena">${cilj[0]}</div>`,
@@ -150,16 +150,17 @@ function sjene() {
       poslije: (b, vrh) => { $('.sjena', vrh).classList.add('otkrivena'); return reci(pohvala() + ' ' + cilj[1] + '.'); },
     };
   });
-  kviz({ nazad: '#/mozgalice', naslov: 'Sjene', kljuc: 'sjene', pitanja, ponovo: () => pokreni(sjene) });
+  kviz({ nazad: '#/igre', naslov: 'Sjene', kljuc: 'sjene', pitanja, ponovo: () => pokreni(sjene) });
 }
 
 /* --- Pronađi sve --- */
 function pronadjiSve() {
   const k = nasumicno(KATEGORIJE.filter(x => x.svi));
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Pronađi sve', klasa: 'pronadji-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Pronađi sve', klasa: 'pronadji-ekran' });
   const mojiE = new Set(k.rijeci.map(x => x[0]));
-  const ciljevi = uzmi(k.rijeci, 4);
-  const ostali = uzmi(KATEGORIJE.filter(x => x !== k).flatMap(x => x.rijeci).filter(x => !mojiE.has(x[0])), 5);
+  const tez = tezina('pronadji-sve');
+  const ciljevi = uzmi(k.rijeci, [3, 4, 5][tez - 1]);
+  const ostali = uzmi(KATEGORIJE.filter(x => x !== k).flatMap(x => x.rijeci).filter(x => !mojiE.has(x[0])), [3, 5, 7][tez - 1]);
   const sve = promijesaj([...ciljevi.map(x => [...x, true]), ...ostali.map(x => [...x, false])]);
   t.innerHTML = `${vodic(k.svi)}
     <div class="opcije" style="--kolone:3">${sve.map(([e, r, c], i) => `<button class="opcija" data-i="${i}"><span class="em">${e}</span></button>`).join('')}</div>`;
@@ -170,7 +171,7 @@ function pronadjiSve() {
     if (b.classList.contains('tacno') || b.classList.contains('pogresno')) return;
     if (c) {
       b.classList.add('tacno'); zvuk.tacno(); iskreNa(b); radost(); nadjeno++;
-      if (nadjeno === ciljevi.length) { reci(r); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/mozgalice', ponovo: () => pokreni(pronadjiSve) }), 900); }
+      if (nadjeno === ciljevi.length) { reci(r); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/igre', ponovo: () => pokreni(pronadjiSve) }), 900); }
       else reci(r);
     } else {
       b.classList.add('pogresno'); zvuk.netacno(); greska(); reci(`${r}. ${k.nije}`);
@@ -194,12 +195,12 @@ function nePripada() {
       poslije: () => reci(`${pohvala()} ${uljez[1]}. ${a.nije.replace('To nije', 'Ovo nije')}`),
     };
   });
-  kviz({ nazad: '#/mozgalice', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });
+  kviz({ nazad: '#/igre', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });
 }
 
 /* --- Dovrši niz --- */
 function niz() {
-  const obrasci = ['AB', 'AB', 'AAB', 'ABB', 'ABC'];
+  const obrasci = [['AB', 'AB', 'AB', 'AAB', 'ABB'], ['AB', 'AB', 'AAB', 'ABB', 'ABC'], ['AAB', 'ABB', 'ABC', 'ABC', 'AABB']][tezina('niz') - 1];
   const izvor = [...KATEGORIJE[0].rijeci, ...KATEGORIJE[1].rijeci].map(x => x[0]);
   const pitanja = obrasci.map(o => {
     const slova = [...new Set(o)];
@@ -216,7 +217,7 @@ function niz() {
       poslije: (b, vrh) => { const u = $('.upitnik', vrh); u.textContent = odgovor; u.classList.add('popunjen'); return reci(pohvala()); },
     };
   });
-  kviz({ nazad: '#/mozgalice', naslov: 'Dovrši niz', kljuc: 'niz', pitanja, ponovo: () => pokreni(niz) });
+  kviz({ nazad: '#/igre', naslov: 'Dovrši niz', kljuc: 'niz', pitanja, ponovo: () => pokreni(niz) });
 }
 
 /* --- Brojanje --- */
@@ -242,12 +243,12 @@ function brojanje() {
       },
     };
   });
-  kviz({ nazad: '#/mozgalice', naslov: 'Brojanje', kljuc: 'brojanje', pitanja, ponovo: () => pokreni(brojanje) });
+  kviz({ nazad: '#/igre', naslov: 'Brojanje', kljuc: 'brojanje', pitanja, ponovo: () => pokreni(brojanje) });
 }
 
 /* --- Nahrani životinju (prevlačenje) --- */
 function nahrani() {
-  const t = ekran({ nazad: '#/mozgalice', naslov: 'Nahrani', klasa: 'nahrani-ekran' });
+  const t = ekran({ nazad: '#/igre', naslov: 'Nahrani', klasa: 'nahrani-ekran' });
   const ziv = sesijaZiva();
   const red = uzmi(HRANJENJE, 5);
   let i = 0;
@@ -255,7 +256,7 @@ function nahrani() {
   function prikazi() {
     const [zE, ime, hE, hRec] = red[i];
     const pitanje = `Šta ${ime} jede?`;
-    const ostali = uzmi(HRANJENJE.filter(x => x[2] !== hE), 2).map(x => x[2]);
+    const ostali = uzmi(HRANJENJE.filter(x => x[2] !== hE), tezina('nahrani') === 3 ? 3 : 2).map(x => x[2]);
     t.innerHTML = `<div class="tacke">${red.map((_, j) => `<i class="${j < i ? 'puna' : ''}"></i>`).join('')}</div>
       ${vodic(pitanje)}
       <div class="pozornica"><div class="zivotinja"><span class="z-em">${zE}</span><span class="z-bubble"></span></div></div>
@@ -282,7 +283,7 @@ function nahrani() {
             if (!ziv()) return;
             i++;
             if (i < red.length) prikazi();
-            else zavrsi(t, { kljuc: 'nahrani', nazad: '#/mozgalice', ponovo: () => pokreni(nahrani) });
+            else zavrsi(t, { kljuc: 'nahrani', nazad: '#/igre', ponovo: () => pokreni(nahrani) });
           })();
           return true;
         }

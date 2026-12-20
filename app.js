@@ -46,6 +46,7 @@ function roditelji() {
     <section class="kartica">
       <h3>Napredak</h3>
       <p>⭐ ${napredak.zvjezdice} zvjezdica, ${brojNaljepnica()} od ${NALJEPNICE.length} naljepnica.</p>
+      <p>${Object.entries(PUT).map(([d, P]) => { const z = zvjezdiceDijela(d); return `${P.ime}: ${Object.keys(z).length} od ${P.nivoi.length} nivoa, ${Object.values(z).reduce((a, b) => a + b, 0)} zvjezdica`; }).join('<br>')}</p>
       ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${v}×</td></tr>`).join('')}</table>`
         : '<p class="tiho">Još nema urađenih vježbi.</p>'}
     </section>
@@ -85,7 +86,7 @@ function roditelji() {
   $('#probaj-glas', t).addEventListener('click', () => reci('Zdravo! Hajde da se igramo.'));
   $('#obrisi-napredak', t).addEventListener('click', () => {
     if (!confirm('Obrisati sve zvjezdice, naljepnice i statistiku?')) return;
-    napredak.zvjezdice = 0; napredak.vjezbe = {}; spremi('napredak', napredak);
+    napredak.zvjezdice = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
     roditelji();
   });
 }
@@ -125,16 +126,21 @@ const RUTE = {
   },
   bojanje: id => { prikazi('bojanje'); otvoriBojanku(id); },
   crtanje: () => { prikazi('crtanje'); velicinaPlatna(); },
-  rijeci: id => (id ? upoznaj(id) : rijeciMeni()),
+  rijeci: id => (id ? upoznaj(id) : put('rijeci')),
+  'rijeci-sve': rijeciMeni,
   pronadji: pronadji,
-  price: priceMeni,
+  price: () => put('price'),
+  'price-sve': priceMeni,
   prica: prica,
   'prica-pitanja': pricaPitanja,
   glasovi: glasoviMeni,
   glas: g => glasVjezba(g),
   'prvi-glas': prviGlasKviz,
   slogovi: slogoviIgra,
-  mozgalice: mozgaliceMeni,
+  mozgalice: () => put('mozgalice'),
+  igre: mozgaliceMeni,
+  put: put,
+  nivo: pokreniNivo,
   parovi: parovi,
   nahrani: nahrani,
   korpe: korpe,
@@ -154,6 +160,7 @@ const RUTE = {
 function ruta() {
   const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const fn = RUTE[dijelovi[0]] || RUTE[''];
+  if (dijelovi[0] !== 'nivo') igra.nivo = null;
   pokreni(() => fn(...dijelovi.slice(1)));
 }
 window.addEventListener('hashchange', () => { zvuk.klik(); ruta(); });
