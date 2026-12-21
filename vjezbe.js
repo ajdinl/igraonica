@@ -126,10 +126,10 @@ function prviGlasKviz() {
     const drugi = uzmi(rijeci.filter(x => x.g !== g && x.e !== odgovor.e && x.e !== primjer.e), 2);
     const S = g[0].toUpperCase() + g.slice(1);
     return {
-      pitaj: `Šta počinje kao ${primjer.r}?`,
+      pitaj: `${veliko(primjer.r)}. Šta još počinje tako?`,
       prikaz: `<div class="prvi-glas"><span class="veliko-slovo">${S}</span><span class="primjer">${primjer.e}</span></div>`,
       opcije: [{ e: odgovor.e, tacno: true, rijec: odgovor.r }, ...drugi.map(x => ({ e: x.e, rijec: x.r }))],
-      poslije: () => reci(`${pohvalaKratka()} ${veliko(primjer.r)} i ${odgovor.r} počinju isto.`),
+      poslije: () => reci(`${pohvalaSa(odgovor.r)} Počinju isto.`),
     };
   });
   kviz({ nazad: '#/glasovi-sve', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });

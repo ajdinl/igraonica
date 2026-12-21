@@ -614,7 +614,8 @@ function kolikoPuta() {
     op.innerHTML = [...opcije].sort((a, b) => a - b).map(b => `<button class="opcija" data-b="${b}" aria-label="${b}"><span class="broj">${b}</span><span class="tackice">${'<i></i>'.repeat(b)}</span></button>`).join('');
     $$('.opcija', op).forEach(b => b.addEventListener('click', () => odgovor(b)));
     const glagol = { pas: 'zalajati', zvono: 'zazvoniti', bubanj: 'udariti', sat: 'otkucati', patka: 'zakvakati', zaba: 'zakreketati', kokoska: 'zakokodakati', sova: 'huknuti', svinja: 'zagroktati', ptica: 'zacvrkutati' }[z.id] || 'se oglasiti';
-    const poruka = `Koliko puta će ${z.ime} ${glagol}?`;
+    // "se" ide odmah iza "će": Koliko puta će se lav oglasiti?
+    const poruka = glagol.startsWith('se ') ? `Koliko puta će se ${z.ime} ${glagol.slice(3)}?` : `Koliko puta će ${z.ime} ${glagol}?`;
     kaziUOblacicu(t, poruka);
     await reci(i === 0 ? `Slušaj i broji. ${poruka}` : poruka);
     if (!ziv() || izvori[i] !== z) return;

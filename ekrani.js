@@ -142,7 +142,7 @@ function glasVjezba(g) {
   function prikazi() {
     const moja = ++karta;
     const [e, r, rec] = G.rijeci[i];
-    const poruka = i === 0 ? (naPutu ? `Ponovi i snimi se mikrofonom: ${r}.` : `Slušaj i ponovi: ${r}.`) : `Ponovi: ${r}.`;
+    const poruka = `${i === 0 ? (naPutu ? 'Ponovi i snimi se mikrofonom.' : 'Slušaj i ponovi.') : 'Ponovi.'} ${veliko(r)}.`;
     t.innerHTML = `${tackeHtml(G.rijeci.length, i)}
       ${vodic(poruka)}
       <div class="glas-karta">

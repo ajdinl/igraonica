@@ -324,8 +324,11 @@ const utisaj = () => { reci.broj++; zaustaviSnimak(); if ('speechSynthesis' in w
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 // Ime djeteta (upisuje se u dijelu za roditelje). Sovica ga ponekad doda u pohvalu.
-// Uz snimljeni glas ime se ne izgovara: snimci ne mogu znati ime, a ime ne smije u javni repo.
-const imeDjeteta = () => (snimljeniGlas() ? '' : (postavke.ime || '').trim());
+// Uz snimljeni glas ime se izgovara samo ako je snimljeno (provjera preko "Bravo, Ime!"), da se glasovi ne miješaju.
+const imeDjeteta = () => {
+  const i = (postavke.ime || '').trim();
+  return !i || !snimljeniGlas() || snimke.popis.has(kljucRecenice(`Bravo, ${i}!`)) ? i : '';
+};
 const saImenom = () => imeDjeteta() && Math.random() < 0.35;
 const pohvala = () => (saImenom() ? `${nasumicno(['Bravo', 'Super', 'Odlično'])}, ${imeDjeteta()}!` : nasumicno(POHVALE));
 // Uz riječ: "Bravo! To je jabuka." ili "Bravo, Mona! To su trešnje." (ne "Bravo, jabuka!")

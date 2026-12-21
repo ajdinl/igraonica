@@ -57,7 +57,7 @@ function roditelji() {
     </section>
     <section class="kartica">
       <h3>Ime djeteta</h3>
-      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu. Ime izgovara samo glas telefona, snimljeni glas ga ne zna.</p>
+      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu. Snimljeni glas zna samo ime koje je snimljeno, za drugo ime pozdravlja bez imena.</p>
       <div class="ime-red">
         <input id="ime-djeteta" type="text" maxlength="20" autocomplete="off" placeholder="npr. Raja" value="${html(postavke.ime || '')}">
         <button class="tekst-dugme" id="spremi-ime">Spremi</button>
