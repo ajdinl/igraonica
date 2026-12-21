@@ -239,6 +239,24 @@ function ruta() {
 window.addEventListener('hashchange', () => { zvuk.klik(); ruta(); });
 ruta();
 
+/* ---------- Ekran za učitavanje ----------
+   Likovi skakuću dok se stranica učita i dok se spreme prvi snimci Sovice (pozdrav i pohvale).
+   Najmanje 1 s da se likovi vide, najviše 5 s da dijete ne čeka. */
+(() => {
+  const u = $('#ucitavanje');
+  if (!u) return;
+  const ucitanaStranica = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
+  const prviSnimci = (snimke.spreman || Promise.resolve()).then(() => {
+    if (!snimljeniGlas()) return;
+    const tekstovi = [$('.pocetna-vodic .oblacic p') ? $('.pocetna-vodic .oblacic p').textContent : '', 'Bravo!', 'Super!', 'Tako je!', 'Pokušaj ponovo.'];
+    const kljucevi = tekstovi.flatMap(recenice).map(kljucRecenice).filter(k => snimke.popis.has(k));
+    return Promise.all(kljucevi.map(k => baferRecenice(k).catch(() => {})));
+  });
+  const skloni = () => { if (u.classList.contains('nestaje')) return; u.classList.add('nestaje'); setTimeout(() => u.remove(), 450); };
+  Promise.race([Promise.all([ucitanaStranica, prviSnimci, pauza(1000)]), pauza(5000)]).then(skloni, skloni);
+  u.addEventListener('click', skloni);
+})();
+
 /* ---------- Rad bez interneta ---------- */
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

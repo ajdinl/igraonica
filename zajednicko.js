@@ -197,7 +197,7 @@ function kljucRecenice(s) {
   for (const b of new TextEncoder().encode(normalizujRecenicu(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
-fetch('glas/popis.json').then(r => (r.ok ? r.json() : null)).then(p => {
+snimke.spreman = fetch('glas/popis.json').then(r => (r.ok ? r.json() : null)).then(p => {
   if (!Array.isArray(p) || !p.length) return;
   snimke.popis = new Set(p);
   // Polako preuzmi sve snimke u pozadini, da rade i bez interneta (service worker ih čuva).
@@ -243,9 +243,12 @@ function reciSnimkom(tekst, kljucevi, opcije) {
   document.body.classList.add('govori');
   muzika.prilagodi();
   return new Promise(res => {
-    let gotovo = false;
+    let gotovo = false, sporo = 0;
+    // Ako snimak kasni, u oblačiću skaču tri tačkice (body.ceka-glas).
+    const ucitano = () => { clearTimeout(sporo); document.body.classList.remove('ceka-glas'); };
     const zavrsi = () => {
       if (gotovo) return;
+      ucitano();
       gotovo = true;
       if (moj === reci.broj) { snimke.izvor = null; snimke.gotov = null; document.body.classList.remove('govori'); muzika.prilagodi(); }
       res();
@@ -253,6 +256,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
     // Snimak nije stigao na vrijeme, zvuk je blokiran ili je nešto puklo: cijeli tekst govori glas telefona.
     const telefonom = () => {
       if (gotovo) return;
+      ucitano();
       gotovo = true;
       if (moj !== reci.broj) return res();
       snimke.gotov = null;
@@ -261,9 +265,11 @@ function reciSnimkom(tekst, kljucevi, opcije) {
     // Novi reci() ili utisaj() odmah ispuni ovaj, i dok se snimci još učitavaju.
     snimke.gotov = zavrsi;
     const a = audio();
+    sporo = setTimeout(() => { if (!gotovo) document.body.classList.add('ceka-glas'); }, 250);
     const rok = new Promise((_, ne) => setTimeout(() => ne(new Error('sporo')), 3000));
     Promise.race([Promise.all(kljucevi.map(baferRecenice)), rok]).then(async baferi => {
       if (gotovo) return;
+      ucitano();
       // iOS poslije zaključavanja ili poziva zna držati zvuk zaustavljen, tad snimak ne bi bio čujan.
       if (a.state !== 'running') return telefonom();
       for (const b of baferi) {
