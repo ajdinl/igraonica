@@ -242,29 +242,47 @@ function reciSnimkom(tekst, kljucevi, opcije) {
   const moj = ++reci.broj;
   document.body.classList.add('govori');
   muzika.prilagodi();
-  const kraj = () => { if (moj === reci.broj) { snimke.izvor = null; document.body.classList.remove('govori'); muzika.prilagodi(); } };
-  return Promise.all(kljucevi.map(baferRecenice)).then(async baferi => {
-    if (moj !== reci.broj) return;
+  return new Promise(res => {
+    let gotovo = false;
+    const zavrsi = () => {
+      if (gotovo) return;
+      gotovo = true;
+      if (moj === reci.broj) { snimke.izvor = null; snimke.gotov = null; document.body.classList.remove('govori'); muzika.prilagodi(); }
+      res();
+    };
+    // Snimak nije stigao na vrijeme, zvuk je blokiran ili je nešto puklo: cijeli tekst govori glas telefona.
+    const telefonom = () => {
+      if (gotovo) return;
+      gotovo = true;
+      if (moj !== reci.broj) return res();
+      snimke.gotov = null;
+      reciTelefonom(tekst, opcije).then(res);
+    };
+    // Novi reci() ili utisaj() odmah ispuni ovaj, i dok se snimci još učitavaju.
+    snimke.gotov = zavrsi;
     const a = audio();
-    for (const b of baferi) {
-      await new Promise(gotov => {
-        const izv = a.createBufferSource();
-        izv.buffer = b;
-        izv.connect(a.destination);
-        izv.onended = gotov;
-        snimke.izvor = izv;
-        snimke.gotov = gotov;
-        izv.start();
-        // Sigurnost ako onended nikad ne stigne (npr. zaključan telefon).
-        setTimeout(gotov, b.duration * 1000 + 1500);
-      });
-      if (moj !== reci.broj) return;
-    }
-    kraj();
-  }, () => {
-    // Snimak se nije mogao učitati (npr. bez interneta), pa govori glas telefona.
-    if (moj !== reci.broj) return;
-    return reciTelefonom(tekst, opcije);
+    const rok = new Promise((_, ne) => setTimeout(() => ne(new Error('sporo')), 3000));
+    Promise.race([Promise.all(kljucevi.map(baferRecenice)), rok]).then(async baferi => {
+      if (gotovo) return;
+      // iOS poslije zaključavanja ili poziva zna držati zvuk zaustavljen, tad snimak ne bi bio čujan.
+      if (a.state !== 'running') return telefonom();
+      for (const b of baferi) {
+        await new Promise(sljedeca => {
+          const izv = a.createBufferSource();
+          izv.buffer = b;
+          izv.connect(a.destination);
+          let sat;
+          const dalje = () => { clearTimeout(sat); izv.onended = null; sljedeca(); };
+          izv.onended = dalje;
+          snimke.izvor = izv;
+          izv.start();
+          // Sigurnost ako onended nikad ne stigne: zaustavi ovaj snimak prije sljedećeg.
+          sat = setTimeout(() => { try { izv.stop(); } catch (e) {} dalje(); }, b.duration * 1000 + 1500);
+        });
+        if (gotovo) return;
+      }
+      zavrsi();
+    }).catch(telefonom);
   });
 }
 

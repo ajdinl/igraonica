@@ -1,8 +1,8 @@
 // Povećaj verziju kad se promijeni bilo koji fajl, da telefon preuzme novo.
-const VERZIJA = 'igraonica-v26';
+const VERZIJA = 'igraonica-v27';
 const FAJLOVI = [
   './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'prostor.js', 'svakodnevno.js', 'slova.js', 'put.js', 'app.js',
-  'manifest.webmanifest',
+  'manifest.webmanifest', 'glas/popis.json',
   'ikone/igraonica-180.png', 'ikone/igraonica-192.png', 'ikone/igraonica-512.png',
 ];
 
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   // Snimci glasa se nikad ne mijenjaju (ime je ključ rečenice), pa prvo iz memorije.
   if (/\/glas\/[0-9a-f]{8}\.mp3$/.test(new URL(e.request.url).pathname)) {
-    e.respondWith(caches.open(GLAS).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+    e.respondWith(caches.open(GLAS).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => (r.ok ? c.put(e.request, r.clone()).then(() => r, () => r) : r)))));
     return;
   }
   e.respondWith(
