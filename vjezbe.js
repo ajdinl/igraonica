@@ -44,7 +44,7 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
       b.classList.add('pogresno');
       zvuk.netacno();
       greska();
-      reci(o.rijec ? `${o.rijec}. Pokušaj ponovo.` : 'Pokušaj ponovo.');
+      reci(o.rijec ? `${toJe(o.rijec)} Pokušaj ponovo.` : 'Pokušaj ponovo.');
       return;
     }
     zakljucano = true;
@@ -129,7 +129,7 @@ function prviGlasKviz() {
       pitaj: `Šta počinje kao ${primjer.r}?`,
       prikaz: `<div class="prvi-glas"><span class="veliko-slovo">${S}</span><span class="primjer">${primjer.e}</span></div>`,
       opcije: [{ e: odgovor.e, tacno: true, rijec: odgovor.r }, ...drugi.map(x => ({ e: x.e, rijec: x.r }))],
-      poslije: () => reci(`${pohvalaKratka()} ${primjer.r}, ${odgovor.r}.`),
+      poslije: () => reci(`${pohvalaKratka()} ${veliko(primjer.r)} i ${odgovor.r} počinju isto.`),
     };
   });
   kviz({ nazad: '#/glasovi-sve', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });
@@ -171,10 +171,10 @@ function pronadjiSve() {
     if (b.classList.contains('tacno') || b.classList.contains('pogresno')) return;
     if (c) {
       b.classList.add('tacno'); zvuk.tacno(); iskreNa(b); radost(); nadjeno++;
-      if (nadjeno === ciljevi.length) { reci(r); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/igre', ponovo: () => pokreni(pronadjiSve) }), 900); }
-      else reci(r);
+      if (nadjeno === ciljevi.length) { reci(`${veliko(r)}, tako je!`); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/igre', ponovo: () => pokreni(pronadjiSve) }), 900); }
+      else reci(`${veliko(r)}, tako je!`);
     } else {
-      b.classList.add('pogresno'); zvuk.netacno(); greska(); reci(`${r}. ${k.nije}`);
+      b.classList.add('pogresno'); zvuk.netacno(); greska(); reci(k.nije.replace('To nije', `${veliko(r)} ${nije(r)}`));
     }
   }));
   reci(k.svi);
@@ -192,7 +192,7 @@ function nePripada() {
       pitaj: 'Šta ne pripada ovdje?',
       kolone: 2,
       opcije: [{ e: uljez[0], tacno: true, rijec: uljez[1] }, ...tri.map(([e, r]) => ({ e, rijec: r }))],
-      poslije: () => reci(`${pohvalaSa(uljez[1])} ${a.nije.replace('To nije', 'Ovo nije')}`),
+      poslije: () => reci(`${pohvalaKratka()} ${a.nije.replace('To nije', `${veliko(uljez[1])} ${nije(uljez[1])}`)}`),
     };
   });
   kviz({ nazad: '#/igre', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });

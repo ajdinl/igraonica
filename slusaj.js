@@ -656,7 +656,7 @@ function kolikoPuta() {
     traka.innerHTML = Array.from({ length: n }, (_, k) => `<span class="koliko-znak">${z.e}<b>${k + 1}</b></span>`).join('');
     $$('.tacke i', t)[i].classList.add('puna');
     $$('.tacke i', t)[i].classList.remove('sad');
-    await reci(`${pohvalaKratka()} ${veliko(BROJEVI[n - 1] || String(n))} ${n === 1 ? 'put' : 'puta'}.`);
+    await reci(`${pohvalaKratka()} Tačno ${BROJEVI[n - 1] || String(n)} ${n === 1 ? 'put' : 'puta'}.`);
     if (!ziv()) return;
     await pauza(500);
     if (!ziv()) return;

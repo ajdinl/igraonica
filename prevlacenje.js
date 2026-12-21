@@ -71,7 +71,7 @@ function korpe() {
           iskreNa(meta, { broj: 8, daljina: 60 });
           radost();
           ostalo--;
-          if (ostalo) { reci(`${r[0].toUpperCase() + r.slice(1)}.`); return true; }
+          if (ostalo) { reci(`${veliko(r)}, tako je!`); return true; }
           $$('.tacke i', t)[runda].className = 'puna';
           (async () => {
             zvuk.tacno();
@@ -88,7 +88,7 @@ function korpe() {
         skoci(meta, 'odbij');
         zvuk.netacno();
         greska();
-        reci(`${r[0].toUpperCase() + r.slice(1)} ne ide tu.`);
+        reci(`${veliko(r)} ne ${ide(r)} tu.`);
         return false;
       },
     }));
@@ -353,13 +353,13 @@ function obuci() {
           iskreNa(lutka, { broj: 10, daljina: 100, znakovi: ['✨', '⭐', '💖'] });
           radost();
           ostalo--;
-          if (ostalo) { reci(`${Ime}! ${o.fraza}`); return true; }
+          if (ostalo) { reci(o.fraza); return true; }
           $$('.tacke i', t)[runda].className = 'puna';
           (async () => {
             zvuk.tacno();
             kaziUOblacicu(t, v.kraj);
             lutka.classList.add('gotova');
-            await reci(`${Ime}! ${v.kraj}`);
+            await reci(`${o.fraza} ${v.kraj}`);
             if (!ziv()) return;
             await pauza(700);
             if (!ziv()) return;
@@ -424,7 +424,7 @@ function soba() {
         skoci(meta, 'odbij');
         zvuk.netacno();
         greska();
-        reci(`${Ime} ne ide ${SOBA_MJESTA[+meta.dataset.k].gdje}.`);
+        reci(`${Ime} ne ${ide(s.r)} ${SOBA_MJESTA[+meta.dataset.k].gdje}.`);
         return false;
       }
       el.dataset.zakljucano = '1';
@@ -443,7 +443,7 @@ function soba() {
       iskreNa(meta, { broj: 8, daljina: 60 });
       radost();
       ostalo--;
-      if (ostalo) { reci(`${Ime} ${m.gdje}!`); return true; }
+      if (ostalo) { reci(`${Ime} ${ide(s.r)} ${m.gdje}.`); return true; }
       (async () => {
         $('.soba', t).classList.add('cista');
         ormar.classList.remove('otvoren');

@@ -32,7 +32,12 @@ const KATEGORIJE = [
 ];
 
 // Riječi u množini ("Gdje su ...?")
-const MNOZINA = new Set(['trešnje', 'pantalone', 'čarape', 'patike', 'rukavice', 'oči', 'usta', 'vatrogasci']);
+const MNOZINA = new Set(['trešnje', 'pantalone', 'čarape', 'patike', 'rukavice', 'oči', 'usta', 'vatrogasci', 'ljestve', 'čizme', 'japanke', 'naočale', 'sanke', 'klizaljke', 'slatkiši']);
+// Da Sovica kaže "To su trešnje" i "Čarape idu u ormar", a ne "To je trešnje".
+const uMnozini = r => MNOZINA.has(String(r).toLowerCase());
+const toJe = r => `To ${uMnozini(r) ? 'su' : 'je'} ${r}.`;
+const ide = r => (uMnozini(r) ? 'idu' : 'ide');
+const nije = r => (uMnozini(r) ? 'nisu' : 'nije');
 const gdje = r => (MNOZINA.has(r) ? 'Gdje su ' : 'Gdje je ') + r + '?';
 
 /* ---------- Priče (slušaj i odgovori) ----------

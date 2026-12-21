@@ -220,8 +220,8 @@ const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'T
 const imeDjeteta = () => (postavke.ime || '').trim();
 const saImenom = () => imeDjeteta() && Math.random() < 0.35;
 const pohvala = () => (saImenom() ? `${nasumicno(['Bravo', 'Super', 'Odlično'])}, ${imeDjeteta()}!` : nasumicno(POHVALE));
-// Uz riječ ili rečenicu: "Bravo, trešnje!" umjesto "Svaka čast! trešnje."
-const pohvalaSa = rijec => `${nasumicno(['Bravo', 'Tako je', 'Super', 'Da'])}, ${rijec}!`;
+// Uz riječ: "Bravo! To je jabuka." ili "Bravo, Mona! To su trešnje." (ne "Bravo, jabuka!")
+const pohvalaSa = rijec => `${pohvalaKratka()} ${toJe(rijec)}`;
 const pohvalaKratka = () => (saImenom() ? `Bravo, ${imeDjeteta()}!` : nasumicno(['Bravo!', 'Super!', 'Tako je!']));
 
 // iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
