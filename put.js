@@ -162,7 +162,7 @@ function put(dio) {
     reci('Ovaj nivo je još zaključan. Prvo završi prethodni.');
   }));
   const sovica = $('.mapa-sovica', t);
-  sovica.addEventListener('click', () => { radost(); reci(`Hajde na nivo ${trenutni + 1}!`); });
+  sovica.addEventListener('click', () => { radost(); reci('Hajde na sljedeći nivo!'); });
 
   if (tekOtkljucan && tekOtkljucan.dio === dio) {
     const novi = $(`.nivo[data-n="${tekOtkljucan.broj}"]`, t);
@@ -170,10 +170,10 @@ function put(dio) {
     if (novi) {
       novi.classList.add('otkljucan');
       setTimeout(() => { if (novi.isConnected) { iskreNa(novi, { broj: 14, daljina: 80 }); zvuk.naljepnica(); radost(); } }, 450);
-      reci(`Otključan je nivo ${trenutni + 1}!`);
+      reci('Otključan je novi nivo!');
       return;
     }
   }
   const prvi = !Object.keys(zv).length;
-  reci(prvi ? `Ovo je put. Kreni od prvog kamenčića!` : trenutni === n - 1 && zv[n] ? 'Bravo! Cijeli put je gotov!' : `Hajde na nivo ${trenutni + 1}!`);
+  reci(prvi ? `Ovo je put. Kreni od prvog kamenčića!` : trenutni === n - 1 && zv[n] ? 'Bravo! Cijeli put je gotov!' : 'Hajde na sljedeći nivo!');
 }

@@ -171,10 +171,10 @@ function pronadjiSve() {
     if (b.classList.contains('tacno') || b.classList.contains('pogresno')) return;
     if (c) {
       b.classList.add('tacno'); zvuk.tacno(); iskreNa(b); radost(); nadjeno++;
-      if (nadjeno === ciljevi.length) { reci(`${veliko(r)}, tako je!`); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/igre', ponovo: () => pokreni(pronadjiSve) }), 900); }
-      else reci(`${veliko(r)}, tako je!`);
+      if (nadjeno === ciljevi.length) { reci(pohvalaSa(r)); setTimeout(() => zavrsi(t, { kljuc: 'pronadji-sve', nazad: '#/igre', ponovo: () => pokreni(pronadjiSve) }), 900); }
+      else reci(pohvalaSa(r));
     } else {
-      b.classList.add('pogresno'); zvuk.netacno(); greska(); reci(k.nije.replace('To nije', `${veliko(r)} ${nije(r)}`));
+      b.classList.add('pogresno'); zvuk.netacno(); greska(); reci(`${toJe(r)} ${k.nije}`);
     }
   }));
   reci(k.svi);
@@ -192,7 +192,7 @@ function nePripada() {
       pitaj: 'Šta ne pripada ovdje?',
       kolone: 2,
       opcije: [{ e: uljez[0], tacno: true, rijec: uljez[1] }, ...tri.map(([e, r]) => ({ e, rijec: r }))],
-      poslije: () => reci(`${pohvalaKratka()} ${a.nije.replace('To nije', `${veliko(uljez[1])} ${nije(uljez[1])}`)}`),
+      poslije: () => reci(`${pohvalaSa(uljez[1])} ${a.nije}`),
     };
   });
   kviz({ nazad: '#/igre', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });

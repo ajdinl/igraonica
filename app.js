@@ -57,7 +57,7 @@ function roditelji() {
     </section>
     <section class="kartica">
       <h3>Ime djeteta</h3>
-      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu.</p>
+      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu. Ime izgovara samo glas telefona, snimljeni glas ga ne zna.</p>
       <div class="ime-red">
         <input id="ime-djeteta" type="text" maxlength="20" autocomplete="off" placeholder="npr. Raja" value="${html(postavke.ime || '')}">
         <button class="tekst-dugme" id="spremi-ime">Spremi</button>
@@ -65,6 +65,11 @@ function roditelji() {
     </section>
     <section class="kartica">
       <h3>Glas</h3>
+      <div class="izbor" role="group" aria-label="Glas Sovice">
+        <button class="izbor-dugme ${postavke.glasSovice !== 'telefon' ? 'izabrano' : ''}" data-gs="snimljeni">Snimljeni glas</button>
+        <button class="izbor-dugme ${postavke.glasSovice === 'telefon' ? 'izabrano' : ''}" data-gs="telefon">Glas telefona</button>
+      </div>
+      <p class="tiho">Snimljeni glas je ljepši, ali neke rečenice i dalje izgovara glas telefona. Brzina ispod važi za glas telefona.</p>
       <p class="tiho">${glas ? 'Koristi se glas: ' + html(glas.name) + ' (' + html(glas.lang) + ')' : 'Hrvatski glas nije pronađen. Dodaj ga u Postavke, Pristupačnost, Izgovoreni sadržaj, Glasovi.'}</p>
       <div class="izbor" role="group" aria-label="Brzina govora">
         ${[[0.7, 'Sporo'], [0.85, 'Normalno'], [1, 'Brže']].map(([v, n]) => `<button class="izbor-dugme ${postavke.brzina === v ? 'izabrano' : ''}" data-v="${v}">${n}</button>`).join('')}
@@ -98,6 +103,11 @@ function roditelji() {
     postavke.brzina = +b.dataset.v; spremiPostavke();
     $$('[data-v]', t).forEach(x => x.classList.toggle('izabrano', x === b));
     reci('Ovako sada govorim.');
+  }));
+  $$('[data-gs]', t).forEach(b => b.addEventListener('click', () => {
+    postavke.glasSovice = b.dataset.gs; spremiPostavke();
+    $$('[data-gs]', t).forEach(x => x.classList.toggle('izabrano', x === b));
+    reci('Zdravo! Hajde da se igramo.');
   }));
   $$('[data-muz]', t).forEach(b => b.addEventListener('click', () => {
     postavke.muzika = b.dataset.muz === '1'; spremiPostavke();

@@ -71,7 +71,7 @@ function korpe() {
           iskreNa(meta, { broj: 8, daljina: 60 });
           radost();
           ostalo--;
-          if (ostalo) { reci(`${veliko(r)}, tako je!`); return true; }
+          if (ostalo) { reci(pohvalaSa(r)); return true; }
           $$('.tacke i', t)[runda].className = 'puna';
           (async () => {
             zvuk.tacno();
@@ -88,7 +88,7 @@ function korpe() {
         skoci(meta, 'odbij');
         zvuk.netacno();
         greska();
-        reci(`${veliko(r)} ne ${ide(r)} tu.`);
+        reci(`${toJe(r)} Ne ${ide(r)} tu.`);
         return false;
       },
     }));

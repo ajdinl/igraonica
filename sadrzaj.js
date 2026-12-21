@@ -211,7 +211,7 @@ const PAROVI_SPOJI = {
     ['🐒', '🍌', 'majmun', 'banana', 'Majmun jede bananu.'], ['🐭', '🧀', 'miš', 'sir', 'Miš jede sir.'], ['🐱', '🐟', 'mačka', 'riba', 'Mačka jede ribu.'],
     ['🐼', '🎋', 'panda', 'bambus', 'Panda jede bambus.'], ['🐿️', '🌰', 'vjeverica', 'lješnjak', 'Vjeverica jede lješnjak.'],
     ['🐄', '🌿', 'krava', 'trava', 'Krava jede travu.'], ['🐔', '🌽', 'kokoška', 'kukuruz', 'Kokoška jede kukuruz.']] },
-  zajedno: { ime: 'Šta ide zajedno?', pitaj: 'Spoji ono što ide zajedno.', pitajLijevo: ime => `Šta ide uz ${ime}?`, parovi: [
+  zajedno: { ime: 'Šta ide zajedno?', pitaj: 'Spoji ono što ide zajedno.', pitajLijevo: ime => `Šta ide uz ${ime.endsWith('a') ? ime.slice(0, -1) + 'u' : ime}?`, parovi: [
     ['🪥', '🦷', 'četkica', 'zubi', 'Četkicom peremo zube.'], ['🧦', '👟', 'čarape', 'patike', 'Prvo obujemo čarape, pa patike.'],
     ['☂️', '🌧️', 'kišobran', 'kiša', 'Kišobran nosimo kad pada kiša.'], ['🔑', '🚪', 'ključ', 'vrata', 'Ključem otvaramo vrata.'],
     ['✏️', '📒', 'olovka', 'sveska', 'Olovkom crtamo u svesku.'], ['🥣', '🥄', 'zdjela', 'kašika', 'Kašikom jedemo iz zdjele.'],

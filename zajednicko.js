@@ -184,10 +184,94 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener('voiceschanged', nadjiGlas);
 }
 
+/* ---------- Snimljeni glas Sovice (ElevenLabs, glas Jessica) ----------
+   Svaka rečenica je jedan MP3 u glas/, ime fajla je ključ rečenice (FNV-1a).
+   Ako bilo koja rečenica iz teksta nije snimljena, cijeli tekst ide preko glasa telefona,
+   da se glasovi ne miješaju usred rečenice. Alat za snimanje: igraonica-alati/glas. */
+const snimke = { popis: null, baferi: new Map(), izvor: null, fali: [] };
+const snimljeniGlas = () => postavke.glasSovice !== 'telefon' && !!snimke.popis;
+const normalizujRecenicu = s => { s = s.toLowerCase().replace(/\s+/g, ' ').trim(); return /[.!?]$/.test(s) ? s : s + '.'; };
+const recenice = t => (t.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(x => /[a-zčćžšđ0-9]/i.test(x));
+function kljucRecenice(s) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(normalizujRecenicu(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+fetch('glas/popis.json').then(r => (r.ok ? r.json() : null)).then(p => {
+  if (!Array.isArray(p) || !p.length) return;
+  snimke.popis = new Set(p);
+  // Polako preuzmi sve snimke u pozadini, da rade i bez interneta (service worker ih čuva).
+  setTimeout(async () => {
+    for (const k of p) {
+      if (!navigator.onLine) return;
+      try { await fetch(`glas/${k}.mp3`); } catch (e) { return; }
+    }
+  }, 8000);
+}).catch(() => {});
+async function baferRecenice(k) {
+  if (snimke.baferi.has(k)) return snimke.baferi.get(k);
+  const r = await fetch(`glas/${k}.mp3`);
+  if (!r.ok) throw new Error('nema snimka');
+  const podaci = await r.arrayBuffer();
+  const b = await new Promise((da, ne) => audio().decodeAudioData(podaci, da, ne));
+  snimke.baferi.set(k, b);
+  if (snimke.baferi.size > 80) snimke.baferi.delete(snimke.baferi.keys().next().value);
+  return b;
+}
+function zaustaviSnimak() {
+  if (snimke.izvor) { try { snimke.izvor.onended = null; snimke.izvor.stop(); } catch (e) {} snimke.izvor = null; }
+  // Prekinuti reci() se odmah ispuni, kao kad se prekine glas telefona.
+  if (snimke.gotov) { const g = snimke.gotov; snimke.gotov = null; g(); }
+}
+
 // Vraća Promise koji se ispuni kad glas završi (ili poslije sigurnosnog vremena).
-function reci(tekst, { prekini = true, brzina } = {}) {
+function reci(tekst, opcije = {}) {
+  if (!tekst) return Promise.resolve();
+  if (snimljeniGlas()) {
+    const dijelovi = recenice(tekst), kljucevi = dijelovi.map(kljucRecenice);
+    if (kljucevi.length && kljucevi.every(k => snimke.popis.has(k))) return reciSnimkom(tekst, kljucevi, opcije);
+    dijelovi.forEach((d, n) => { if (!snimke.popis.has(kljucevi[n]) && !snimke.fali.includes(d)) snimke.fali.push(d); });
+  }
+  return reciTelefonom(tekst, opcije);
+}
+reci.broj = 0;
+
+function reciSnimkom(tekst, kljucevi, opcije) {
+  zaustaviSnimak();
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  const moj = ++reci.broj;
+  document.body.classList.add('govori');
+  muzika.prilagodi();
+  const kraj = () => { if (moj === reci.broj) { snimke.izvor = null; document.body.classList.remove('govori'); muzika.prilagodi(); } };
+  return Promise.all(kljucevi.map(baferRecenice)).then(async baferi => {
+    if (moj !== reci.broj) return;
+    const a = audio();
+    for (const b of baferi) {
+      await new Promise(gotov => {
+        const izv = a.createBufferSource();
+        izv.buffer = b;
+        izv.connect(a.destination);
+        izv.onended = gotov;
+        snimke.izvor = izv;
+        snimke.gotov = gotov;
+        izv.start();
+        // Sigurnost ako onended nikad ne stigne (npr. zaključan telefon).
+        setTimeout(gotov, b.duration * 1000 + 1500);
+      });
+      if (moj !== reci.broj) return;
+    }
+    kraj();
+  }, () => {
+    // Snimak se nije mogao učitati (npr. bez interneta), pa govori glas telefona.
+    if (moj !== reci.broj) return;
+    return reciTelefonom(tekst, opcije);
+  });
+}
+
+function reciTelefonom(tekst, { prekini = true, brzina } = {}) {
   return new Promise(res => {
     if (!('speechSynthesis' in window) || !tekst) return res();
+    if (prekini) zaustaviSnimak();
     let cekaj = 0;
     if (prekini && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); cekaj = 90; }
     const u = new SpeechSynthesisUtterance(tekst);
@@ -212,12 +296,12 @@ function reci(tekst, { prekini = true, brzina } = {}) {
     else setTimeout(() => { if (moj === reci.broj) speechSynthesis.speak(u); else kraj(); }, cekaj);
   });
 }
-reci.broj = 0;
-const utisaj = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); muzika.prilagodi(); };
+const utisaj = () => { reci.broj++; zaustaviSnimak(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); muzika.prilagodi(); };
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 // Ime djeteta (upisuje se u dijelu za roditelje). Sovica ga ponekad doda u pohvalu.
-const imeDjeteta = () => (postavke.ime || '').trim();
+// Uz snimljeni glas ime se ne izgovara: snimci ne mogu znati ime, a ime ne smije u javni repo.
+const imeDjeteta = () => (snimljeniGlas() ? '' : (postavke.ime || '').trim());
 const saImenom = () => imeDjeteta() && Math.random() < 0.35;
 const pohvala = () => (saImenom() ? `${nasumicno(['Bravo', 'Super', 'Odlično'])}, ${imeDjeteta()}!` : nasumicno(POHVALE));
 // Uz riječ: "Bravo! To je jabuka." ili "Bravo, Mona! To su trešnje." (ne "Bravo, jabuka!")
