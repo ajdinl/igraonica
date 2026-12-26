@@ -44,6 +44,10 @@ function nazivVjezbe(k) {
   return k;
 }
 
+const imePoruka = () => {
+  if (!postavke.ime || !snimljeniGlas()) return '';
+  return imeDjeteta() ? 'Sovica zna ovo ime.' : 'Sovica još ne zna ovo ime, pa će pozdravljati bez imena.';
+};
 function roditelji() {
   const t = ekran({ nazad: '#/', naslov: 'Za roditelje', klasa: 'roditelji-ekran' });
   const stavke = Object.entries(napredak.vjezbe).sort((a, b) => nazivVjezbe(a[0]).localeCompare(nazivVjezbe(b[0]), 'bs'));
@@ -57,11 +61,13 @@ function roditelji() {
     </section>
     <section class="kartica">
       <h3>Ime djeteta</h3>
-      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu. Snimljeni glas zna samo ime koje je snimljeno, za drugo ime pozdravlja bez imena.</p>
+      <p class="tiho">Sovica će pozdraviti dijete imenom i ponekad ga reći uz pohvalu. Snimljeni glas zna mnogo čestih imena, za drugo ime pozdravlja bez imena.</p>
       <div class="ime-red">
-        <input id="ime-djeteta" type="text" maxlength="20" autocomplete="off" placeholder="npr. Raja" value="${html(postavke.ime || '')}">
+        <input id="ime-djeteta" type="text" maxlength="20" autocomplete="off" list="spisak-imena" placeholder="npr. Raja" value="${html(postavke.ime || '')}">
+        <datalist id="spisak-imena">${Object.keys(snimke.imena).sort((a, b) => a.localeCompare(b, 'bs')).map(x => `<option value="${html(x)}">`).join('')}</datalist>
         <button class="tekst-dugme" id="spremi-ime">Spremi</button>
       </div>
+      <p class="tiho" id="ime-poruka" role="status">${imePoruka()}</p>
     </section>
     <section class="kartica">
       <h3>Glas</h3>
@@ -124,7 +130,10 @@ function roditelji() {
     postavke.ime = $('#ime-djeteta', t).value.trim().slice(0, 20);
     spremiPostavke();
     $('#ime-djeteta', t).blur();
-    reci(postavke.ime ? `Zdravo, ${postavke.ime}! Drago mi je.` : 'Ime je obrisano.');
+    ukljuciIme();
+    $('#ime-poruka', t).textContent = imePoruka();
+    const i = imeDjeteta();
+    reci(i ? `Zdravo, ${i}! Drago mi je.` : postavke.ime ? 'Zdravo! Drago mi je.' : 'Ime je obrisano.');
   };
   $('#spremi-ime', t).addEventListener('click', spremiIme);
   $('#ime-djeteta', t).addEventListener('keydown', e => { if (e.key === 'Enter') spremiIme(); });
@@ -140,8 +149,10 @@ function roditelji() {
 function pozdravi(prvi) {
   const i = imeDjeteta(), sat = new Date().getHours();
   const dobar = sat < 10 ? 'Dobro jutro' : sat >= 18 ? 'Dobro veče' : 'Zdravo';
-  if (prvi) return i ? `${dobar}, ${i}! Ja sam Sovica. Šta ćemo danas igrati?` : `${dobar}! Ja sam Sovica. Šta ćemo danas igrati?`;
-  return nasumicno(i ? [`Hajde da se igramo, ${i}!`, `${i}, izaberi igru!`, `Šta ćemo sad, ${i}?`] : ['Hajde da se igramo!', 'Izaberi igru!']);
+  const bezImena = `${dobar}! Ja sam Sovica. Šta ćemo danas igrati?`;
+  if (prvi) return (i && snimljeneOd([dobar, 'Zdravo'].map(p => `${p}, ${i}! Ja sam Sovica. Šta ćemo danas igrati?`))[0]) || bezImena;
+  const saImenom = i ? snimljeneOd([`Hajde da se igramo, ${i}!`, `${i}, izaberi igru!`, `Šta ćemo sad, ${i}?`]) : [];
+  return nasumicno(saImenom.length ? saImenom : ['Hajde da se igramo!', 'Izaberi igru!']);
 }
 function pocetna() {
   prikazi('pocetna');

@@ -495,8 +495,9 @@ function oponasaj() {
     lik.addEventListener('click', cuj);
     $('.op-cuj', t).addEventListener('click', cuj);
     $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
-    $('.prije', t).addEventListener('click', () => { snimac.zaustavi(); i--; prikazi(); });
+    $('.prije', t).addEventListener('click', () => { if (i >= lista.length) return; snimac.zaustavi(); i--; prikazi(); });
     $('.dalje', t).addEventListener('click', e => {
+      if (i >= lista.length) return; // već gotovo, brzi drugi dodir
       snimac.zaustavi();
       iskreNa(e.currentTarget, { broj: 8, daljina: 60 });
       radost();

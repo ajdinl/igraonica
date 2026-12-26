@@ -184,11 +184,13 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener('voiceschanged', nadjiGlas);
 }
 
-/* ---------- Snimljeni glas Sovice (ElevenLabs, glas Jessica) ----------
-   Svaka rečenica je jedan MP3 u glas/, ime fajla je ključ rečenice (FNV-1a).
+/* ---------- Snimljeni glas Sovice (OmniVoice, glas D) ----------
+   Svaka rečenica je jedan MP3 u GLAS_FOLDER, ime fajla je ključ rečenice (FNV-1a).
+   Stari glas (ElevenLabs, Jessica) je u glas/. Imena djece su u imena.json, skida se samo izabrano.
    Ako bilo koja rečenica iz teksta nije snimljena, cijeli tekst ide preko glasa telefona,
    da se glasovi ne miješaju usred rečenice. Alat za snimanje: igraonica-alati/glas. */
-const snimke = { popis: null, baferi: new Map(), izvor: null, fali: [] };
+const GLAS_FOLDER = 'glas-d';
+const snimke = { popis: null, imena: {}, baferi: new Map(), izvor: null, fali: [] };
 const snimljeniGlas = () => postavke.glasSovice !== 'telefon' && !!snimke.popis;
 const normalizujRecenicu = s => { s = s.toLowerCase().replace(/\s+/g, ' ').trim(); return /[.!?]$/.test(s) ? s : s + '.'; };
 const recenice = t => (t.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(x => /[a-zčćžšđ0-9]/i.test(x));
@@ -197,20 +199,33 @@ function kljucRecenice(s) {
   for (const b of new TextEncoder().encode(normalizujRecenicu(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
-snimke.spreman = fetch('glas/popis.json').then(r => (r.ok ? r.json() : null)).then(p => {
+// Ime iz spiska snimljenih, bez obzira na velika slova i kvačice ("dzana" nađe "Džana").
+const bezKvacica = s => s.trim().toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const snimljenoIme = ime => Object.keys(snimke.imena).find(x => bezKvacica(x) === bezKvacica(ime || '')) || '';
+// Dodaj u popis snimke izabranog imena i odmah ih preuzmi, da rade i bez interneta.
+function ukljuciIme() {
+  const ime = snimke.popis && snimljenoIme(postavke.ime);
+  if (!ime) return '';
+  snimke.imena[ime].forEach(k => { snimke.popis.add(k); fetch(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
+  return ime;
+}
+const ucitajJson = f => fetch(`${GLAS_FOLDER}/${f}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+snimke.spreman = Promise.all([ucitajJson('popis.json'), ucitajJson('imena.json')]).then(([p, imena]) => {
   if (!Array.isArray(p) || !p.length) return;
   snimke.popis = new Set(p);
+  snimke.imena = imena || {};
+  ukljuciIme();
   // Polako preuzmi sve snimke u pozadini, da rade i bez interneta (service worker ih čuva).
   setTimeout(async () => {
     for (const k of p) {
       if (!navigator.onLine) return;
-      try { await fetch(`glas/${k}.mp3`); } catch (e) { return; }
+      try { await fetch(`${GLAS_FOLDER}/${k}.mp3`); } catch (e) { return; }
     }
   }, 8000);
 }).catch(() => {});
 async function baferRecenice(k) {
   if (snimke.baferi.has(k)) return snimke.baferi.get(k);
-  const r = await fetch(`glas/${k}.mp3`);
+  const r = await fetch(`${GLAS_FOLDER}/${k}.mp3`);
   if (!r.ok) throw new Error('nema snimka');
   const podaci = await r.arrayBuffer();
   const b = await new Promise((da, ne) => audio().decodeAudioData(podaci, da, ne));
@@ -327,10 +342,14 @@ const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'T
 // Uz snimljeni glas ime se izgovara samo ako je snimljeno (provjera preko "Bravo, Ime!"), da se glasovi ne miješaju.
 const imeDjeteta = () => {
   const i = (postavke.ime || '').trim();
-  return !i || !snimljeniGlas() || snimke.popis.has(kljucRecenice(`Bravo, ${i}!`)) ? i : '';
+  if (!i || !snimljeniGlas()) return i;
+  const s = snimljenoIme(i);
+  return s && snimke.popis.has(kljucRecenice(`Bravo, ${s}!`)) ? s : '';
 };
+// Za većinu imena su snimljene samo 3 rečenice, pa biraj između onih koje Sovica zna reći.
+const snimljeneOd = tekstovi => (snimljeniGlas() ? tekstovi.filter(t => recenice(t).every(r => snimke.popis.has(kljucRecenice(r)))) : tekstovi);
 const saImenom = () => imeDjeteta() && Math.random() < 0.35;
-const pohvala = () => (saImenom() ? `${nasumicno(['Bravo', 'Super', 'Odlično'])}, ${imeDjeteta()}!` : nasumicno(POHVALE));
+const pohvala = () => (saImenom() ? nasumicno(snimljeneOd(['Bravo', 'Super', 'Odlično'].map(p => `${p}, ${imeDjeteta()}!`))) : nasumicno(POHVALE));
 // Uz riječ: "Bravo! To je jabuka." ili "Bravo, Mona! To su trešnje." (ne "Bravo, jabuka!")
 const pohvalaSa = rijec => `${pohvalaKratka()} ${toJe(rijec)}`;
 const pohvalaKratka = () => (saImenom() ? `Bravo, ${imeDjeteta()}!` : nasumicno(['Bravo!', 'Super!', 'Tako je!']));
