@@ -278,3 +278,175 @@ CRTEZI.push(
       ${kap(30, 256)}${kap(60, 266)}${kap(240, 256)}${kap(270, 266)}`
   },
 );
+
+// v32: osam novih crteža.
+CRTEZI.push(
+  {
+    id: 'medo', ime: 'Medo',
+    svg: `
+      <circle class="r" cx="96" cy="62" r="28"/>
+      <circle class="r" cx="204" cy="62" r="28"/>
+      <circle class="r" cx="96" cy="62" r="13"/>
+      <circle class="r" cx="204" cy="62" r="13"/>
+      <ellipse class="r" cx="76" cy="206" rx="20" ry="36" transform="rotate(28 76 206)"/>
+      <ellipse class="r" cx="224" cy="206" rx="20" ry="36" transform="rotate(-28 224 206)"/>
+      <ellipse class="r" cx="150" cy="222" rx="68" ry="60"/>
+      <ellipse class="r" cx="150" cy="228" rx="40" ry="38"/>
+      <circle class="r" cx="98" cy="270" r="25"/>
+      <circle class="r" cx="202" cy="270" r="25"/>
+      <circle class="r" cx="98" cy="272" r="11"/>
+      <circle class="r" cx="202" cy="272" r="11"/>
+      <circle class="r" cx="150" cy="110" r="66"/>
+      <ellipse class="r" cx="150" cy="132" rx="30" ry="24"/>
+      <circle class="d" cx="124" cy="100" r="7"/>
+      <circle class="d" cx="176" cy="100" r="7"/>
+      <ellipse class="d" cx="150" cy="122" rx="10" ry="7"/>
+      <path class="l" d="M150 129 V138 M136 138 Q150 152 164 138"/>
+      <path class="r" d="M150 180 L116 164 L116 196 Z"/>
+      <path class="r" d="M150 180 L184 164 L184 196 Z"/>
+      <circle class="r" cx="150" cy="180" r="9"/>`
+  },
+  {
+    id: 'slon', ime: 'Slon',
+    svg: `
+      <rect class="r" x="0" y="262" width="300" height="38" style="stroke:none"/>
+      <path class="l" d="M0 262 H300"/>
+      <path class="l" d="M262 160 Q286 172 278 204"/>
+      <rect class="r" x="196" y="206" width="38" height="66" rx="12"/>
+      <rect class="r" x="128" y="206" width="38" height="66" rx="12"/>
+      <ellipse class="r" cx="184" cy="168" rx="84" ry="66"/>
+      <path class="r" d="M56 124 C40 160 44 196 34 218 C30 232 14 230 10 220 L4 234 C16 254 48 252 56 226 C64 204 66 186 82 170 Z"/>
+      <circle class="r" cx="96" cy="124" r="54"/>
+      <path class="r" d="M112 78 C160 56 186 96 174 136 C164 172 130 176 116 156 C104 136 100 104 112 78 Z"/>
+      <path class="r" d="M66 164 C62 184 72 194 86 192 C80 186 80 176 84 168 Z"/>
+      <circle class="d" cx="78" cy="114" r="7"/>
+      <circle class="r" cx="216" cy="150" r="13"/>
+      <circle class="r" cx="196" cy="188" r="10"/>
+      <circle class="r" cx="238" cy="182" r="9"/>
+      <circle class="r" cx="252" cy="48" r="26"/>`
+  },
+  {
+    id: 'dinosaur', ime: 'Dinosaur',
+    svg: `
+      <rect class="r" x="0" y="256" width="300" height="44" style="stroke:none"/>
+      <path class="l" d="M0 256 H300"/>
+      <path class="r" d="M108 122 L112 88 L136 108 Z"/>
+      <path class="r" d="M134 116 L148 78 L168 110 Z"/>
+      <path class="r" d="M168 116 L190 82 L202 122 Z"/>
+      <path class="r" d="M204 128 L236 108 L232 158 Z"/>
+      <path class="r" d="M94 210 h36 v42 q0 14 -14 14 h-10 q-12 0 -12 -14 Z"/>
+      <path class="r" d="M176 210 h36 v42 q0 14 -14 14 h-10 q-12 0 -12 -14 Z"/>
+      <path class="r" d="M30 60 C44 34 92 34 98 70 C102 94 96 106 104 116 C130 100 188 102 214 138 C236 168 256 176 288 164 C282 200 244 216 214 212 C190 236 110 238 88 210 C68 184 74 146 66 118 C48 122 24 112 22 92 C20 78 24 70 30 60 Z"/>
+      <path class="r" d="M96 196 C104 168 184 164 200 196 C190 222 110 226 96 196 Z"/>
+      <circle class="d" cx="62" cy="66" r="7"/>
+      <circle class="d" cx="32" cy="80" r="3.5"/>
+      <path class="l" d="M28 98 Q48 106 62 94"/>
+      <circle class="r" cx="136" cy="140" r="10"/>
+      <circle class="r" cx="166" cy="134" r="8"/>
+      <circle class="r" cx="192" cy="150" r="10"/>
+      <circle class="r" cx="262" cy="44" r="24"/>`
+  },
+  {
+    id: 'jednorog', ime: 'Jednorog',
+    svg: `
+      <path class="r" d="M150 84 C196 70 232 104 236 150 C240 190 262 204 246 236 C232 262 196 244 204 214 C208 196 188 184 190 158 Z"/>
+      <path class="r" d="M182 120 C214 128 214 160 204 178 C194 196 208 216 190 230 C172 240 158 220 168 204 Z"/>
+      <path class="r" d="M136 88 L166 88 C196 118 196 172 206 296 L92 296 C104 262 110 236 108 208 C84 222 50 224 38 204 C28 186 44 172 62 160 C78 128 100 98 136 88 Z"/>
+      <path class="r" d="M38 204 C28 186 44 172 60 162 C74 172 80 194 72 214 C58 216 44 214 38 204 Z"/>
+      <path class="r" d="M116 92 L76 14 L142 80 Z"/>
+      <path class="l" d="M96 54 L109 46 M106 74 L125 62"/>
+      <path class="r" d="M148 92 L166 40 L184 98 Z"/>
+      <path class="r" d="M118 92 C104 104 96 122 104 140 C118 136 134 126 140 108 C152 112 164 106 166 92 C152 78 130 78 118 92 Z"/>
+      <circle class="d" cx="100" cy="152" r="10"/>
+      <circle cx="96" cy="148" r="3.5" style="fill:#fff;pointer-events:none"/>
+      <circle class="d" cx="52" cy="184" r="4"/>
+      <path class="l" d="M48 202 Q60 206 70 198"/>
+      <circle class="r" cx="122" cy="180" r="12"/>
+      <path class="r" d="M40 60 l6 14 15 1 -12 10 4 15 -13 -8 -13 8 4 -15 -12 -10 15 -1 Z"/>
+      <path class="r" d="M252 40 l6 14 15 1 -12 10 4 15 -13 -8 -13 8 4 -15 -12 -10 15 -1 Z"/>`
+  },
+  {
+    id: 'dvorac', ime: 'Dvorac',
+    svg: `
+      <rect class="r" x="0" y="254" width="300" height="46" style="stroke:none"/>
+      <path class="l" d="M0 254 H300"/>
+      <path class="l" d="M150 34 V8"/>
+      <path class="r" d="M150 8 L182 18 L150 28 Z"/>
+      <rect class="r" x="118" y="86" width="64" height="100"/>
+      <path class="r" d="M106 90 L150 32 L194 90 Z"/>
+      <rect class="r" x="34" y="126" width="54" height="132"/>
+      <rect class="r" x="212" y="126" width="54" height="132"/>
+      <path class="r" d="M22 130 L61 70 L100 130 Z"/>
+      <path class="r" d="M200 130 L239 70 L278 130 Z"/>
+      <path class="r" d="M88 258 V164 h20 v14 h20 v-14 h44 v14 h20 v-14 h20 V258 Z"/>
+      <path class="r" d="M124 258 V222 A26 26 0 0 1 176 222 V258 Z"/>
+      <path class="l" d="M150 197 V258"/>
+      <circle class="d" cx="142" cy="230" r="3.5"/>
+      <circle class="d" cx="158" cy="230" r="3.5"/>
+      <path class="r" d="M138 140 V122 A12 12 0 0 1 162 122 V140 Z"/>
+      <path class="r" d="M50 184 V164 A11 11 0 0 1 72 164 V184 Z"/>
+      <path class="r" d="M228 184 V164 A11 11 0 0 1 250 164 V184 Z"/>
+      <circle class="r" cx="34" cy="36" r="20"/>`
+  },
+  {
+    id: 'torta', ime: 'Torta',
+    svg: `
+      <ellipse class="r" cx="150" cy="268" rx="130" ry="18"/>
+      <rect class="r" x="46" y="192" width="208" height="74" rx="10"/>
+      <rect class="r" x="82" y="122" width="136" height="72" rx="10"/>
+      <path class="r" d="M46 204 Q46 192 58 192 H242 Q254 192 254 204 V214 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 q-13 20 -26 0 Z"/>
+      <path class="r" d="M82 134 Q82 122 94 122 H206 Q218 122 218 134 V142 q-11 18 -22.6 0 q-11 18 -22.6 0 q-11 18 -22.6 0 q-11 18 -22.6 0 q-11 18 -22.6 0 q-11 18 -23 0 Z"/>
+      <rect class="r" x="106" y="76" width="14" height="46" rx="3"/>
+      <rect class="r" x="143" y="66" width="14" height="56" rx="3"/>
+      <rect class="r" x="180" y="76" width="14" height="46" rx="3"/>
+      <path class="r" d="M113 40 C125 56 122 70 113 70 C104 70 101 56 113 40 Z"/>
+      <path class="r" d="M150 30 C162 46 159 60 150 60 C141 60 138 46 150 30 Z"/>
+      <path class="r" d="M187 40 C199 56 196 70 187 70 C178 70 175 56 187 40 Z"/>
+      <circle class="r" cx="80" cy="244" r="10"/>
+      <circle class="r" cx="115" cy="244" r="10"/>
+      <circle class="r" cx="150" cy="244" r="10"/>
+      <circle class="r" cx="185" cy="244" r="10"/>
+      <circle class="r" cx="220" cy="244" r="10"/>
+      <path class="r" d="M150 184 C130 170 134 156 143 158 Q148 159 150 165 Q152 159 157 158 C166 156 170 170 150 184 Z"/>`
+  },
+  {
+    id: 'snjegovic', ime: 'Snjegović',
+    svg: `
+      <rect class="r" x="0" y="262" width="300" height="38" style="stroke:none"/>
+      <path class="l" d="M0 262 H300"/>
+      <path class="l" d="M107 162 L42 130 M58 142 L40 148 M58 142 L56 122 M193 162 L258 130 M242 142 L260 148 M242 142 L244 122"/>
+      <circle class="r" cx="150" cy="222" r="60"/>
+      <circle class="r" cx="150" cy="146" r="46"/>
+      <circle class="r" cx="150" cy="86" r="38"/>
+      <path class="r" d="M176 118 L202 124 L196 176 L174 170 Z"/>
+      <path class="r" d="M112 108 Q150 134 188 108 L192 124 Q150 152 108 124 Z"/>
+      <rect class="r" x="120" y="10" width="60" height="42" rx="5"/>
+      <rect class="r" x="120" y="36" width="60" height="16"/>
+      <rect class="r" x="100" y="50" width="100" height="13" rx="6"/>
+      <circle class="d" cx="137" cy="82" r="5"/>
+      <circle class="d" cx="163" cy="82" r="5"/>
+      <path class="r" d="M148 88 L186 97 L148 102 Z"/>
+      <path class="l" d="M132 106 Q144 114 156 108"/>
+      <circle class="r" cx="150" cy="162" r="7"/>
+      <circle class="r" cx="150" cy="206" r="8"/>
+      <circle class="r" cx="150" cy="236" r="8"/>
+      <circle class="r" cx="36" cy="44" r="9"/>
+      <circle class="r" cx="80" cy="80" r="7"/>
+      <circle class="r" cx="262" cy="50" r="9"/>
+      <circle class="r" cx="226" cy="88" r="7"/>`
+  },
+  {
+    id: 'balon', ime: 'Balon',
+    svg: `
+      ${oblakCrtez(54, 218)}
+      ${oblakCrtez(248, 60)}
+      <path class="l" d="M118 186 L128 232 M182 186 L172 232 M150 190 V232"/>
+      <path class="r" d="M150 16 C84 16 52 62 56 106 C60 146 100 168 114 190 L186 190 C200 168 240 146 244 106 C248 62 216 16 150 16 Z"/>
+      <path class="r" d="M150 16 C108 26 92 66 96 108 C98 146 118 168 128 190 L172 190 C182 168 202 146 204 108 C208 66 192 26 150 16 Z"/>
+      <path class="r" d="M150 16 C134 34 128 70 130 108 C132 146 140 168 142 190 L158 190 C160 168 168 146 170 108 C172 70 166 34 150 16 Z"/>
+      <rect class="r" x="110" y="184" width="80" height="14" rx="6"/>
+      <path class="r" d="M122 232 H178 L172 276 Q171 284 162 284 H138 Q129 284 128 276 Z"/>
+      <rect class="r" x="116" y="226" width="68" height="14" rx="6"/>
+      <path class="l" d="M127 256 H173"/>`
+  },
+);

@@ -15,10 +15,34 @@ function sviraj(note, glasnoca = 1) {
     const izlaz = a.createGain();
     izlaz.gain.value = 0.9 * glasnoca;
     izlaz.connect(a.destination);
-    note.forEach(n => { kraj = Math.max(kraj, n.t + n.d); nota(a, izlaz, t0 + n.t, n); });
+    // Pravi snimak životinje ako je učitan, inače napravljeni zvuk (rez).
+    note.flatMap(n => (n.snimak && !zvukoviBaferi[n.snimak] ? n.rez : [n])).forEach(n => {
+      kraj = Math.max(kraj, n.t + n.d);
+      if (n.snimak) pustiZvuk(a, izlaz, t0 + n.t, n); else nota(a, izlaz, t0 + n.t, n);
+    });
     setTimeout(() => { try { izlaz.disconnect(); } catch (e) {} }, (kraj + 0.6) * 1000);
   } catch (e) {}
   return kraj;
+}
+
+// Pravi snimci (CC0, Freesound): pas Pierre Grandjean 203128, pijetao bob58 164859, svinja tompallant 257858.
+const zvukoviBaferi = {};
+const zivi = (ime, t, d, od, rez) => ({ t, d, snimak: ime, od, rez });
+function ucitajZvukove() {
+  ['pas', 'pijetao', 'svinja'].filter(z => !(z in zvukoviBaferi)).forEach(z => {
+    zvukoviBaferi[z] = null;
+    fetch(`zvukovi/${z}.mp3`).then(r => { if (!r.ok) throw new Error('nema zvuka'); return r.arrayBuffer(); })
+      .then(p => new Promise((da, ne) => audio().decodeAudioData(p, da, ne)))
+      .then(b => { zvukoviBaferi[z] = b; }).catch(() => { delete zvukoviBaferi[z]; });
+  });
+}
+window.addEventListener('load', () => setTimeout(ucitajZvukove, 1500));
+window.addEventListener('hashchange', ucitajZvukove);
+function pustiZvuk(a, izlaz, t, n) {
+  const s = a.createBufferSource();
+  s.buffer = zvukoviBaferi[n.snimak];
+  s.connect(izlaz);
+  s.start(t, n.od, n.d);
 }
 
 function nota(a, izlaz, t, n) {
@@ -95,9 +119,9 @@ const ZIVOTINJE = [
   { id: 'krava', e: '🐄', ime: 'krava', kaze: 'mu', tekst: 'Muuu!', lako: 1, glas: [
     gl(0, 1.5, { tip: 'sawtooth', f: [[0, 104], [0.25, 124], [1.1, 116], [1.5, 90]], vib: [5, 2], lp: [[0, 260], [0.35, 900], [1.1, 650], [1.5, 300]], q: 3,
       e: [[0.15, 0.7], [1.2, 0.6], [1.5, 0]] })] },
-  { id: 'pas', e: '🐶', ime: 'pas', kaze: 'av av', tekst: 'Av! Av!', lako: 1, glas: ponavljaj(2, 0.34, t => [
+  { id: 'pas', e: '🐶', ime: 'pas', kaze: 'av av', tekst: 'Av! Av!', lako: 1, glas: ponavljaj(2, 0.45, t => zivi('pas', t, 0.3, 0, [
     gl(t, 0.2, { tip: 'sawtooth', f: [[0, 520], [0.05, 620], [0.18, 320]], fm: [[1100, 1.2, 1.4], [2400, 2, 0.5]], e: [[0.01, 0.8], [0.07, 0.4], [0.2, 0]] }),
-    gl(t, 0.14, { sum: 0.6, fm: [[1500, 0.8, 1]], e: [[0.005, 0.35], [0.14, 0]] })]).flat() },
+    gl(t, 0.14, { sum: 0.6, fm: [[1500, 0.8, 1]], e: [[0.005, 0.35], [0.14, 0]] })])) },
   { id: 'macka', e: '🐱', ime: 'mačka', kaze: 'mijau', tekst: 'Mijau!', lako: 1, glas: [
     gl(0, 1.05, { tip: 'sawtooth', f: [[0, 480], [0.32, 740], [0.72, 650], [1.05, 430]], vib: [6, 8],
       fm: [[[[0, 380], [0.35, 950], [1.05, 450]], 5, 1.6], [[[0, 2400], [0.35, 1400], [1.05, 800]], 6, 0.9]],
@@ -107,13 +131,13 @@ const ZIVOTINJE = [
   { id: 'ovca', e: '🐑', ime: 'ovca', kaze: 'bee', tekst: 'Beee!', lako: 1, glas: [
     gl(0, 1.1, { tip: 'sawtooth', f: [[0, 330], [1.1, 290]], vib: [7.5, 30], fm: [[520, 4, 1.6], [1800, 5, 1]], am: [7.5, 0.5],
       e: [[0.08, 0.6], [0.9, 0.5], [1.1, 0]] })] },
-  { id: 'pijetao', e: '🐓', ime: 'pijetao', kaze: 'kukuriku', tekst: 'Kukurikuuu!', lako: 1, glas: [
+  { id: 'pijetao', e: '🐓', ime: 'pijetao', kaze: 'kukuriku', tekst: 'Kukurikuuu!', lako: 1, glas: [zivi('pijetao', 0, 2.32, 0, [
     ...[[0, 0.17, 540], [0.22, 0.17, 720], [0.44, 0.17, 700]].map(([t, d, f]) => gl(t, d, {
       tip: 'sawtooth', f: [[0, f], [d, f * 0.95]], fm: [[420, 4, 1.4], [t > 0.3 ? 2100 : 950, 5, 0.9]], e: [[0.02, 0.6], [d * 0.7, 0.5], [d, 0]] })),
-    gl(0.66, 0.85, { tip: 'sawtooth', f: [[0, 950], [0.2, 980], [0.85, 600]], vib: [9, 14], fm: [[400, 4, 1.4], [900, 5, 1]], e: [[0.03, 0.65], [0.6, 0.5], [0.85, 0]] })] },
-  { id: 'svinja', e: '🐷', ime: 'svinja', kaze: 'rok rok', tekst: 'Rok! Rok!', lako: 1, glas: ponavljaj(2, 0.34, t => [
+    gl(0.66, 0.85, { tip: 'sawtooth', f: [[0, 950], [0.2, 980], [0.85, 600]], vib: [9, 14], fm: [[400, 4, 1.4], [900, 5, 1]], e: [[0.03, 0.65], [0.6, 0.5], [0.85, 0]] })])] },
+  { id: 'svinja', e: '🐷', ime: 'svinja', kaze: 'hrok hrok', tekst: 'Hrok! Hrok!', lako: 1, glas: ponavljaj(2, 0.52, (t, i) => zivi('svinja', t, 0.32, i * 0.5, [
     gl(t, 0.26, { tip: 'sawtooth', f: [[0, 170], [0.08, 215], [0.24, 140]], fm: [[450, 4, 1.8], [1000, 4, 1]], am: [38, 0.7, 'square'], e: [[0.02, 0.8], [0.26, 0]] }),
-    gl(t, 0.22, { sum: 0.35, fm: [[400, 2, 1]], e: [[0.02, 0.3], [0.22, 0]] })]).flat() },
+    gl(t, 0.22, { sum: 0.35, fm: [[400, 2, 1]], e: [[0.02, 0.3], [0.22, 0]] })])) },
   { id: 'konj', e: '🐴', ime: 'konj', kaze: 'ihaha', tekst: 'Iiihaha!', lako: 1, glas: [
     gl(0, 1.25, { tip: 'sawtooth', f: [[0, 1100], [0.2, 1250], [1.25, 520]], vib: [11, 60], fm: [[700, 3, 1.4], [1800, 4, 1]], am: [11, 0.4],
       e: [[0.1, 0.5], [0.9, 0.45], [1.25, 0]] }),

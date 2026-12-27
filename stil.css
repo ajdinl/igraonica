@@ -1798,8 +1798,11 @@ body.noc #pozadina { opacity: 0; transition: opacity 1s; }
   background: #fff; box-shadow: 0 7px 0 #C9D9E4, 0 14px 24px rgb(35 48 74 / 0.1);
   background-image: linear-gradient(transparent 49.5%, #EAF1F7 49.5% 50.5%, transparent 50.5%);
 }
+.pisanje-karta.mala { background-image: none; }
 .pisanje-svg { width: 100%; height: 100%; display: block; touch-action: none; overflow: visible; }
 .p-staza { fill: none; stroke: #E4EDF4; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.p-linije { fill: none; stroke: #F6B8B0; stroke-width: 0.7; stroke-linecap: round; }
+.p-par { position: absolute; left: 16px; top: 10px; font-size: 34px; font-weight: 900; color: var(--boja); opacity: 0.85; }
 .p-vodilja { fill: none; stroke: #B9CCDB; stroke-width: 1.2; stroke-dasharray: 2 3; stroke-linecap: round; }
 .p-gotovo { fill: none; stroke: var(--boja); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
 .pisanje-karta.gotovo .p-gotovo { stroke: url(#duga-slovo); }

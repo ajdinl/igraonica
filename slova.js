@@ -26,6 +26,29 @@ const SLOVA_PISANJE = [
   ['R', ['M30 85 V15', 'M30 15 C 76 15 76 52 30 52 L72 85'], 'riba', '🐟', 3],
   ['G', ['M74 27 C 62 10 24 12 24 50 C 24 88 66 93 74 64 H54'], 'gljiva', '🍄', 3],
 ];
+// Mala slova: gornja linija na 38, donja na 72. Riječ i sličica su iste kao za veliko slovo. [slovo, potezi, težina]
+const SLOVA_MALA = [
+  ['i', ['M50 38 V72', 'M50 19 V20'], 1],
+  ['l', ['M50 8 V72'], 1],
+  ['t', ['M47 16 V60 C 47 73 57 75 65 70', 'M32 38 H64'], 1],
+  ['o', ['M50 38 C 27 38 27 72 50 72 C 73 72 73 38 50 38'], 1],
+  ['v', ['M31 38 L50 72 L69 38'], 1],
+  ['c', ['M67 45 C 58 34 31 34 31 55 C 31 76 58 76 67 65'], 1],
+  ['u', ['M32 38 V57 C 32 77 66 77 66 57', 'M66 38 V72'], 1],
+  ['n', ['M34 38 V72', 'M34 54 C 36 33 67 32 67 54 V72'], 2],
+  ['m', ['M20 38 V72', 'M20 53 C 22 33 50 33 50 53 V72', 'M50 53 C 52 33 80 33 80 53 V72'], 2],
+  ['r', ['M40 38 V72', 'M40 54 C 42 40 52 35 65 40'], 2],
+  ['h', ['M34 8 V72', 'M34 54 C 36 33 67 32 67 54 V72'], 2],
+  ['k', ['M36 8 V72', 'M66 38 L37 57 L68 72'], 2],
+  ['z', ['M33 38 H67 L33 72 H67'], 2],
+  ['s', ['M66 44 C 59 34 35 35 35 46 C 35 57 66 53 66 64 C 66 76 40 76 33 66'], 2],
+  ['a', ['M66 46 C 58 34 31 34 31 55 C 31 76 58 76 66 64', 'M66 38 V72'], 3],
+  ['d', ['M66 46 C 58 34 31 34 31 55 C 31 76 58 76 66 64', 'M66 8 V72'], 3],
+  ['b', ['M34 8 V72', 'M34 46 C 42 34 69 34 69 55 C 69 76 42 76 34 64'], 3],
+  ['p', ['M34 38 V98', 'M34 46 C 42 34 69 34 69 55 C 69 76 42 76 34 64'], 3],
+  ['g', ['M66 46 C 58 34 31 34 31 55 C 31 76 58 76 66 64', 'M66 38 V82 C 66 101 40 102 33 91'], 3],
+  ['j', ['M56 38 V82 C 56 99 38 101 32 91', 'M56 19 V20'], 3],
+].map(([s, potezi, tez]) => { const v = SLOVA_PISANJE.find(x => x[0] === s.toUpperCase()); return [s, potezi, v[2], v[3], tez]; });
 const BOJE_SLOVA = ['#F2453D', '#FF9A2E', '#2EAA4F', '#2F8FE0', '#9B5BD6', '#FF5A9E'];
 
 // Tačke duž poteza (svakih 1.5 jedinica), da se prati napredak prsta.
@@ -37,30 +60,36 @@ function tackePoteza(d) {
   return { duzina, tacke: Array.from({ length: n + 1 }, (_, i) => { const q = p.getPointAtLength(duzina * i / n); return [q.x, q.y]; }) };
 }
 
-function pisanje() {
-  const t = ekran({ nazad: '#/slova-sve', naslov: 'Pišemo slova', klasa: 'pisanje-ekran' });
+const pisanje = () => pisiSlova(false);
+const pisanjeMala = () => pisiSlova(true);
+function pisiSlova(mala) {
+  const kljuc = mala ? 'pisanje-mala' : 'pisanje';
+  const t = ekran({ nazad: '#/slova-sve', naslov: mala ? 'Mala slova' : 'Pišemo slova', klasa: 'pisanje-ekran' });
   const ziv = sesijaZiva();
-  const tez = tezina('pisanje', [2, 5]);
-  const slova = uzmi(SLOVA_PISANJE.filter(s => s[4] === tez), 3);
+  const tez = tezina(kljuc, [2, 5]);
+  const slova = uzmi((mala ? SLOVA_MALA : SLOVA_PISANJE).filter(s => s[4] === tez), 3);
   let k = 0;
 
   function krug() {
-    const [S, potezi, rijec, e] = slova[k];
+    const [znak, potezi, rijec, e] = slova[k];
+    const S = znak.toUpperCase();
     const boja = BOJE_SLOVA[(k * 2 + tez) % BOJE_SLOVA.length];
     const podaci = potezi.map(tackePoteza);
     t.innerHTML = `${tackeHtml(slova.length, k)}
-      ${vodic(`Ovo je slovo ${S}. Kreni od zelene tačke i prati strelicu.`)}
-      <div class="pisanje-karta" style="--boja:${boja}">
+      ${vodic(`Ovo je ${mala ? 'malo ' : ''}slovo ${znak}. Kreni od zelene tačke i prati strelicu.`)}
+      <div class="pisanje-karta${mala ? ' mala' : ''}" style="--boja:${boja}">
         <svg viewBox="0 0 100 100" class="pisanje-svg">
           <defs><linearGradient id="duga-slovo" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#F2453D"/><stop offset=".25" stop-color="#FF9A2E"/><stop offset=".5" stop-color="#FFC93B"/>
             <stop offset=".75" stop-color="#2EAA4F"/><stop offset="1" stop-color="#2F8FE0"/></linearGradient></defs>
+          ${mala ? '<path class="p-linije" d="M4 38 H96 M4 72 H96"/>' : ''}
           ${potezi.map(d => `<path class="p-staza" d="${d}"/>`).join('')}
           ${potezi.map(d => `<path class="p-vodilja" d="${d}"/>`).join('')}
-          ${potezi.map((d, i) => `<path class="p-gotovo" data-i="${i}" d="${d}" stroke-dasharray="${podaci[i].duzina} ${podaci[i].duzina}" stroke-dashoffset="${podaci[i].duzina}"/>`).join('')}
+          ${potezi.map((d, i) => `<path class="p-gotovo" data-i="${i}" d="${d}" stroke-dasharray="${podaci[i].duzina} ${podaci[i].duzina + 40}" stroke-dashoffset="${podaci[i].duzina + 20}"/>`).join('')}
           <g class="p-start"><circle r="6"/><path class="p-strelica" d="M-3 -3.4 L4 0 L-3 3.4 Z"/></g>
           <text class="p-broj"></text>
         </svg>
+        ${mala ? `<span class="p-par" aria-hidden="true">${S}${znak}</span>` : ''}
         <span class="p-slika">${e}</span>
       </div>`;
     const svg = $('.pisanje-svg', t), start = $('.p-start', t), broj = $('.p-broj', t);
@@ -90,6 +119,8 @@ function pisanje() {
       if (gotovo) return;
       const [x, y] = tacka(ev);
       const P = podaci[potez], T = P.tacke;
+      // Poslije gotove crte prst mora na početak sljedeće, da je ne povuče usput (npr. u, a, n).
+      if (!crta) { if (idx || Math.hypot(T[0][0] - x, T[0][1] - y) > 8) return; crta = true; }
       // Prst smije ići naprijed do 14 tačaka (oko 20 jedinica), ne preko praznog.
       let naj = -1, d = 11;
       for (let j = idx; j < Math.min(T.length, idx + 14); j++) {
@@ -111,7 +142,7 @@ function pisanje() {
       potez++;
       idx = 0;
       crta = false;
-      if (potez < potezi.length) { pokaziStart(); reci(`Sad ${['', 'druga', 'treća', 'četvrta'][potez] || 'sljedeća'} crta.`); return; }
+      if (potez < potezi.length) { pokaziStart(); reci(podaci[potez].duzina < 3 ? 'Još tačkica.' : `Sad ${['', 'druga', 'treća', 'četvrta'][potez] || 'sljedeća'} crta.`); return; }
       gotovSlovo();
     }
 
@@ -136,6 +167,7 @@ function pisanje() {
         svg.removeEventListener('pointermove', mic); svg.removeEventListener('pointerup', stani); svg.removeEventListener('pointercancel', stani);
       };
       svg.addEventListener('pointermove', mic);
+      if (podaci[potez].duzina < 3) napredak(e); // tačkica na i i j: dovoljan je dodir
       svg.addEventListener('pointerup', stani);
       svg.addEventListener('pointercancel', stani);
     });
@@ -157,9 +189,10 @@ function pisanje() {
       if (!ziv()) return;
       k++;
       if (k < slova.length) krug();
-      else zavrsi(t, { kljuc: 'pisanje', nazad: '#/slova-sve', ponovo: () => pokreni(pisanje) });
+      else zavrsi(t, { kljuc, nazad: '#/slova-sve', ponovo: () => pokreni(mala ? pisanjeMala : pisanje) });
     }
-    reci(k === 0 ? `Hajde da pišemo. Ovo je slovo ${S}. Kreni od zelene tačke i prati strelicu.` : `Slovo ${S}.`);
+    const uvod = mala ? 'Sad pišemo mala slova.' : 'Hajde da pišemo.';
+    reci(k === 0 ? `${uvod} Ovo je slovo ${S}. Kreni od zelene tačke i prati strelicu.` : `Slovo ${S}.`);
   }
   krug();
 }

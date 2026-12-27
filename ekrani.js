@@ -348,6 +348,7 @@ const MOZGALICE = [
 
 const SLOVA_IGRE = [
   { e: '✏️', ime: 'Pišemo slova', href: '#/pisanje' },
+  { e: '🔡', ime: 'Mala slova', href: '#/mala-slova' },
   { e: '🔢', ime: 'Brojanje', href: '#/brojanje' },
   { e: '✍️', ime: 'Tačka do tačke', href: '#/tacke' },
   { e: '🔺', ime: 'Oblici i boje', href: '#/oblici' },

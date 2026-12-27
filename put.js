@@ -57,7 +57,8 @@ const PUT = {
   slova: {
     ime: 'Slova i brojevi', tema: 'papir', sve: '#/slova-sve',
     dekor: ['✏️', '🔢', '📏', '🖍️', '🔤', '📐', '✂️', '📒', '🖊️', '🧮'],
-    nivoi: [1, 2, 3].flatMap(t => [N('✏️', t, pisanje), N('🔢', t, brojanje), N('✍️', t, tackeDoTacke), N('🔺', t, obliciIgra)]),
+    nivoi: [1, 2, 3].flatMap(t => [N('✏️', t, pisanje), N('🔢', t, brojanje), N('✍️', t, tackeDoTacke), N('🔺', t, obliciIgra)])
+      .concat([1, 2, 3].map(t => N('🔡', t, pisanjeMala))), // v32, samo na kraj
   },
   muzika: {
     ime: 'Muzika', tema: 'muzika', sve: '#/muzika-sve',

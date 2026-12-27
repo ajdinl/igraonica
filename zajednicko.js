@@ -200,8 +200,12 @@ function kljucRecenice(s) {
   return h.toString(16).padStart(8, '0');
 }
 // Ime iz spiska snimljenih, bez obzira na velika slova i kvačice ("dzana" nađe "Džana").
-const bezKvacica = s => s.trim().toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const snimljenoIme = ime => Object.keys(snimke.imena).find(x => bezKvacica(x) === bezKvacica(ime || '')) || '';
+const bezKvacica = (s, dj = 'dj') => s.trim().toLowerCase().replace(/đ/g, dj).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Prvo tačno ime ("Nada"), pa tek onda đ napisano kao obično d ("Dorde" nađe "Đorđe").
+const snimljenoIme = ime => {
+  const i = bezKvacica(ime || ''), imena = Object.keys(snimke.imena);
+  return imena.find(x => bezKvacica(x) === i) || imena.find(x => bezKvacica(x, 'd') === i) || '';
+};
 // Dodaj u popis snimke izabranog imena i odmah ih preuzmi, da rade i bez interneta.
 function ukljuciIme() {
   const ime = snimke.popis && snimljenoIme(postavke.ime);

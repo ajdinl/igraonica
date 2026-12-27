@@ -208,7 +208,44 @@ const LAKU_NOC = [
   'Duboko udahni, i polako izdahni.',
   'Laku noć. Lijepo sanjaj.',
 ];
-const lakuNocTekst = () => LAKU_NOC.map((r, n) => (n === LAKU_NOC.length - 1 && imeDjeteta() ? `Laku noć, ${imeDjeteta()}. Lijepo sanjaj.` : r));
+// Svaka priča ima svoj početak i isti miran kraj (zadnje 3 rečenice iz LAKU_NOC).
+const LAKU_NOC_PRICE = [
+  LAKU_NOC.slice(0, -3),
+  [
+    'Mali oblak je cijeli dan putovao nebom.',
+    'Sad je umoran, i traži gdje će spavati.',
+    'Dođi kod mene, kaže mu planina.',
+    'Oblak se spusti na njen meki vrh.',
+    'Vjetar mu tiho pjeva.',
+    'Mjesec ga pokrije srebrnim svjetlom.',
+    'Oblak zatvori oči, i sanja more.',
+  ],
+  [
+    'Mali jež nije mogao zaspati.',
+    'Izašao je iz kućice, i pogledao u nebo.',
+    'Jedna zvjezdica mu je namignula.',
+    'Laku noć, ježiću, šapnula je.',
+    'Jež joj je mahnuo malom šapom.',
+    'Onda se vratio u svoj krevet od lišća.',
+    'Zvjezdica ga je čuvala cijelu noć.',
+  ],
+  [
+    'Mali brodić se vraća kući.',
+    'Talasi ga polako ljuljaju.',
+    'Gore, dolje, gore, dolje.',
+    'Ribice već spavaju na dnu mora.',
+    'Svjetionik mu pokazuje put.',
+    'Brodić stiže u svoju mirnu luku.',
+    'Spavaj, brodiću, šapuće more.',
+  ],
+];
+// Svaki put sljedeća priča, da nije svako veče ista.
+function sljedecaLakuNoc() {
+  const n = ucitaj('laku-noc', 0) % LAKU_NOC_PRICE.length;
+  spremi('laku-noc', (n + 1) % LAKU_NOC_PRICE.length);
+  return n;
+}
+const lakuNocTekst = (n = 0) => [...LAKU_NOC_PRICE[n], ...LAKU_NOC.slice(-3)].map((r, i, sve) => (i === sve.length - 1 && imeDjeteta() ? `Laku noć, ${imeDjeteta()}. Lijepo sanjaj.` : r));
 
 const uspavanka = {
   svira: false, tajmer: null, kraj: 0, izlaz: null, korak: 0, sljedeca: 0,
@@ -306,7 +343,7 @@ function lakuNoc() {
     const moje = ++citanje;
     if (!uspavanka.svira) { uspavanka.start(4); muz.classList.add('ukljuceno'); }
     pricaB.classList.add('ukljuceno');
-    for (const r of lakuNocTekst()) {
+    for (const r of lakuNocTekst(sljedecaLakuNoc())) {
       if (!ziv() || moje !== citanje) return;
       tekst.textContent = r;
       tekst.classList.remove('vidi'); void tekst.offsetWidth; tekst.classList.add('vidi');

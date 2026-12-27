@@ -33,7 +33,7 @@ const NAZIVI = {
   oponasaj: 'Oponašaj zvukove', koliko: 'Koliko puta (brojanje zvukova)', sviranje: 'Naučena pjesmica',
   lavirint: 'Lavirint', tacke: 'Tačka do tačke', gdje: 'Gdje je (prijedlozi)',
   suprotnosti: 'Suprotnosti', redoslijed: 'Šta ide prvo (redoslijed)', razlike: 'Pronađi razlike',
-  pisanje: 'Pišemo slova', oblici: 'Oblici i boje',
+  pisanje: 'Pišemo slova', 'pisanje-mala': 'Mala slova', oblici: 'Oblici i boje',
 };
 function nazivVjezbe(k) {
   if (NAZIVI[k]) return NAZIVI[k];
@@ -225,6 +225,7 @@ const RUTE = {
   razlike: razlike,
   'laku-noc': lakuNoc,
   pisanje: pisanje,
+  'mala-slova': pisanjeMala,
   oblici: obliciIgra,
   sjene: sjene,
   spoji: spoji,
