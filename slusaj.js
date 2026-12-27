@@ -25,11 +25,11 @@ function sviraj(note, glasnoca = 1) {
   return kraj;
 }
 
-// Pravi snimci (CC0, Freesound): pas Pierre Grandjean 203128, pijetao bob58 164859, svinja tompallant 257858.
+// Pravi snimci životinja i stvari, autori i licence su u zvukovi/IZVORI.txt.
 const zvukoviBaferi = {};
 const zivi = (ime, t, d, od, rez) => ({ t, d, snimak: ime, od, rez });
 function ucitajZvukove() {
-  ['pas', 'pijetao', 'svinja'].filter(z => !(z in zvukoviBaferi)).forEach(z => {
+  ['pas', 'pijetao', 'svinja', ...Object.keys(SNIMCI)].filter(z => !(z in zvukoviBaferi)).forEach(z => {
     zvukoviBaferi[z] = null;
     fetch(`zvukovi/${z}.mp3`).then(r => { if (!r.ok) throw new Error('nema zvuka'); return r.arrayBuffer(); })
       .then(p => new Promise((da, ne) => audio().decodeAudioData(p, da, ne)))
@@ -41,7 +41,13 @@ window.addEventListener('hashchange', ucitajZvukove);
 function pustiZvuk(a, izlaz, t, n) {
   const s = a.createBufferSource();
   s.buffer = zvukoviBaferi[n.snimak];
-  s.connect(izlaz);
+  // Kratko pojačavanje i stišavanje, da isječak ne pucne.
+  const g = a.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(1, t + 0.008);
+  g.gain.setValueAtTime(1, t + n.d - 0.04);
+  g.gain.linearRampToValueAtTime(0, t + n.d);
+  s.connect(g).connect(izlaz);
   s.start(t, n.od, n.d);
 }
 
@@ -464,6 +470,19 @@ const STVARI = [
 Object.entries({ pas: 0.3, patka: 0.2, zaba: 0.4, svinja: 0.3, kokoska: 0.15, sova: 0.5, ptica: 0.12 })
   .forEach(([id, j]) => { ZIVOTINJE.find(z => z.id === id).jedan = j; });
 const SVI_ZVUCI = [...ZIVOTINJE, ...STVARI];
+// Pravi snimci: dijelovi [kad, trajanje, odakle u snimku]. Napravljeni zvuk ostaje rezerva dok se snimak ne učita.
+const SNIMCI = {
+  krava: [[0, 1.8, 0]], macka: [[0, 0.85, 0]], patka: [[0, 1.55, 0]], ovca: [[0, 1.25, 0]], konj: [[0, 1.75, 0]], zaba: [[0, 1.5, 0]],
+  sova: [[0, 1.3, 0]], ptica: [[0, 0.95, 0]], pcela: [[0, 1.9, 0]], lav: [[0, 2, 0]], vuk: [[0, 2.9, 0]], zmija: [[0, 1.5, 0]], kokoska: [[0, 2.15, 0]],
+  voz: [[0, 2.55, 0]], zvono: [[0, 1.1, 0], [0.6, 1.1, 0]], auto: [[0, 1.4, 0]], sat: [0, 0.5, 1, 1.5].map(t => [t, 0.3, 0]), bubanj: [[0, 0.48, 0], [0.5, 0.7, 0]],
+};
+// Jedan poziv za brojanje, isječen iz istog snimka.
+const JEDAN_POZIV = { patka: [0.46, 0], zaba: [0.3, 0.34], kokoska: [0.5, 1.49], sova: [0.48, 0.66], ptica: [0.35, 0], zvono: [0.6, 0], sat: [0.3, 0], bubanj: [0.48, 0] };
+SVI_ZVUCI.forEach(z => {
+  if (z.jedan) z.poziv = z.glas.filter(x => x.t < z.jedan);
+  if (JEDAN_POZIV[z.id]) z.poziv = [zivi(z.id, 0, ...JEDAN_POZIV[z.id], z.poziv)];
+  if (SNIMCI[z.id]) { const rez = z.glas; z.glas = SNIMCI[z.id].map(([t, d, od], i) => zivi(z.id, t, d, od, i ? [] : rez)); }
+});
 const zvukPoId = id => SVI_ZVUCI.find(z => z.id === id);
 
 /* ========== I1 Oponašaj (Glasovi): čuj zvuk, ponovi, snimi se ========== */
@@ -609,7 +628,7 @@ function kolikoPuta() {
 
   async function pusti(saTackama) {
     const z = izvori[i], n = brojevi[i];
-    const jedan = z.glas.filter(x => x.t < z.jedan);
+    const jedan = z.poziv;
     zakljucano = true;
     traka.innerHTML = '';
     await pauza(300);
@@ -660,7 +679,7 @@ function kolikoPuta() {
       if (!ziv() || izvori[i] !== z) return;
       // Ponovo, sad sa sličicama i glasnim brojanjem.
       traka.innerHTML = '';
-      const jedan = z.glas.filter(x => x.t < z.jedan);
+      const jedan = z.poziv;
       for (let k = 0; k < n; k++) {
         if (!ziv() || izvori[i] !== z) return;
         sviraj(jedan);
