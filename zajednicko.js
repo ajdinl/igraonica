@@ -206,7 +206,7 @@ const snimljenoIme = ime => Object.keys(snimke.imena).find(x => bezKvacica(x) ==
 function ukljuciIme() {
   const ime = snimke.popis && snimljenoIme(postavke.ime);
   if (!ime) return '';
-  snimke.imena[ime].forEach(k => { snimke.popis.add(k); fetch(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
+  snimke.imena[ime].k.forEach(k => { snimke.popis.add(k); fetch(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
   return ime;
 }
 const ucitajJson = f => fetch(`${GLAS_FOLDER}/${f}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -340,11 +340,11 @@ const utisaj = () => { reci.broj++; zaustaviSnimak(); if ('speechSynthesis' in w
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
 // Ime djeteta (upisuje se u dijelu za roditelje). Sovica ga ponekad doda u pohvalu.
 // Uz snimljeni glas ime se izgovara samo ako je snimljeno (provjera preko "Bravo, Ime!"), da se glasovi ne miješaju.
+// Vraća oblik za dozivanje (vokativ iz imena.json): Ajdin -> "Ajdine", Mona -> "Mona".
 const imeDjeteta = () => {
-  const i = (postavke.ime || '').trim();
-  if (!i || !snimljeniGlas()) return i;
-  const s = snimljenoIme(i);
-  return s && snimke.popis.has(kljucRecenice(`Bravo, ${s}!`)) ? s : '';
+  const i = (postavke.ime || '').trim(), s = snimljenoIme(i), v = s ? snimke.imena[s].v : '';
+  if (!i || !snimljeniGlas()) return v || i;
+  return v && snimke.popis.has(kljucRecenice(`Bravo, ${v}!`)) ? v : '';
 };
 // Za većinu imena su snimljene samo 3 rečenice, pa biraj između onih koje Sovica zna reći.
 const snimljeneOd = tekstovi => (snimljeniGlas() ? tekstovi.filter(t => recenice(t).every(r => snimke.popis.has(kljucRecenice(r)))) : tekstovi);

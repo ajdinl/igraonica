@@ -46,7 +46,7 @@ function nazivVjezbe(k) {
 
 const imePoruka = () => {
   if (!postavke.ime || !snimljeniGlas()) return '';
-  return imeDjeteta() ? 'Sovica zna ovo ime.' : 'Sovica još ne zna ovo ime, pa će pozdravljati bez imena.';
+  return imeDjeteta() ? `Sovica zna ovo ime i reći će: Bravo, ${imeDjeteta()}!` : 'Sovica još ne zna ovo ime, pa će pozdravljati bez imena.';
 };
 function roditelji() {
   const t = ekran({ nazad: '#/', naslov: 'Za roditelje', klasa: 'roditelji-ekran' });
