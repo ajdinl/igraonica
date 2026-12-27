@@ -599,6 +599,7 @@ svg .l { fill: none; stroke: var(--tinta); stroke-width: 4.5; stroke-linecap: ro
 .izbor-dugme.izabrano { background: var(--tinta); color: #fff; }
 .tekst-dugme { padding: 10px 16px; border-radius: 14px; background: var(--nebo); font-weight: 800; font-size: 15px; }
 .tekst-dugme.opasno { background: #FDE2DF; color: #B3261E; }
+.tekst-dugme[disabled] { opacity: 0.4; }
 
 @media (prefers-reduced-motion: reduce) {
   .scena-glavna, .opcija, .karta, .igraj.zove, .kraj-zvijezda, .nn-em { animation: none !important; }

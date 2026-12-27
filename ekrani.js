@@ -38,7 +38,7 @@ function upoznaj(id, igrajHref) {
     <div class="rijeci-mreza">${k.rijeci.map(([e, r]) => `
       <button class="stavka" data-r="${html(r)}"><span class="em">${e}</span><span class="natpis">${html(r)}</span></button>`).join('')}
     </div>
-    <a class="dugme siroko igraj" href="${igrajHref || '#/pronadji/' + k.id}" style="--boja:var(--trava)">▶ Igraj</a>`;
+    <a class="dugme siroko igraj" href="${html(igrajHref || '#/pronadji/' + k.id)}" style="--boja:var(--trava)">▶ Igraj</a>`;
   const cuo = new Set();
   $$('.stavka', t).forEach(s => s.addEventListener('click', () => {
     skoci(s);
@@ -86,7 +86,7 @@ function prica(id, pitanjaHref) {
     ${vodic(p.recenice[0][0], 'pripovjedac')}
     <div class="prica-dugmad">
       <button class="dugme okruglo ispocetka" aria-label="Ispočetka">↺</button>
-      <a class="dugme siroko igraj" href="${pitanjaHref || '#/prica-pitanja/' + p.id}" style="--boja:var(--trava)">▶ Pitanja</a>
+      <a class="dugme siroko igraj" href="${html(pitanjaHref || '#/prica-pitanja/' + p.id)}" style="--boja:var(--trava)">▶ Pitanja</a>
     </div>`;
   const glavna = $('.scena-glavna', t);
   const tacke = $$('.tacke i', t);

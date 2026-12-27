@@ -206,14 +206,25 @@ const snimljenoIme = ime => {
   const i = bezKvacica(ime || ''), imena = Object.keys(snimke.imena);
   return imena.find(x => bezKvacica(x) === i) || imena.find(x => bezKvacica(x, 'd') === i) || '';
 };
+// Skidanje sa rokom: kad rok istekne, AbortController stvarno prekine preuzimanje (i čitanje sadržaja).
+const ROK_SKIDANJA = 8000;
+async function dohvati(adresa, citaj = r => r, ms = ROK_SKIDANJA) {
+  const prekid = new AbortController();
+  const sat = setTimeout(() => prekid.abort(), ms);
+  try { return await citaj(await fetch(adresa, { signal: prekid.signal })); } finally { clearTimeout(sat); }
+}
+const citajZvuk = r => { if (!r.ok) throw new Error('nema snimka'); return r.arrayBuffer(); };
 // Dodaj u popis snimke izabranog imena i odmah ih preuzmi, da rade i bez interneta.
 function ukljuciIme() {
   const ime = snimke.popis && snimljenoIme(postavke.ime);
   if (!ime) return '';
-  snimke.imena[ime].k.forEach(k => { snimke.popis.add(k); fetch(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
+  snimke.imena[ime].k.forEach(k => { snimke.popis.add(k); dohvati(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
   return ime;
 }
-const ucitajJson = f => fetch(`${GLAS_FOLDER}/${f}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+// Ako mreža zapne, uzmi spisak iz memorije telefona. Ako ni tamo nema, null (govori glas telefona).
+const ucitajJson = f => dohvati(`${GLAS_FOLDER}/${f}`, r => (r.ok ? r.json() : null))
+  .catch(() => caches.match(`${GLAS_FOLDER}/${f}`).then(r => (r ? r.json() : null)))
+  .catch(() => null);
 snimke.spreman = Promise.all([ucitajJson('popis.json'), ucitajJson('imena.json')]).then(([p, imena]) => {
   if (!Array.isArray(p) || !p.length) return;
   snimke.popis = new Set(p);
@@ -223,15 +234,13 @@ snimke.spreman = Promise.all([ucitajJson('popis.json'), ucitajJson('imena.json')
   setTimeout(async () => {
     for (const k of p) {
       if (!navigator.onLine) return;
-      try { await fetch(`${GLAS_FOLDER}/${k}.mp3`); } catch (e) { return; }
+      try { await dohvati(`${GLAS_FOLDER}/${k}.mp3`); } catch (e) { return; }
     }
   }, 8000);
 }).catch(() => {});
 async function baferRecenice(k) {
   if (snimke.baferi.has(k)) return snimke.baferi.get(k);
-  const r = await fetch(`${GLAS_FOLDER}/${k}.mp3`);
-  if (!r.ok) throw new Error('nema snimka');
-  const podaci = await r.arrayBuffer();
+  const podaci = await dohvati(`${GLAS_FOLDER}/${k}.mp3`, citajZvuk);
   const b = await new Promise((da, ne) => audio().decodeAudioData(podaci, da, ne));
   snimke.baferi.set(k, b);
   if (snimke.baferi.size > 80) snimke.baferi.delete(snimke.baferi.keys().next().value);
@@ -483,6 +492,9 @@ const NALJEPNICE = ['🦄', '🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '�
 const ZVJEZDICA_PO_NALJEPNICI = 3;
 
 const napredak = Object.assign({ zvjezdice: 0, vjezbe: {} }, ucitaj('napredak', {}));
+// Oštećen zapis ne smije srušiti aplikaciju.
+napredak.zvjezdice = Math.max(0, Math.floor(+napredak.zvjezdice) || 0);
+['vjezbe', 'put'].forEach(k => { if (!napredak[k] || typeof napredak[k] !== 'object') napredak[k] = {}; });
 const brojNaljepnica = () => Math.min(NALJEPNICE.length, Math.floor(napredak.zvjezdice / ZVJEZDICA_PO_NALJEPNICI));
 
 // Težina 1 do 3. Na putu je zadaje nivo, inače raste s brojem odigranih puta.
@@ -531,7 +543,7 @@ function prikazi(id) {
 }
 document.addEventListener('pointerdown', e => { if (e.target.closest('[aria-label="Nazad"]')) prikazi.nazad = true; }, true);
 
-const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">${napredak.zvjezdice}</b></a>`;
+const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">${html(napredak.zvjezdice)}</b></a>`;
 
 // Prazan dinamički ekran sa gornjom trakom. Vraća element u koji se crta sadržaj.
 function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {

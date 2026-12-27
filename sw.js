@@ -1,5 +1,5 @@
 // Povećaj verziju kad se promijeni bilo koji fajl, da telefon preuzme novo.
-const VERZIJA = 'igraonica-v33';
+const VERZIJA = 'igraonica-v34';
 const FAJLOVI = [
   './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'prostor.js', 'svakodnevno.js', 'slova.js', 'put.js', 'app.js',
   'manifest.webmanifest', 'glas-d/popis.json', 'glas-d/imena.json',
@@ -11,10 +11,11 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERZIJA).then(c => c.addAll(FAJLOVI)).then(() => self.skipWaiting()));
 });
 
+// Briše samo svoje stare verzije, jer na istoj adresi (github.io) memoriju dijele i druge aplikacije.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(k => Promise.all(k.filter(x => x !== VERZIJA && x !== GLAS).map(x => caches.delete(x))))
+      .then(k => Promise.all(k.filter(x => x.startsWith('igraonica-') && x !== VERZIJA && x !== GLAS).map(x => caches.delete(x))))
       .then(() => caches.open(GLAS))
       .then(c => Promise.all(ZAMIJENJENI.map(k => c.delete(new URL(`glas-d/${k}.mp3`, self.registration.scope).href))))
       .then(() => self.clients.claim())

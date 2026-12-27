@@ -31,7 +31,7 @@ const zivi = (ime, t, d, od, rez) => ({ t, d, snimak: ime, od, rez });
 function ucitajZvukove() {
   ['pas', 'pijetao', 'svinja', ...Object.keys(SNIMCI)].filter(z => !(z in zvukoviBaferi)).forEach(z => {
     zvukoviBaferi[z] = null;
-    fetch(`zvukovi/${z}.mp3`).then(r => { if (!r.ok) throw new Error('nema zvuka'); return r.arrayBuffer(); })
+    dohvati(`zvukovi/${z}.mp3`, citajZvuk)
       .then(p => new Promise((da, ne) => audio().decodeAudioData(p, da, ne)))
       .then(b => { zvukoviBaferi[z] = b; }).catch(() => { delete zvukoviBaferi[z]; });
   });

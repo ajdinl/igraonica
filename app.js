@@ -55,8 +55,8 @@ function roditelji() {
     <section class="kartica">
       <h3>Napredak</h3>
       <p>⭐ ${napredak.zvjezdice} zvjezdica, ${brojNaljepnica()} od ${NALJEPNICE.length} naljepnica.</p>
-      <p>${Object.entries(PUT).map(([d, P]) => { const z = zvjezdiceDijela(d); return `${P.ime}: ${Object.keys(z).length} od ${P.nivoi.length} nivoa, ${Object.values(z).reduce((a, b) => a + b, 0)} zvjezdica`; }).join('<br>')}</p>
-      ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${v}×</td></tr>`).join('')}</table>`
+      <p>${Object.entries(PUT).map(([d, P]) => { const z = zvjezdiceNivoa(d); return `${P.ime}: ${z.filter(x => x).length} od ${P.nivoi.length} nivoa, ${z.reduce((a, b) => a + b, 0)} zvjezdica`; }).join('<br>')}</p>
+      ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${html(v)}×</td></tr>`).join('')}</table>`
         : '<p class="tiho">Još nema urađenih vježbi.</p>'}
     </section>
     <section class="kartica">
@@ -67,7 +67,7 @@ function roditelji() {
         <datalist id="spisak-imena">${Object.keys(snimke.imena).sort((a, b) => a.localeCompare(b, 'bs')).map(x => `<option value="${html(x)}">`).join('')}</datalist>
         <button class="tekst-dugme" id="spremi-ime">Spremi</button>
       </div>
-      <p class="tiho" id="ime-poruka" role="status">${imePoruka()}</p>
+      <p class="tiho" id="ime-poruka" role="status">${html(imePoruka())}</p>
     </section>
     <section class="kartica">
       <h3>Glas</h3>
@@ -104,6 +104,14 @@ function roditelji() {
     <section class="kartica">
       <h3>Brisanje</h3>
       <button class="tekst-dugme opasno" id="obrisi-napredak">Obriši zvjezdice i napredak</button>
+      <div id="obrisi-potvrda" hidden>
+        <p class="tiho" id="obrisi-uputa">Ovo se ne može vratiti. Za brisanje upiši OBRISI velikim slovima.</p>
+        <div class="ime-red">
+          <input id="obrisi-tekst" type="text" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="OBRISI" aria-labelledby="obrisi-uputa">
+          <button class="tekst-dugme opasno" id="obrisi-da" disabled>Obriši</button>
+          <button class="tekst-dugme" id="obrisi-ne">Odustani</button>
+        </div>
+      </div>
     </section>`;
   $$('[data-v]', t).forEach(b => b.addEventListener('click', () => {
     postavke.brzina = +b.dataset.v; spremiPostavke();
@@ -137,8 +145,23 @@ function roditelji() {
   };
   $('#spremi-ime', t).addEventListener('click', spremiIme);
   $('#ime-djeteta', t).addEventListener('keydown', e => { if (e.key === 'Enter') spremiIme(); });
+  // Brisanje u dva koraka: pitanje, pa upisana riječ, da se napredak ne obriše slučajno.
+  const potvrdaBrisanja = da => {
+    $('#obrisi-napredak', t).hidden = da;
+    $('#obrisi-potvrda', t).hidden = !da;
+    $('#obrisi-tekst', t).value = '';
+    $('#obrisi-da', t).disabled = true;
+  };
+  const upisano = () => $('#obrisi-tekst', t).value.trim() === 'OBRISI';
   $('#obrisi-napredak', t).addEventListener('click', () => {
     if (!confirm('Obrisati sve zvjezdice, naljepnice i statistiku?')) return;
+    potvrdaBrisanja(true);
+    $('#obrisi-tekst', t).focus();
+  });
+  $('#obrisi-tekst', t).addEventListener('input', () => { $('#obrisi-da', t).disabled = !upisano(); });
+  $('#obrisi-ne', t).addEventListener('click', () => potvrdaBrisanja(false));
+  $('#obrisi-da', t).addEventListener('click', () => {
+    if (!upisano()) return;
     napredak.zvjezdice = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
     roditelji();
   });
@@ -191,7 +214,7 @@ const RUTE = {
   pronadji: pronadji,
   price: () => put('price'),
   'price-sve': priceMeni,
-  prica: prica,
+  prica: id => prica(id), // link za pitanja nikad iz adrese
   'prica-pitanja': pricaPitanja,
   glasovi: () => put('glasovi'),
   'glasovi-sve': glasoviMeni,
@@ -238,8 +261,13 @@ const RUTE = {
   roditelji: roditelji,
 };
 
+// Dio adrese koji se ne može dekodirati ostaje kakav jeste. Ugrađena imena objekata (constructor, __proto__) nisu rute.
+function dekodiraj(dio) {
+  try { dio = decodeURIComponent(dio); } catch (e) {}
+  return dio in {} ? '' : dio;
+}
 function ruta() {
-  const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(dekodiraj);
   const fn = RUTE[dijelovi[0]] || RUTE[''];
   if (dijelovi[0] !== 'nivo') igra.nivo = null;
   muzika.utisana = false;
