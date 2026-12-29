@@ -79,7 +79,7 @@ function pisiSlova(mala) {
       ${vodic(`Ovo je ${mala ? 'malo ' : ''}slovo ${znak}. Kreni od zelene tačke i prati strelicu.`)}
       <div class="pisanje-karta${mala ? ' mala' : ''}" style="--boja:${boja}">
         <svg viewBox="0 0 100 100" class="pisanje-svg">
-          <defs><linearGradient id="duga-slovo" x1="0" y1="0" x2="1" y2="1">
+          <defs><linearGradient id="duga-slovo" gradientUnits="userSpaceOnUse" x1="22" y1="12" x2="78" y2="88">
             <stop offset="0" stop-color="#F2453D"/><stop offset=".25" stop-color="#FF9A2E"/><stop offset=".5" stop-color="#FFC93B"/>
             <stop offset=".75" stop-color="#2EAA4F"/><stop offset="1" stop-color="#2F8FE0"/></linearGradient></defs>
           ${mala ? '<path class="p-linije" d="M4 38 H96 M4 72 H96"/>' : ''}
