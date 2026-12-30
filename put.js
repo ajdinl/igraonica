@@ -23,6 +23,7 @@ const PUT = {
       N('lavirint-1', '🌀', 1, lavirint), N('tacke-1', '✍️', 1, tackeDoTacke), N('lavirint-2', '🌀', 2, lavirint), N('tacke-2', '✍️', 2, tackeDoTacke), N('lavirint-3', '🌀', 3, lavirint), N('tacke-3', '✍️', 3, tackeDoTacke),
       N('redoslijed-1', '🌅', 1, redoslijedIgra), N('razlike-1', '🔎', 1, razlike), N('redoslijed-2', '🌅', 2, redoslijedIgra), N('razlike-2', '🔎', 2, razlike), N('redoslijed-3', '🌅', 3, redoslijedIgra), N('razlike-3', '🔎', 3, razlike),
       N('oblici-1', '🔺', 1, obliciIgra), N('oblici-2', '🔺', 2, obliciIgra), N('oblici-3', '🔺', 3, obliciIgra),
+      N('baloni-1', '🎈', 1, baloni), N('baloni-2', '🎈', 2, baloni), N('baloni-3', '🎈', 3, baloni), // v36
     ],
   },
   rijeci: {

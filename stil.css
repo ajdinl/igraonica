@@ -1841,13 +1841,13 @@ body.noc #pozadina { opacity: 0; transition: opacity 1s; }
 .traka .oblacic .ponovi { width: 32px; height: 32px; font-size: 15px; right: 6px; }
 
 /* ================= v23: 8 kategorija na početnoj, novi putevi ================= */
-.plocice[data-n="8"] { gap: 12px; }
-.plocice[data-n="8"] .plocica { font-size: 20px; gap: 4px; text-align: center; line-height: 1.1; padding: 4px; }
-.plocice[data-n="8"] .plocica .ikona { font-size: 46px; }
+.plocice[data-n="10"] { gap: 12px; }
+.plocice[data-n="10"] .plocica { font-size: 20px; gap: 4px; text-align: center; line-height: 1.1; padding: 4px; }
+.plocice[data-n="10"] .plocica .ikona { font-size: 46px; }
 @media (max-height: 700px) {
-  .plocice[data-n="8"] { gap: 10px; }
-  .plocice[data-n="8"] .plocica { font-size: 17px; }
-  .plocice[data-n="8"] .plocica .ikona { font-size: 36px; }
+  .plocice[data-n="10"] { gap: 10px; }
+  .plocice[data-n="10"] .plocica { font-size: 17px; }
+  .plocice[data-n="10"] .plocica .ikona { font-size: 36px; }
   #pocetna .vodic.veliki .oblacic p { font-size: 17px; }
 }
 .tema-papir .mapa {
@@ -1927,3 +1927,153 @@ body.ceka-glas .oblacic::after {
   animation: ceka-glas 0.9s ease-in-out infinite;
 }
 @keyframes ceka-glas { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* ================= v36: 10 pločica na početnoj, Baloni i Moj svijet ================= */
+.plocice[data-n="10"] { gap: 11px 12px; }
+.plocice[data-n="10"] .plocica { font-size: 18px; gap: 2px; border-radius: 24px; min-height: 0; --usna: 8px; }
+.plocice[data-n="10"] .plocica .ikona { font-size: 40px; }
+@media (max-height: 700px) {
+  .plocice[data-n="10"] { gap: 10px; }
+  .plocice[data-n="10"] .plocica { font-size: 15px; gap: 0; }
+  .plocice[data-n="10"] .plocica .ikona { font-size: 30px; }
+}
+.nn-dugmad { display: flex; gap: 18px; }
+
+/* ---------- Baloni ---------- */
+.baloni-ekran .tijelo { gap: 8px; overflow: visible; padding-bottom: 0; }
+.balon-brojac { display: flex; justify-content: center; gap: 6px; min-height: 40px; align-items: center; }
+.balon-brojac span {
+  width: 34px; height: 40px; border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+  display: grid; place-items: center; font-size: 19px; font-weight: 900; line-height: 1; color: rgb(35 48 74 / 0.45);
+  background: rgb(255 255 255 / 0.6); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--b) 45%, #fff);
+}
+.balon-brojac span.puna { background: var(--b); color: #fff; animation: skoci 400ms ease-out; }
+.balon-brojac.sitno { gap: 4px; }
+.balon-brojac.sitno span { width: 23px; height: 27px; }
+/* Nebo ide do ruba ekrana, a baloni izlaze ispod donje ivice. */
+.balon-nebo {
+  position: relative; flex: 1; min-height: 0; touch-action: none; cursor: pointer;
+  margin: 0 -18px calc(-16px - var(--sigurno-dole)); overflow: hidden;
+}
+.balon { position: absolute; top: 100%; width: 82px; pointer-events: none; animation: balon-let var(--let) linear forwards; will-change: transform; }
+@keyframes balon-let { to { transform: translateY(calc(-1 * var(--put))); } }
+.balon-njih { transform-origin: 50% 0; animation: balon-njih var(--njih) ease-in-out infinite alternate; }
+@keyframes balon-njih { from { transform: translateX(-5px) rotate(-4deg); } to { transform: translateX(5px) rotate(4deg); } }
+.balon-njih.odbij { animation: tresi 400ms; }
+.balon-tijelo {
+  position: relative; height: 98px; display: grid; place-items: center;
+  border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--b) 55%, #fff) 0, var(--b) 52%, color-mix(in srgb, var(--b) 80%, #23304A) 100%);
+  box-shadow: 0 8px 14px rgb(20 60 100 / 0.16);
+}
+.balon-tijelo::before {
+  content: ''; position: absolute; left: 20%; top: 13%; width: 15px; height: 25px; border-radius: 50%;
+  background: rgb(255 255 255 / 0.65); transform: rotate(28deg);
+}
+.balon-u { position: relative; font-size: 46px; line-height: 1; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.2)); }
+.balon-u b { font-size: 50px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgb(0 0 0 / 0.22); }
+.balon-cvor { display: block; width: 0; height: 0; margin: -3px auto 0; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid color-mix(in srgb, var(--b) 80%, #23304A); }
+.balon-nit { display: block; width: 20px; height: 44px; margin: -1px auto 0; }
+.balon-nit path { fill: none; stroke: rgb(35 48 74 / 0.4); stroke-width: 2; stroke-linecap: round; }
+.balon.pukao .balon-njih { visibility: hidden; }
+.balon-komadi { position: absolute; left: 41px; top: 49px; }
+.balon-komadi i {
+  position: absolute; width: 20px; height: 13px; margin: -6px -10px; background: var(--b);
+  border-radius: 60% 20% 60% 20%; transform: rotate(var(--u)) translateX(20px); animation: balon-komad 400ms ease-out both;
+}
+@keyframes balon-komad { to { transform: rotate(var(--u)) translateX(74px) rotate(120deg) scale(0.3); opacity: 0; } }
+.balon-pad { position: absolute; font-size: 46px; line-height: 1; margin: -23px; pointer-events: none; animation: balon-pad 2.5s forwards; }
+@keyframes balon-pad {
+  0% { transform: scale(0.6); animation-timing-function: ease-out; }
+  12% { transform: translateY(-34px) scale(1.2); animation-timing-function: ease-in; }
+  50% { transform: translate(calc(var(--s) * 18px), var(--pad)) rotate(calc(var(--s) * 30deg)); animation-timing-function: ease-out; }
+  64% { transform: translate(calc(var(--s) * 30px), calc(var(--pad) - 46px)) rotate(calc(var(--s) * 10deg)); animation-timing-function: ease-in; }
+  78% { transform: translate(calc(var(--s) * 40px), var(--pad)); opacity: 1; }
+  100% { transform: translate(calc(var(--s) * 40px), var(--pad)); opacity: 0; }
+}
+
+/* ---------- Moj svijet ---------- */
+.svijet-ekran .tijelo { gap: 10px; overflow: visible; }
+.svijet-ekran .vodic-maskota { width: 58px; height: 64px; }
+.svijet-ekran .oblacic { padding: 8px 12px; }
+.svijet-ekran .oblacic p { font-size: 17px; }
+.svijet {
+  position: relative; flex: 1; min-height: 0; border-radius: 30px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 7px 0 rgb(35 48 74 / 0.14);
+}
+.svijet::after { content: ''; position: absolute; inset: 0; border-radius: 30px; box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.65); pointer-events: none; z-index: 5; }
+.svijet.novi-svijet { animation: novi-svijet 420ms ease-out; }
+@keyframes novi-svijet { from { transform: scale(0.94); opacity: 0.3; } }
+.svijet-slika, .svijet-slika svg, .svijet-likovi, .svijet-noc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.svijet-noc { background: linear-gradient(rgb(18 24 74 / 0.82), rgb(28 40 100 / 0.55)); opacity: 0; transition: opacity 700ms; pointer-events: none; }
+.noc-u-svijetu .svijet-noc { opacity: 1; }
+.svijet-noc i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #FFF6C9; animation: svijet-treperi 2s ease-in-out infinite; }
+@keyframes svijet-treperi { 50% { opacity: 0.25; transform: scale(0.6); } }
+.svijet-noc b { position: absolute; right: 14%; top: 17%; font-size: 54px; line-height: 1; }
+.svijet-izbor, .svijet-alati { position: absolute; top: 10px; z-index: 4; display: flex; gap: 6px; }
+.svijet-izbor { left: 10px; }
+.svijet-alati { right: 10px; }
+.svijet-dugme {
+  position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 27px; line-height: 1; background: rgb(255 255 255 / 0.88); box-shadow: 0 4px 0 rgb(35 48 74 / 0.2);
+}
+.svijet-dugme:active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(35 48 74 / 0.2); }
+.svijet-dugme.izabrano { background: #FFE36E; box-shadow: 0 4px 0 var(--suncokret-tamni), 0 0 0 3px #fff; }
+.svijet-dugme b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); font-size: 12px; background: #fff; border-radius: 99px; padding: 2px 6px; white-space: nowrap; box-shadow: 0 1px 2px rgb(35 48 74 / 0.3); }
+.sd-siv { filter: grayscale(1); opacity: 0.45; }
+
+.svijet-lik { position: absolute; display: grid; place-items: center; line-height: 1; touch-action: none; cursor: grab; }
+.svijet-lik.prazno { opacity: 0; }
+.svijet-lik.vuce { filter: drop-shadow(0 16px 10px rgb(0 0 0 / 0.25)); }
+.lik-miruje, .lik-em { display: block; transform-origin: 50% 100%; }
+.lik-em { filter: drop-shadow(0 5px 3px rgb(0 0 0 / 0.2)); }
+.lik-miruje { animation: lik-dise 3s ease-in-out infinite; }
+.k-leti .lik-miruje { animation: lik-lebdi 2.6s ease-in-out infinite; }
+.k-pliva .lik-miruje { animation: lik-pliva 3.6s ease-in-out infinite; }
+@keyframes lik-dise { 50% { transform: scale(1.04, 0.96); } }
+@keyframes lik-lebdi { 0%, 100% { transform: translateY(3px) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
+@keyframes lik-pliva { 0%, 100% { transform: translateX(-5px) rotate(-5deg); } 50% { transform: translateX(6px) rotate(4deg); } }
+.lik-em.doskoci { animation: lik-doskoci 480ms ease-out; }
+@keyframes lik-doskoci { 0% { transform: translateY(-26px) scale(1.15); } 45% { transform: scale(1.18, 0.78); } 70% { transform: translateY(-8px) scale(0.95, 1.07); } }
+.lik-em.radi-skace { animation: lik-skace 0.55s ease-out 2; }
+@keyframes lik-skace { 0%, 100% { transform: scale(1.1, 0.88); } 45% { transform: translateY(-75%) scale(0.94, 1.1); } }
+.lik-em.radi-leti { animation: lik-leti 1.4s ease-in-out; }
+@keyframes lik-leti { 25% { transform: translate(60%, -70%) rotate(18deg); } 50% { transform: translate(0, -130%) rotate(0); } 75% { transform: translate(-60%, -60%) rotate(-18deg); } }
+.lik-em.radi-pliva { animation: lik-plivaj 1.4s ease-in-out; transform-origin: 50% 50%; }
+@keyframes lik-plivaj { 30% { transform: translate(-70%, -20%) rotate(-12deg); } 65% { transform: translate(50%, -50%) rotate(200deg); } 100% { transform: rotate(360deg); } }
+.lik-em.radi-puze { animation: lik-puze 1.4s ease-in-out; }
+@keyframes lik-puze { 20% { transform: translateX(-20%) scale(1.15, 0.9); } 40% { transform: translateX(-40%); } 70% { transform: translateX(20%) scale(1.15, 0.9); } }
+
+.lik-zzz { position: absolute; right: -14%; top: -22%; font-size: 0.5em; opacity: 0; transition: opacity 500ms; pointer-events: none; }
+.noc-u-svijetu .svijet-lik:not(.budna) .lik-zzz { opacity: 1; animation: lebdi 2.4s ease-in-out infinite; }
+.noc-u-svijetu .svijet-lik:not(.budna) .lik-miruje { animation-duration: 5s; }
+.lik-miruje, .lik-em { transition: transform 600ms, filter 600ms; }
+.noc-u-svijetu .svijet-lik:not(.budna) .lik-em { transform: rotate(-14deg) translateY(4%); filter: brightness(0.72) saturate(0.85); }
+
+.plese .lik-miruje { animation: lik-plese 0.6s ease-in-out infinite; }
+.plese .svijet-lik:nth-child(even) .lik-miruje { animation-direction: reverse; }
+@keyframes lik-plese { 0%, 100% { transform: rotate(-16deg); } 25%, 75% { transform: translateY(-16%) scale(0.96, 1.06); } 50% { transform: rotate(16deg); } }
+
+.svijet-ladica { display: flex; align-items: center; gap: 4px; background: #FFF8EA; border-radius: 24px; padding: 8px 6px; box-shadow: 0 6px 0 #E7D6B4; }
+.ladica-red { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; justify-items: center; align-content: center; min-height: 104px; }
+.svijet-stavka, .ladica-poklon {
+  width: min(52px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 31px; line-height: 1;
+  background: #fff; box-shadow: 0 0 0 2px #fff, 0 3px 7px rgb(0 0 0 / 0.16); touch-action: none; cursor: grab;
+}
+.svijet-stavka.prazno { opacity: 0.25; }
+.svijet-stavka.vani { background: transparent; box-shadow: inset 0 0 0 3px rgb(35 48 74 / 0.1); font-size: 0; }
+.svijet-stavka.vani::before { content: attr(data-n); font-size: 28px; opacity: 0.28; }
+.ladica-poklon { position: relative; background: transparent; box-shadow: inset 0 0 0 3px rgb(35 48 74 / 0.1); font-size: 28px; }
+.ladica-poklon b { position: absolute; bottom: -4px; font-size: 12px; background: var(--suncokret); border-radius: 99px; padding: 2px 6px; }
+.ladica-strelica { width: 34px; height: 76px; border-radius: 16px; background: #fff; font-size: 28px; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 #E7D6B4; flex-shrink: 0; }
+.ladica-strelica[hidden] { display: none; }
+.ladica-strelica[disabled] { opacity: 0.3; }
+@media (max-height: 700px) { .ladica-red { min-height: 94px; } .svijet-stavka, .ladica-poklon { width: min(44px, 100%); font-size: 28px; } }
+
+/* Album: ulaz u Moj svijet */
+.dugme.u-svijet { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; color: #fff; font-size: 20px; font-weight: 900; text-shadow: 0 2px 0 rgb(0 0 0 / 0.18); flex-shrink: 0; }
+.dugme.u-svijet span { font-size: 28px; line-height: 1; text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .balon-njih, .lik-miruje, .svijet-noc i, .lik-zzz { animation: none !important; }
+}

@@ -1,7 +1,7 @@
 // Povećaj verziju kad se promijeni bilo koji fajl, da telefon preuzme novo.
-const VERZIJA = 'igraonica-v35';
+const VERZIJA = 'igraonica-v36';
 const FAJLOVI = [
-  './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'prostor.js', 'svakodnevno.js', 'slova.js', 'put.js', 'app.js',
+  './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'prostor.js', 'svakodnevno.js', 'slova.js', 'baloni.js', 'mojsvijet.js', 'put.js', 'app.js',
   'manifest.webmanifest', 'glas-d/popis.json', 'glas-d/imena.json',
   'zvukovi/auto.mp3', 'zvukovi/bubanj.mp3', 'zvukovi/kokoska.mp3', 'zvukovi/konj.mp3', 'zvukovi/krava.mp3', 'zvukovi/lav.mp3', 'zvukovi/macka.mp3', 'zvukovi/ovca.mp3', 'zvukovi/pas.mp3', 'zvukovi/patka.mp3', 'zvukovi/pcela.mp3', 'zvukovi/pijetao.mp3', 'zvukovi/ptica.mp3', 'zvukovi/sat.mp3', 'zvukovi/sova.mp3', 'zvukovi/svinja.mp3', 'zvukovi/voz.mp3', 'zvukovi/vuk.mp3', 'zvukovi/zaba.mp3', 'zvukovi/zmija.mp3', 'zvukovi/zvono.mp3',
   'ikone/igraonica-180.png', 'ikone/igraonica-192.png', 'ikone/igraonica-512.png',

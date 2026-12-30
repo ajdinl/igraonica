@@ -5,6 +5,7 @@
 
 function album() {
   const t = ekran({ nazad: '#/', naslov: 'Album', klasa: 'album-ekran' });
+  const ziv = sesijaZiva();
   const imam = brojNaljepnica();
   const doSljedece = ZVJEZDICA_PO_NALJEPNICI - (napredak.zvjezdice % ZVJEZDICA_PO_NALJEPNICI);
   const poruka = imam ? `Imaš ${imam} ${imam % 10 === 1 && imam % 100 !== 11 ? 'naljepnicu' : (imam % 10 >= 2 && imam % 10 <= 4 && (imam % 100 < 12 || imam % 100 > 14)) ? 'naljepnice' : 'naljepnica'}!` : 'Skupljaj zvjezdice za naljepnice!';
@@ -12,14 +13,18 @@ function album() {
     ${imam < NALJEPNICE.length ? `<div class="do-sljedece" aria-label="Do sljedeće naljepnice">
       ${Array.from({ length: ZVJEZDICA_PO_NALJEPNICI }, (_, k) => `<span class="ds-zv ${k < ZVJEZDICA_PO_NALJEPNICI - doSljedece ? 'puna' : ''}">${ZVIJEZDA}</span>`).join('')}
       <span class="ds-strelica">›</span><span class="ds-poklon">🎁</span></div>` : ''}
+    ${imam ? '<a class="dugme u-svijet" href="#/svijet" style="--boja:var(--trava)"><span>🌍</span>Pusti ih u Moj svijet</a>' : ''}
     <div class="album">${NALJEPNICE.map((n, i) => i < imam
       ? `<button class="naljepnica" style="--ugao:${((i * 37) % 11) - 5}deg" data-i="${i}">${n}</button>`
       : `<span class="naljepnica zakljucana"><span>${n}</span></span>`).join('')}</div>`;
   $$('button.naljepnica', t).forEach(b => b.addEventListener('click', () => {
     skoci(b); zvuk.pop(); iskreNa(b, { broj: 6, daljina: 50, znakovi: ['✨'] });
+    javiSe(NALJEPNICE[b.dataset.i], ziv);
   }));
-  $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(poruka); });
-  reci(poruka);
+  // Broj naljepnica nije snimljen, zato Sovica kaže kraću rečenicu.
+  const izgovori = imam ? 'Ovo su tvoje naljepnice!' : poruka;
+  $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(izgovori); });
+  reci(izgovori);
 }
 
 /* ---------- Za roditelje ---------- */
@@ -33,7 +38,7 @@ const NAZIVI = {
   oponasaj: 'Oponašaj zvukove', koliko: 'Koliko puta (brojanje zvukova)', sviranje: 'Naučena pjesmica',
   lavirint: 'Lavirint', tacke: 'Tačka do tačke', gdje: 'Gdje je (prijedlozi)',
   suprotnosti: 'Suprotnosti', redoslijed: 'Šta ide prvo (redoslijed)', razlike: 'Pronađi razlike',
-  pisanje: 'Pišemo slova', 'pisanje-mala': 'Mala slova', oblici: 'Oblici i boje',
+  pisanje: 'Pišemo slova', 'pisanje-mala': 'Mala slova', oblici: 'Oblici i boje', baloni: 'Baloni',
 };
 function nazivVjezbe(k) {
   if (NAZIVI[k]) return NAZIVI[k];
@@ -163,6 +168,7 @@ function roditelji() {
   $('#obrisi-da', t).addEventListener('click', () => {
     if (!upisano()) return;
     napredak.zvjezdice = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
+    spremi('svijet', {});
     roditelji();
   });
 }
@@ -250,6 +256,8 @@ const RUTE = {
   pisanje: pisanje,
   'mala-slova': pisanjeMala,
   oblici: obliciIgra,
+  baloni: baloni,
+  svijet: mojSvijet,
   sjene: sjene,
   spoji: spoji,
   'pronadji-sve': pronadjiSve,

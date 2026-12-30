@@ -524,11 +524,16 @@ function pokaziNaljepnicu(n) {
   const k = document.createElement('div');
   k.className = 'nova-naljepnica';
   k.innerHTML = `<div class="nn-kutija"><div class="nn-em">${n}</div><p>Nova naljepnica!</p>
-    <button class="dugme veliko" style="--boja:var(--trava)">✓</button></div>`;
+    <div class="nn-dugmad"><a class="dugme veliko" href="#/svijet" style="--boja:var(--more)" aria-label="Pusti je u Moj svijet">🌍</a>
+    <button class="dugme veliko" style="--boja:var(--trava)" aria-label="U redu">✓</button></div></div>`;
   document.body.appendChild(k);
   zvuk.naljepnica();
   reci('Nova naljepnica!');
+  // Prozor može iskočiti dok dijete brzo tapka: prvi trenutak dodiri ne rade ništa, da ga ne odvedu iz igre.
+  const od = Date.now();
+  k.addEventListener('click', e => { if (Date.now() - od < 900) { e.preventDefault(); e.stopPropagation(); } }, true);
   $('button', k).addEventListener('click', () => { k.remove(); zvuk.klik(); });
+  $('a', k).addEventListener('click', () => k.remove());
 }
 
 /* ---------- Ekrani ---------- */
