@@ -47,8 +47,11 @@ function audio() {
 
 // iOS nekad usred igre ostavi zvuk mrtav: resume() ne pomogne, ili piše 'running' a sat zvuka stoji.
 // Svaki dodir provjeri da li sat ide. Ako ne ide, sljedeći dodir napravi novi zvuk (iOS to dozvoljava samo u dodiru).
+// Poslije minimiziranja je gore: piše 'running', sat ide, a ništa se ne čuje. To se ne može prepoznati,
+// zato prvi dodir poslije svakog povratka u igru uvijek napravi novi zvuk (iznova).
 const cuvarZvuka = {
-  napravljen: 0, tajmer: 0, stao: null,
+  napravljen: 0, tajmer: 0, stao: null, iznova: false, otkucaj: Date.now(),
+  otisao() { if (ac) this.iznova = true; },
   provjeri() {
     if (!ac || this.tajmer || document.hidden) return;
     const a = audio(), t = a.currentTime;
@@ -58,15 +61,17 @@ const cuvarZvuka = {
     }, 600);
   },
   dodir() {
-    if (ac && this.stao !== null && !snimac.snima() && Date.now() - this.napravljen > 3000) {
-      const oporavljen = ac.state === 'running' && ac.currentTime !== this.stao;
-      this.stao = null;
+    if (ac && !snimac.snima() && (this.iznova || (this.stao !== null && Date.now() - this.napravljen > 3000))) {
+      const oporavljen = !this.iznova && ac.state === 'running' && ac.currentTime !== this.stao;
+      this.stao = null; this.iznova = false;
       if (!oporavljen) {
         const stari = ac;
         clearTimeout(this.tajmer); this.tajmer = 0;
         ac = null;
         audio();
         try { const p = stari.close(); if (p) p.catch(() => {}); } catch (e) {}
+        // Rečenica koja je bila u toku kreće ispočetka na novom zvuku.
+        if (snimke.dalje) snimke.dalje();
       }
     }
     this.provjeri();
@@ -81,7 +86,14 @@ const cuvarZvuka = {
   },
 };
 ['touchend', 'click'].forEach(g => document.addEventListener(g, () => cuvarZvuka.dodir(), true));
-document.addEventListener('visibilitychange', () => cuvarZvuka.provjeri());
+document.addEventListener('visibilitychange', () => { if (document.hidden) cuvarZvuka.otisao(); else cuvarZvuka.provjeri(); });
+window.addEventListener('pagehide', () => cuvarZvuka.otisao());
+// Aplikacija sa početnog ekrana nekad ne javi da je minimizirana. Rupa u otkucajima znači da je bila zaustavljena.
+setInterval(() => {
+  const sad = Date.now();
+  if (sad - cuvarZvuka.otkucaj > 4000) cuvarZvuka.otisao();
+  cuvarZvuka.otkucaj = sad;
+}, 1000);
 ['pageshow', 'focus'].forEach(d => window.addEventListener(d, () => cuvarZvuka.provjeri()));
 
 function ton(od, doF, trajanje, tip = 'sine', jacina = 0.18, kasnjenje = 0) {
@@ -232,7 +244,7 @@ if ('speechSynthesis' in window) {
    Ako bilo koja rečenica iz teksta nije snimljena, cijeli tekst ide preko glasa telefona,
    da se glasovi ne miješaju usred rečenice. Alat za snimanje: igraonica-alati/glas. */
 const GLAS_FOLDER = 'glas-d';
-const snimke = { popis: null, imena: {}, baferi: new Map(), izvor: null, fali: [] };
+const snimke = { popis: null, imena: {}, baferi: new Map(), izvor: null, dalje: null, fali: [] };
 const snimljeniGlas = () => postavke.glasSovice !== 'telefon' && !!snimke.popis;
 const normalizujRecenicu = s => { s = s.toLowerCase().replace(/\s+/g, ' ').trim(); return /[.!?]$/.test(s) ? s : s + '.'; };
 const recenice = t => (t.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(x => /[a-zčćžšđ0-9]/i.test(x));
@@ -290,6 +302,7 @@ async function baferRecenice(k) {
 }
 function zaustaviSnimak() {
   if (snimke.izvor) { try { snimke.izvor.onended = null; snimke.izvor.stop(); } catch (e) {} snimke.izvor = null; }
+  snimke.dalje = null;
   // Prekinuti reci() se odmah ispuni, kao kad se prekine glas telefona.
   if (snimke.gotov) { const g = snimke.gotov; snimke.gotov = null; g(); }
 }
@@ -320,7 +333,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
       if (gotovo) return;
       ucitano();
       gotovo = true;
-      if (moj === reci.broj) { snimke.izvor = null; snimke.gotov = null; document.body.classList.remove('govori'); muzika.prilagodi(); }
+      if (moj === reci.broj) { snimke.izvor = null; snimke.dalje = null; snimke.gotov = null; document.body.classList.remove('govori'); muzika.prilagodi(); }
       res();
     };
     // Snimak nije stigao na vrijeme, zvuk je blokiran ili je nešto puklo: cijeli tekst govori glas telefona.
@@ -343,21 +356,22 @@ function reciSnimkom(tekst, kljucevi, opcije) {
       // iOS poslije zaključavanja ili poziva zna držati zvuk zaustavljen, tad snimak ne bi bio čujan.
       if (!(await cuvarZvuka.radi())) return telefonom();
       if (gotovo) return;
-      for (const b of baferi) {
+      for (let n = 0; n < baferi.length; n++) {
+        const b = baferi[n], a = audio();
         await new Promise(sljedeca => {
-          const a = audio();
           const izv = a.createBufferSource();
           izv.buffer = b;
           izv.connect(a.destination);
           let sat;
           const dalje = () => { clearTimeout(sat); izv.onended = null; sljedeca(); };
           izv.onended = dalje;
-          snimke.izvor = izv;
+          snimke.izvor = izv; snimke.dalje = dalje;
           izv.start();
           // Sigurnost ako onended nikad ne stigne: zaustavi ovaj snimak prije sljedećeg.
           sat = setTimeout(() => { try { izv.stop(); } catch (e) {} dalje(); }, b.duration * 1000 + 1500);
         });
         if (gotovo) return;
+        if (a !== ac) n--; // zvuk je napravljen ponovo (cuvarZvuka), ova rečenica se nije čula do kraja
       }
       zavrsi();
     }).catch(telefonom);
