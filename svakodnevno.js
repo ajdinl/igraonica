@@ -268,6 +268,15 @@ const uspavanka = {
   zakazi() {
     if (!this.svira) return;
     const a = audio(), OTK = 0.62;
+    // Zvuk je u međuvremenu napravljen ponovo (cuvarZvuka): nastavi istu uspavanku na novom.
+    if (a !== this.izlaz.context) {
+      const ostalo = this.kraj - this.izlaz.context.currentTime;
+      this.izlaz = a.createGain();
+      this.izlaz.gain.value = 0.32;
+      this.izlaz.connect(a.destination);
+      this.sljedeca = a.currentTime + 0.1;
+      this.kraj = a.currentTime + ostalo;
+    }
     // Poslije zaključanog ekrana ne sviraj propuštene note odjednom.
     if (this.sljedeca < a.currentTime) this.sljedeca = a.currentTime + 0.1;
     while (this.sljedeca < a.currentTime + 1) {

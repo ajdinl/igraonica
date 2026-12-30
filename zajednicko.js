@@ -39,10 +39,50 @@ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } ca
 
 let ac = null;
 function audio() {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
+  if (!ac || ac.state === 'closed') { ac = new (window.AudioContext || window.webkitAudioContext)(); cuvarZvuka.napravljen = Date.now(); }
+  // Poslije poziva, Siri ili zaključanog ekrana iOS stavi stanje 'interrupted', ne samo 'suspended'.
+  if (ac.state !== 'running') try { const p = ac.resume(); if (p) p.catch(() => {}); } catch (e) {}
   return ac;
 }
+
+// iOS nekad usred igre ostavi zvuk mrtav: resume() ne pomogne, ili piše 'running' a sat zvuka stoji.
+// Svaki dodir provjeri da li sat ide. Ako ne ide, sljedeći dodir napravi novi zvuk (iOS to dozvoljava samo u dodiru).
+const cuvarZvuka = {
+  napravljen: 0, tajmer: 0, stao: null,
+  provjeri() {
+    if (!ac || this.tajmer || document.hidden) return;
+    const a = audio(), t = a.currentTime;
+    this.tajmer = setTimeout(() => {
+      this.tajmer = 0;
+      this.stao = a === ac && !document.hidden && (a.state !== 'running' || a.currentTime === t) ? a.currentTime : null;
+    }, 600);
+  },
+  dodir() {
+    if (ac && this.stao !== null && !snimac.snima() && Date.now() - this.napravljen > 3000) {
+      const oporavljen = ac.state === 'running' && ac.currentTime !== this.stao;
+      this.stao = null;
+      if (!oporavljen) {
+        const stari = ac;
+        clearTimeout(this.tajmer); this.tajmer = 0;
+        ac = null;
+        audio();
+        try { const p = stari.close(); if (p) p.catch(() => {}); } catch (e) {}
+      }
+    }
+    this.provjeri();
+  },
+  // Sačekaj kratko da se zvuk vrati. Vraća da li radi.
+  async radi(ms = 800) {
+    for (const kraj = Date.now() + ms; audio().state !== 'running';) {
+      if (Date.now() > kraj) return false;
+      await pauza(50);
+    }
+    return true;
+  },
+};
+['touchend', 'click'].forEach(g => document.addEventListener(g, () => cuvarZvuka.dodir(), true));
+document.addEventListener('visibilitychange', () => cuvarZvuka.provjeri());
+['pageshow', 'focus'].forEach(d => window.addEventListener(d, () => cuvarZvuka.provjeri()));
 
 function ton(od, doF, trajanje, tip = 'sine', jacina = 0.18, kasnjenje = 0) {
   if (!postavke.efekti) return;
@@ -124,6 +164,8 @@ const muzika = {
   zakazi() {
     if (!this.svira) return;
     const a = audio();
+    // Zvuk je u međuvremenu napravljen ponovo (cuvarZvuka): kreni iznova na novom.
+    if (a !== this.izlaz.context) { this.svira = false; this.start(); return; }
     while (this.sljedeca < a.currentTime + 0.7) {
       const k = this.korak % MELODIJA.length;
       const m = MELODIJA[k];
@@ -292,16 +334,18 @@ function reciSnimkom(tekst, kljucevi, opcije) {
     };
     // Novi reci() ili utisaj() odmah ispuni ovaj, i dok se snimci još učitavaju.
     snimke.gotov = zavrsi;
-    const a = audio();
+    audio();
     sporo = setTimeout(() => { if (!gotovo) document.body.classList.add('ceka-glas'); }, 250);
     const rok = new Promise((_, ne) => setTimeout(() => ne(new Error('sporo')), 3000));
     Promise.race([Promise.all(kljucevi.map(baferRecenice)), rok]).then(async baferi => {
       if (gotovo) return;
       ucitano();
       // iOS poslije zaključavanja ili poziva zna držati zvuk zaustavljen, tad snimak ne bi bio čujan.
-      if (a.state !== 'running') return telefonom();
+      if (!(await cuvarZvuka.radi())) return telefonom();
+      if (gotovo) return;
       for (const b of baferi) {
         await new Promise(sljedeca => {
+          const a = audio();
           const izv = a.createBufferSource();
           izv.buffer = b;
           izv.connect(a.destination);
@@ -393,7 +437,12 @@ const snimac = {
     utisaj();
     muzika.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {
+      // Mikrofon odbijen: vrati običan zvuk, inače sve ostane tiho (iOS pušta na slušalicu).
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e2) {}
+      muzika.start();
+      throw e;
+    }
     const tip = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
     this.rec = new MediaRecorder(this.stream, tip ? { mimeType: tip } : undefined);
     const dijelovi = [];
@@ -407,6 +456,7 @@ const snimac = {
         this.url = dijelovi.length ? URL.createObjectURL(new Blob(dijelovi, { type: this.rec.mimeType || tip || 'audio/mp4' })) : null;
         res(this.url);
         muzika.start();
+        cuvarZvuka.provjeri();
       };
     });
     this.rec.start();
