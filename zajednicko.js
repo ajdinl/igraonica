@@ -35,10 +35,13 @@ function sesijaZiva() { const s = sesija; return () => s === sesija; }
 
 /* ---------- Zvuk ---------- */
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+const tipZvuka = tip => { try { if (navigator.audioSession) navigator.audioSession.type = tip; } catch (e) {} };
+tipZvuka('playback');
 
 let ac = null;
 function audio() {
+  // Dok je igra minimizirana zvuk je namjerno zatvoren (cuvarZvuka.zatvori), ne pravi novi i ne budi ga.
+  if (ac && cuvarZvuka.zatvoren) return ac;
   if (!ac || ac.state === 'closed') { ac = new (window.AudioContext || window.webkitAudioContext)(); cuvarZvuka.napravljen = Date.now(); }
   // Poslije poziva, Siri ili zaključanog ekrana iOS stavi stanje 'interrupted', ne samo 'suspended'.
   if (ac.state !== 'running') try { const p = ac.resume(); if (p) p.catch(() => {}); } catch (e) {}
@@ -47,54 +50,81 @@ function audio() {
 
 // iOS nekad usred igre ostavi zvuk mrtav: resume() ne pomogne, ili piše 'running' a sat zvuka stoji.
 // Svaki dodir provjeri da li sat ide. Ako ne ide, sljedeći dodir napravi novi zvuk (iOS to dozvoljava samo u dodiru).
-// Poslije minimiziranja je gore: piše 'running', sat ide, a ništa se ne čuje. To se ne može prepoznati,
-// zato prvi dodir poslije svakog povratka u igru uvijek napravi novi zvuk (iznova).
+//
+// Poslije minimiziranja je gore: piše 'running', sat ide, a ništa se ne čuje. WebKit pamti da je zvuk telefona
+// upaljen iako ga je iOS ugasio, pa ga više ne pali. To zaboravi tek kad je tip sesije 'auto' i nijedan
+// AudioContext nije otvoren, zato je redoslijed važan: 'auto', zatvori stari, 'playback', pa tek onda novi.
+// Zatvara se već pri minimiziranju. Pri povratku se novi pravi poslije 1 s (ranije iOS još odbija zvuk),
+// a prvi dodir ga uvijek napravi još jednom, jer dodir stiže samo kad je igra stvarno aktivna.
 const cuvarZvuka = {
-  napravljen: 0, tajmer: 0, stao: null, iznova: false, otkucaj: Date.now(),
-  otisao() { if (ac) this.iznova = true; },
+  napravljen: 0, tajmer: 0, povratak: 0, stao: null, iznova: false, zatvoren: false, otkucaj: Date.now(),
+  otisao() {
+    clearTimeout(this.povratak); this.povratak = 0;
+    if (!ac) return;
+    this.iznova = true;
+    // Uspavanka smije svirati i dalje ako telefon to dozvoli, nju obnovi prvi dodir.
+    if (!snimac.snima() && !(typeof uspavanka !== 'undefined' && uspavanka.svira)) this.zatvori();
+  },
+  vratio() {
+    if (document.hidden) return;
+    if (!this.zatvoren) return this.provjeri();
+    if (!this.povratak) this.povratak = setTimeout(() => { this.povratak = 0; if (this.zatvoren && !document.hidden) this.napravi(); }, 1000);
+  },
+  zatvori() {
+    if (!ac || this.zatvoren) return;
+    this.zatvoren = true;
+    clearTimeout(this.tajmer); this.tajmer = 0;
+    tipZvuka('auto');
+    try { const p = ac.close(); if (p) p.catch(() => {}); } catch (e) {}
+  },
+  napravi() {
+    this.zatvori();
+    clearTimeout(this.povratak); this.povratak = 0;
+    this.stao = null; this.zatvoren = false;
+    tipZvuka('playback');
+    ac = null;
+    audio();
+    // Rečenica koja je bila u toku kreće ispočetka na novom zvuku.
+    if (snimke.dalje) snimke.dalje();
+  },
   provjeri() {
-    if (!ac || this.tajmer || document.hidden) return;
+    if (!ac || this.zatvoren || this.tajmer || document.hidden) return;
     const a = audio(), t = a.currentTime;
     this.tajmer = setTimeout(() => {
       this.tajmer = 0;
       this.stao = a === ac && !document.hidden && (a.state !== 'running' || a.currentTime === t) ? a.currentTime : null;
     }, 600);
   },
+  // Početak dodira zatvori stari zvuk, pa je do kraja dodira stvarno zatvoren i novi kreće čist.
+  pocetakDodira() { if (this.iznova && !snimac.snima()) this.zatvori(); },
   dodir() {
-    if (ac && !snimac.snima() && (this.iznova || (this.stao !== null && Date.now() - this.napravljen > 3000))) {
-      const oporavljen = !this.iznova && ac.state === 'running' && ac.currentTime !== this.stao;
-      this.stao = null; this.iznova = false;
-      if (!oporavljen) {
-        const stari = ac;
-        clearTimeout(this.tajmer); this.tajmer = 0;
-        ac = null;
-        audio();
-        try { const p = stari.close(); if (p) p.catch(() => {}); } catch (e) {}
-        // Rečenica koja je bila u toku kreće ispočetka na novom zvuku.
-        if (snimke.dalje) snimke.dalje();
-      }
+    if (ac && !snimac.snima()) {
+      const mrtav = this.stao !== null && Date.now() - this.napravljen > 3000 && !(ac.state === 'running' && ac.currentTime !== this.stao);
+      if (this.iznova || this.zatvoren || mrtav) { this.iznova = false; this.napravi(); }
     }
     this.provjeri();
   },
-  // Sačekaj kratko da se zvuk vrati. Vraća da li radi.
+  // Sačekaj kratko da se zvuk vrati (vrijeme dok je igra minimizirana se ne računa). Vraća da li radi.
   async radi(ms = 800) {
-    for (const kraj = Date.now() + ms; audio().state !== 'running';) {
-      if (Date.now() > kraj) return false;
+    for (let kraj = Date.now() + ms; audio().state !== 'running' || this.zatvoren;) {
+      if (this.zatvoren) kraj = Date.now() + ms;
+      else if (Date.now() > kraj) return false;
       await pauza(50);
     }
     return true;
   },
 };
-['touchend', 'click'].forEach(g => document.addEventListener(g, () => cuvarZvuka.dodir(), true));
-document.addEventListener('visibilitychange', () => { if (document.hidden) cuvarZvuka.otisao(); else cuvarZvuka.provjeri(); });
+document.addEventListener('touchstart', () => cuvarZvuka.pocetakDodira(), { capture: true, passive: true });
+['touchend', 'touchcancel', 'click'].forEach(g => document.addEventListener(g, () => cuvarZvuka.dodir(), true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) cuvarZvuka.otisao(); else cuvarZvuka.vratio(); });
 window.addEventListener('pagehide', () => cuvarZvuka.otisao());
 // Aplikacija sa početnog ekrana nekad ne javi da je minimizirana. Rupa u otkucajima znači da je bila zaustavljena.
 setInterval(() => {
   const sad = Date.now();
-  if (sad - cuvarZvuka.otkucaj > 4000) cuvarZvuka.otisao();
+  if (ac && sad - cuvarZvuka.otkucaj > 4000) cuvarZvuka.iznova = true;
   cuvarZvuka.otkucaj = sad;
 }, 1000);
-['pageshow', 'focus'].forEach(d => window.addEventListener(d, () => cuvarZvuka.provjeri()));
+['pageshow', 'focus'].forEach(d => window.addEventListener(d, () => cuvarZvuka.vratio()));
 
 function ton(od, doF, trajanje, tip = 'sine', jacina = 0.18, kasnjenje = 0) {
   if (!postavke.efekti) return;
@@ -371,7 +401,13 @@ function reciSnimkom(tekst, kljucevi, opcije) {
           sat = setTimeout(() => { try { izv.stop(); } catch (e) {} dalje(); }, b.duration * 1000 + 1500);
         });
         if (gotovo) return;
-        if (a !== ac) n--; // zvuk je napravljen ponovo (cuvarZvuka), ova rečenica se nije čula do kraja
+        // Zvuk je zatvoren ili napravljen ponovo (cuvarZvuka), ova rečenica se nije čula do kraja.
+        // Sačekaj da novi proradi (nekad tek na dodir), pa je ponovi.
+        if (a !== ac || cuvarZvuka.zatvoren) {
+          n--;
+          for (let c = 0; c < 100 && !gotovo && (cuvarZvuka.zatvoren || ac.state !== 'running'); c++) await pauza(200);
+          if (gotovo) return;
+        }
       }
       zavrsi();
     }).catch(telefonom);
