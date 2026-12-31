@@ -1,15 +1,15 @@
 'use strict';
 
-/* ---------- Paleta ---------- */
+/* ---------- Palette ---------- */
 
 const izabranaBoja = { bojanje: BOJE[0], crtanje: BOJE[6] };
 
-// Samo za crtanje: duga četkica i pečati (naljepnice koje se utisnu dodirom).
+// Drawing only: rainbow brush and stamps (stickers placed by touch).
 const DUGA = { b: 'duga', ime: 'duga' };
 const PECAT = { b: 'pecat', ime: 'pečati' };
 const PECATI = ['⭐', '❤️', '🌸', '🦋', '🐞', '☀️', '🌈', '🐶', '🐱', '🚗', '🍎', '🎈'];
 let izabraniPecat = PECATI[0];
-const VELICINE_PECATA = [28, 42, 62]; // samo na bojanci
+const VELICINE_PECATA = [28, 42, 62]; // coloring only
 let velicinaPecata = 42;
 
 function napraviPaletu(el) {
@@ -71,7 +71,7 @@ function pokaziPecate(paleta, da) {
 }
 $$('.paleta').forEach(napraviPaletu);
 
-/* ---------- Bojanka ---------- */
+/* ---------- Coloring ---------- */
 
 function svgCrteza(c, boje = {}, pecati = []) {
   const div = document.createElement('div');
@@ -160,7 +160,7 @@ function otvoriBojanku(id) {
     if (!el) return;
     e.preventDefault();
     const i = el.dataset.i;
-    const nova = izabranaBoja.bojanje.b; // null = gumica
+    const nova = izabranaBoja.bojanje.b; // null = eraser
     const stara = bojanje.boje[i] || null;
     if (stara === nova) return;
     bojanje.istorija.push([i, stara]);
@@ -214,11 +214,11 @@ $('#bojanje-nazad').addEventListener('click', () => {
   $('#bojanje-nazad').disabled = !bojanje.istorija.length;
 });
 
-/* ---------- Slobodno crtanje ---------- */
+/* ---------- Free drawing ---------- */
 
 const platno = $('#platno');
-const ctx = platno.getContext('2d');
-// [{b, d, t:[[x,y],...]}] koordinate podijeljene širinom platna, da se oblik ne razvuče kad se ekran okrene
+const platnoCtx = platno.getContext('2d');
+// [{b, d, t:[[x,y],...]}] coordinates divided by the canvas width, so shapes do not stretch when the screen rotates
 let potezi = ucitaj('crtanje2', []);
 let debljina = 14;
 let trenutni = null;
@@ -232,18 +232,19 @@ function velicinaPlatna() {
   nacrtajSve();
 }
 
-function nacrtajPotez(p) {
-  const w = platno.width, h = platno.width;
-  const s = w / 360; // debljina je zadana za širinu od 360 px
+// Draws on the canvas, or on another canvas of width w (providno = the eraser erases instead of painting white).
+function nacrtajPotez(p, ctx = platnoCtx, w = platno.width, providno = false) {
+  const h = w;
+  const s = w / 360; // thickness is defined for a width of 360 px
   const t = p.t;
-  if (p.s) { // pečat
+  if (p.s) { // stamp
     ctx.font = `${p.d * s * 3.4}px system-ui`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(p.s, t[0][0] * w, t[0][1] * h);
     return;
   }
-  if (p.b === 'duga') { // svaki komadić poteza u drugoj boji
+  if (p.b === 'duga') { // every piece of the stroke in a different color
     ctx.lineWidth = p.d * s;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -257,6 +258,7 @@ function nacrtajPotez(p) {
     }
     return;
   }
+  ctx.globalCompositeOperation = providno && !p.b ? 'destination-out' : 'source-over';
   ctx.strokeStyle = p.b || '#fff';
   ctx.fillStyle = p.b || '#fff';
   ctx.lineWidth = p.d * s * (p.b ? 1 : 1.8);
@@ -266,6 +268,7 @@ function nacrtajPotez(p) {
     ctx.beginPath();
     ctx.arc(t[0][0] * w, t[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
     return;
   }
   ctx.beginPath();
@@ -277,12 +280,13 @@ function nacrtajPotez(p) {
   const z = t[t.length - 1];
   ctx.lineTo(z[0] * w, z[1] * h);
   ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 function nacrtajSve() {
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, platno.width, platno.height);
-  potezi.forEach(nacrtajPotez);
+  platnoCtx.fillStyle = '#fff';
+  platnoCtx.fillRect(0, 0, platno.width, platno.height);
+  potezi.forEach(p => nacrtajPotez(p));
   if (trenutni) nacrtajPotez(trenutni);
   $('#crtanje-nazad').disabled = !potezi.length;
 }
@@ -293,7 +297,7 @@ function tacka(e) {
 }
 
 platno.addEventListener('pointerdown', e => {
-  if (trenutni) return; // samo jedan prst
+  if (trenutni) return; // one finger only
   e.preventDefault();
   if (izabranaBoja.crtanje === PECAT) {
     const [x, y] = tacka(e);
@@ -319,7 +323,7 @@ platno.addEventListener('pointermove', e => {
 function zavrsiPotez(e) {
   if (!trenutni || e.pointerId !== trenutni.id) return;
   const { b, d, t } = trenutni;
-  // zaokruži na 4 decimale da spremanje bude manje
+  // round to 4 decimals to keep the saved data small
   potezi.push({ b, d, t: t.map(([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]) });
   trenutni = null;
   spremi('crtanje2', potezi);
@@ -352,6 +356,7 @@ $('#potvrda-da').addEventListener('click', () => {
   $('#potvrda').hidden = true;
   potezi = [];
   spremi('crtanje2', potezi);
+  spremi('crtanje-id', ''); // the next drawing is a new one in the album too
   nacrtajSve();
   zvuk.pop();
 });

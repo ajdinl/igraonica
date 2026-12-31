@@ -1,7 +1,7 @@
 'use strict';
-// Navigacija, početni ekran, album i dio za roditelje.
+// Navigation, home screen, album and the parents' section.
 
-/* ---------- Album naljepnica ---------- */
+/* ---------- Sticker album ---------- */
 
 function album() {
   const t = ekran({ nazad: '#/', naslov: 'Album', klasa: 'album-ekran' });
@@ -16,18 +16,22 @@ function album() {
     ${imam ? '<a class="dugme u-svijet" href="#/svijet" style="--boja:var(--trava)"><span>🌍</span>Pusti ih u Moj svijet</a>' : ''}
     <div class="album">${NALJEPNICE.map((n, i) => i < imam
       ? `<button class="naljepnica" style="--ugao:${((i * 37) % 11) - 5}deg" data-i="${i}">${n}</button>`
+      : `<span class="naljepnica zakljucana"><span>${n}</span></span>`).join('')}</div>
+    <h3 class="album-podnaslov">🎁 Posebne naljepnice za dnevne zadatke</h3>
+    <div class="album zlatni">${ZLATNE.map((n, i) => i < napredak.zlatne
+      ? `<button class="naljepnica" style="--ugao:${((i * 37) % 11) - 5}deg" data-z="${i}">${n}</button>`
       : `<span class="naljepnica zakljucana"><span>${n}</span></span>`).join('')}</div>`;
   $$('button.naljepnica', t).forEach(b => b.addEventListener('click', () => {
     skoci(b); zvuk.pop(); iskreNa(b, { broj: 6, daljina: 50, znakovi: ['✨'] });
-    javiSe(NALJEPNICE[b.dataset.i], ziv);
+    javiSe(b.dataset.z ? ZLATNE[b.dataset.z] : NALJEPNICE[b.dataset.i], ziv);
   }));
-  // Broj naljepnica nije snimljen, zato Sovica kaže kraću rečenicu.
+  // The number of stickers is not recorded, so Sovica says a shorter sentence.
   const izgovori = imam ? 'Ovo su tvoje naljepnice!' : poruka;
   $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(izgovori); });
   reci(izgovori);
 }
 
-/* ---------- Za roditelje ---------- */
+/* ---------- For parents ---------- */
 
 const NAZIVI = {
   pronadji: 'Riječi: pronađi', 'prvi-glas': 'Prvi glas', slogovi: 'Slogovi', parovi: 'Parovi', sjene: 'Sjene',
@@ -38,7 +42,7 @@ const NAZIVI = {
   oponasaj: 'Oponašaj zvukove', koliko: 'Koliko puta (brojanje zvukova)', sviranje: 'Naučena pjesmica',
   lavirint: 'Lavirint', tacke: 'Tačka do tačke', gdje: 'Gdje je (prijedlozi)',
   suprotnosti: 'Suprotnosti', redoslijed: 'Šta ide prvo (redoslijed)', razlike: 'Pronađi razlike',
-  pisanje: 'Pišemo slova', 'pisanje-mala': 'Mala slova', oblici: 'Oblici i boje', baloni: 'Baloni',
+  pisanje: 'Pišemo slova', 'pisanje-mala': 'Mala slova', oblici: 'Oblici i boje', baloni: 'Baloni', 'moje-ime': 'Moje ime',
 };
 function nazivVjezbe(k) {
   if (NAZIVI[k]) return NAZIVI[k];
@@ -56,12 +60,30 @@ const imePoruka = () => {
 function roditelji() {
   const t = ekran({ nazad: '#/', naslov: 'Za roditelje', klasa: 'roditelji-ekran' });
   const stavke = Object.entries(napredak.vjezbe).sort((a, b) => nazivVjezbe(a[0]).localeCompare(nazivVjezbe(b[0]), 'bs'));
+  const d = dan(), ogranicenje = +postavke.vrijeme || 0;
   t.innerHTML = `
     <section class="kartica">
+      <h3>Vrijeme za igru</h3>
+      <p>Danas: <b>${Math.floor(d.s / 60)} min</b>${ogranicenje ? ` od ${ogranicenje + d.plus} min` : ''}.</p>
+      <div class="izbor" role="group" aria-label="Vrijeme za igru na dan">
+        ${[[0, 'Bez kraja'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min']].map(([v, n]) => `<button class="izbor-dugme ${ogranicenje === v ? 'izabrano' : ''}" data-vr="${v}">${n}</button>`).join('')}
+      </div>
+      <p class="tiho">Kad dnevno vrijeme istekne, dijete završi igru koju je počelo, a Sovica kaže da je umorna i ide spavati. Laku noć radi i poslije toga.</p>
+      ${ogranicenje ? '<button class="tekst-dugme" id="dodaj-vrijeme">Dodaj 10 minuta za danas</button>' : ''}
+    </section>
+    <section class="kartica">
+      <h3>Zadnja sedmica</h3>
+      ${sedmicaHtml()}
+    </section>
+    <section class="kartica">
+      <h3>Šta ide dobro, a šta vježbati</h3>
+      ${pregledHtml()}
+    </section>
+    <section class="kartica">
       <h3>Napredak</h3>
-      <p>⭐ ${napredak.zvjezdice} zvjezdica, ${brojNaljepnica()} od ${NALJEPNICE.length} naljepnica.</p>
+      <p>⭐ ${napredak.zvjezdice} zvjezdica, ${brojNaljepnica()} od ${NALJEPNICE.length} naljepnica, ${napredak.zlatne} od ${ZLATNE.length} posebnih.</p>
       <p>${Object.entries(PUT).map(([d, P]) => { const z = zvjezdiceNivoa(d); return `${P.ime}: ${z.filter(x => x).length} od ${P.nivoi.length} nivoa, ${z.reduce((a, b) => a + b, 0)} zvjezdica`; }).join('<br>')}</p>
-      ${stavke.length ? `<table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${html(v)}×</td></tr>`).join('')}</table>`
+      ${stavke.length ? `<details><summary>Koliko puta je urađena svaka vježba</summary><table class="statistika">${stavke.map(([k, v]) => `<tr><td>${html(nazivVjezbe(k))}</td><td>${html(v)}×</td></tr>`).join('')}</table></details>`
         : '<p class="tiho">Još nema urađenih vježbi.</p>'}
     </section>
     <section class="kartica">
@@ -110,7 +132,7 @@ function roditelji() {
       <h3>Brisanje</h3>
       <button class="tekst-dugme opasno" id="obrisi-napredak">Obriši zvjezdice i napredak</button>
       <div id="obrisi-potvrda" hidden>
-        <p class="tiho" id="obrisi-uputa">Ovo se ne može vratiti. Za brisanje upiši OBRISI velikim slovima.</p>
+        <p class="tiho" id="obrisi-uputa">Ovo se ne može vratiti. Sačuvani crteži ostaju. Za brisanje upiši OBRISI velikim slovima.</p>
         <div class="ime-red">
           <input id="obrisi-tekst" type="text" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="OBRISI" aria-labelledby="obrisi-uputa">
           <button class="tekst-dugme opasno" id="obrisi-da" disabled>Obriši</button>
@@ -123,6 +145,18 @@ function roditelji() {
     $$('[data-v]', t).forEach(x => x.classList.toggle('izabrano', x === b));
     reci('Ovako sada govorim.');
   }));
+  $$('[data-vr]', t).forEach(b => b.addEventListener('click', () => {
+    postavke.vrijeme = +b.dataset.vr; spremiPostavke();
+    zvuk.klik();
+    roditelji();
+  }));
+  if (ogranicenje) $('#dodaj-vrijeme', t).addEventListener('click', () => {
+    // If time ran out long ago, count from now, so the child really gets 10 minutes.
+    d.plus = Math.max(d.plus, Math.ceil(d.s / 60) - ogranicenje) + 10;
+    spremiDane();
+    zvuk.tacno();
+    roditelji();
+  });
   $$('[data-gs]', t).forEach(b => b.addEventListener('click', () => {
     postavke.glasSovice = b.dataset.gs; spremiPostavke();
     $$('[data-gs]', t).forEach(x => x.classList.toggle('izabrano', x === b));
@@ -150,7 +184,7 @@ function roditelji() {
   };
   $('#spremi-ime', t).addEventListener('click', spremiIme);
   $('#ime-djeteta', t).addEventListener('keydown', e => { if (e.key === 'Enter') spremiIme(); });
-  // Brisanje u dva koraka: pitanje, pa upisana riječ, da se napredak ne obriše slučajno.
+  // Deleting takes two steps: a question and a typed word, so progress is not erased by accident.
   const potvrdaBrisanja = da => {
     $('#obrisi-napredak', t).hidden = da;
     $('#obrisi-potvrda', t).hidden = !da;
@@ -167,13 +201,14 @@ function roditelji() {
   $('#obrisi-ne', t).addEventListener('click', () => potvrdaBrisanja(false));
   $('#obrisi-da', t).addEventListener('click', () => {
     if (!upisano()) return;
-    napredak.zvjezdice = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
+    napredak.zvjezdice = 0; napredak.zlatne = 0; napredak.vjezbe = {}; napredak.put = {}; spremi('napredak', napredak);
+    Object.keys(znanje).forEach(k => delete znanje[k]); spremi('znanje', znanje);
     spremi('svijet', {});
     roditelji();
   });
 }
 
-/* ---------- Početni ekran ---------- */
+/* ---------- Home screen ---------- */
 
 function pozdravi(prvi) {
   const i = imeDjeteta(), sat = new Date().getHours();
@@ -190,10 +225,11 @@ function pocetna() {
   $('.pocetna-vodic').innerHTML = vodic(tekst, 'veliki');
   $('.pocetna-vodic .vodic-maskota').addEventListener('click', () => { radost(); reci(tekst); });
   $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; });
+  danasTraka();
 }
 dugiPritisak($('#roditelji-ulaz'), 1500, () => { zvuk.klik(); location.hash = '#/roditelji'; });
 
-/* ---------- Navigacija ---------- */
+/* ---------- Navigation ---------- */
 
 function pokreni(fn) {
   sesija++;
@@ -220,7 +256,7 @@ const RUTE = {
   pronadji: pronadji,
   price: () => put('price'),
   'price-sve': priceMeni,
-  prica: id => prica(id), // link za pitanja nikad iz adrese
+  prica: id => prica(id), // the link for questions is never taken from the address
   'prica-pitanja': pricaPitanja,
   glasovi: () => put('glasovi'),
   'glasovi-sve': glasoviMeni,
@@ -254,6 +290,9 @@ const RUTE = {
   razlike: razlike,
   'laku-noc': lakuNoc,
   pisanje: pisanje,
+  'moje-ime': pisiIme,
+  danas: danasEkran,
+  crtezi: crteziEkran,
   'mala-slova': pisanjeMala,
   oblici: obliciIgra,
   baloni: baloni,
@@ -269,7 +308,7 @@ const RUTE = {
   roditelji: roditelji,
 };
 
-// Dio adrese koji se ne može dekodirati ostaje kakav jeste. Ugrađena imena objekata (constructor, __proto__) nisu rute.
+// A route part that cannot be decoded stays as it is. Built-in object names (constructor, __proto__) are not routes.
 function dekodiraj(dio) {
   try { dio = decodeURIComponent(dio); } catch (e) {}
   return dio in {} ? '' : dio;
@@ -278,18 +317,21 @@ function ruta() {
   const dijelovi = location.hash.replace(/^#\/?/, '').split('/').map(dekodiraj);
   const fn = RUTE[dijelovi[0]] || RUTE[''];
   if (dijelovi[0] !== 'nivo') igra.nivo = null;
+  if (dijelovi[0] !== igra.zadatak) igra.zadatak = null;
   muzika.utisana = false;
-  // Izlaz iz Laku noć: odmah ugasi uspavanku i noćni izgled.
+  // Leaving Laku noć: turn off the lullaby and the night look right away.
   if (dijelovi[0] !== 'laku-noc') { uspavanka.stop(); document.body.classList.remove('noc'); }
+  $$('.rad-prozor').forEach(x => x.remove());
+  if (vrijeme.provjeri()) return;
   pokreni(() => fn(...dijelovi.slice(1)));
   if (!muzika.utisana) muzika.start();
 }
 window.addEventListener('hashchange', () => { zvuk.klik(); ruta(); });
 ruta();
 
-/* ---------- Ekran za učitavanje ----------
-   Likovi skakuću dok se stranica učita i dok se spreme prvi snimci Sovice (pozdrav i pohvale).
-   Najmanje 1 s da se likovi vide, najviše 5 s da dijete ne čeka. */
+/* ---------- Loading screen ----------
+   Characters hop while the page loads and Sovica's first clips are prepared (greeting and praise).
+   At least 1 s so the characters are seen, at most 5 s so the child does not wait. */
 (() => {
   const u = $('#ucitavanje');
   if (!u) return;
@@ -305,7 +347,7 @@ ruta();
   u.addEventListener('click', skloni);
 })();
 
-/* ---------- Rad bez interneta ---------- */
+/* ---------- Offline support ---------- */
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

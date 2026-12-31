@@ -1,22 +1,22 @@
-Izvori zvukova (isječeni i ujednačeni po glasnoći)
+Sound sources (trimmed and normalized in loudness)
 
-CC0, Freesound: pas (Pierre Grandjean 203128), pijetao (bob58 164859), svinja (tompallant 257858),
-mačka (peridactyloptrix 214759), krava (lolamadeus 194899), kokoška (felix.blume 187549),
-ptica (urupin 122616), sat (AntumDeluge 188033), auto (lovretta 141240)
+CC0, Freesound: dog (Pierre Grandjean 203128), rooster (bob58 164859), pig (tompallant 257858),
+cat (peridactyloptrix 214759), cow (lolamadeus 194899), hen (felix.blume 187549),
+bird (urupin 122616), clock (AntumDeluge 188033), car (lovretta 141240)
 
 Wikimedia Commons:
-konj: Horse sound effect.wav, Zagzav12, CC0
-zvono: Bell-ring.flac, qubodup, CC0
-ovca: Sheep bleating.ogg, earthcalling, javno vlasništvo
-lav: Lion raring-sound1TamilNadu178.ogg, த*உழவன், javno vlasništvo
-vuk: Wolf howls.ogg, javno vlasništvo
-zmija: Rattlesnake.ogg, javno vlasništvo
-patka: Anas platyrhynchos - Mallard - XC62258.ogg, Jonathon Jongsma, CC BY-SA 3.0
-žaba: Marsh frog (Pelophylax ridibundus) call.ogg, Llivermore, CC BY-SA 4.0
-sova: Strix aluco - Tawny Owl XC565861.mp3, Alvaro Ortiz Troncoso, CC BY-SA 4.0
-bubanj: Bass drum.ogg, Clngre, CC BY-SA 3.0
-pčela: Bee buzzing sound (animal noises).opus, Free Sounds Library / Spanac, CC BY 3.0
-voz: WWS Steamlocomotive.ogg i WWS SteamWhistle.ogg, Work With Sounds / Konrad Gutkowski, CC BY 4.0
+horse: Horse sound effect.wav, Zagzav12, CC0
+bell: Bell-ring.flac, qubodup, CC0
+sheep: Sheep bleating.ogg, earthcalling, public domain
+lion: Lion raring-sound1TamilNadu178.ogg, த*உழவன், public domain
+wolf: Wolf howls.ogg, public domain
+snake: Rattlesnake.ogg, public domain
+duck: Anas platyrhynchos - Mallard - XC62258.ogg, Jonathon Jongsma, CC BY-SA 3.0
+frog: Marsh frog (Pelophylax ridibundus) call.ogg, Llivermore, CC BY-SA 4.0
+owl: Strix aluco - Tawny Owl XC565861.mp3, Alvaro Ortiz Troncoso, CC BY-SA 4.0
+drum: Bass drum.ogg, Clngre, CC BY-SA 3.0
+bee: Bee buzzing sound (animal noises).opus, Free Sounds Library / Spanac, CC BY 3.0
+train: WWS Steamlocomotive.ogg and WWS SteamWhistle.ogg, Work With Sounds / Konrad Gutkowski, CC BY 4.0
 
-Isječci sa CC BY-SA licencom dijele se pod istom licencom.
+Excerpts of CC BY-SA recordings are shared under the same license.
 https://creativecommons.org/licenses/

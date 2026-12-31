@@ -1,8 +1,9 @@
 'use strict';
-// Sve vježbe: riječi, priče, glasovi, slogovi i mozgalice.
+// All exercises: words, stories, sounds, syllables and brain teasers.
 
-/* ========== Kviz: pitanje i nekoliko slika za odabir ==========
-   pitanja: [{ pitaj, prikaz?, opcije:[{e|boja|broj, tacno, rijec}], poslije?(dugme), kolone? }] */
+/* ========== Quiz: a question and a few pictures to choose from ==========
+   pitanja: [{ pitaj, prikaz?, opcije:[{e|boja|broj, tacno, rijec, zna?}], poslije?(button), kolone?, zna? }]
+   zna is the knowledge key (ucenje.js) of the question, and on an option the name of what the child confused it with. */
 
 function sadrzajOpcije(o) {
   if (o.boja) return `<span class="mrlja" style="background:${o.boja}"></span>`;
@@ -40,6 +41,9 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
 
   async function odgovor(o, b) {
     if (zakljucano || b.classList.contains('pogresno')) return;
+    const p = pitanja[i];
+    // Only the first attempt counts as knowledge.
+    if (p.zna && !p.upamceno) { p.upamceno = true; upamti(p.zna, !!o.tacno, o.zna); }
     if (!o.tacno) {
       b.classList.add('pogresno');
       zvuk.netacno();
@@ -53,7 +57,6 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
     iskreNa(b);
     radost();
     $$('.tacke i', t)[i].classList.add('puna');
-    const p = pitanja[i];
     if (p.poslije) await p.poslije(b, vrh);
     else await reci(o.rijec ? pohvalaSa(o.rijec) : pohvala());
     if (!ziv()) return;
@@ -67,23 +70,24 @@ function kviz({ nazad, naslov, kljuc, pitanja, ponovo }) {
   prikaziPitanje();
 }
 
-/* ========== O5 Riječi: upoznaj i pronađi ========== */
+/* ========== Words: explore and find ========== */
 
 function pronadji(id) {
   const k = KATEGORIJE.find(x => x.id === id);
   if (!k) return rijeciMeni();
   const brojOpcija = [3, 4, 4][tezina('pronadji') - 1];
-  const pitanja = uzmi(k.rijeci, 5).map(([e, r]) => {
-    const ostali = uzmi(k.rijeci.filter(x => x[1] !== r), brojOpcija - 1);
+  const pitanja = uzmiPoZnanju(k.rijeci, 5, x => 'rijec:' + x[1]).map(([e, r]) => {
+    const ostali = uzmiSlicne('rijec:' + r, k.rijeci.filter(x => x[1] !== r), brojOpcija - 1, x => x[1]);
     return {
       pitaj: gdje(r),
-      opcije: [{ e, tacno: true, rijec: r }, ...ostali.map(([e2, r2]) => ({ e: e2, rijec: r2 }))],
+      zna: 'rijec:' + r,
+      opcije: [{ e, tacno: true, rijec: r }, ...ostali.map(([e2, r2]) => ({ e: e2, rijec: r2, zna: r2 }))],
     };
   });
   kviz({ nazad: '#/rijeci/' + id, naslov: k.ime, kljuc: 'pronadji', pitanja, ponovo: () => pokreni(() => pronadji(id)) });
 }
 
-/* ========== O4 Priče ========== */
+/* ========== Stories ========== */
 
 function pricaPitanja(id) {
   const p = PRICE.find(x => x.id === id);
@@ -92,19 +96,20 @@ function pricaPitanja(id) {
     pitaj: q.p,
     opcije: q.o.map((o, i) => typeof o === 'string'
       ? { e: o, tacno: i === q.t }
-      : { boja: o.boja, rijec: o.ime, tacno: i === q.t }),
+      : typeof o === 'number' ? { broj: o, tacno: i === q.t }
+        : { boja: o.boja, rijec: o.ime, tacno: i === q.t }),
   }));
   kviz({ nazad: '#/prica/' + id, naslov: p.ime, kljuc: 'prica:' + id, pitanja, ponovo: () => pokreni(() => pricaPitanja(id)) });
 }
 
-/* ========== O10 Glasovi ========== */
+/* ========== Sounds ========== */
 
 function oznaciGlas(tekst, g) {
   const obrazac = { L: 'l(?!j)', N: 'n(?!j)', D: 'd(?!ž)' }[g] || g.toLowerCase();
   return html(tekst).replace(new RegExp(obrazac, 'gi'), m => `<b class="ist">${m}</b>`);
 }
 
-/* ========== O8 Prvi glas ========== */
+/* ========== First sound ========== */
 
 function prviGlas(r) {
   const w = r.toLowerCase();
@@ -121,23 +126,24 @@ function prviGlasKviz() {
   rijeci.forEach(x => (grupe[x.g] = grupe[x.g] || []).push(x));
   const glasovi = Object.keys(grupe).filter(g => new Set(grupe[g].map(x => x.e)).size >= 2 && !'aeiou'.includes(g));
 
-  const pitanja = uzmi(glasovi, 5).map(g => {
+  const pitanja = uzmiPoZnanju(glasovi, 5, g => 'glas:' + g).map(g => {
     const [primjer, odgovor] = uzmi(grupe[g].filter((x, i, a) => a.findIndex(y => y.e === x.e) === i), 2);
-    const drugi = uzmi(rijeci.filter(x => x.g !== g && x.e !== odgovor.e && x.e !== primjer.e), 2);
+    const drugi = uzmiSlicne('glas:' + g, rijeci.filter(x => x.g !== g && x.e !== odgovor.e && x.e !== primjer.e), 2, x => x.g);
     const S = g[0].toUpperCase() + g.slice(1);
     return {
       pitaj: `${veliko(primjer.r)}. Šta još počinje tako?`,
       prikaz: `<div class="prvi-glas"><span class="veliko-slovo">${S}</span><span class="primjer">${primjer.e}</span></div>`,
-      opcije: [{ e: odgovor.e, tacno: true, rijec: odgovor.r }, ...drugi.map(x => ({ e: x.e, rijec: x.r }))],
+      opcije: [{ e: odgovor.e, tacno: true, rijec: odgovor.r }, ...drugi.map(x => ({ e: x.e, rijec: x.r, zna: x.g }))],
+      zna: 'glas:' + g,
       poslije: () => reci(`${pohvalaSa(odgovor.r)} Počinju isto.`),
     };
   });
   kviz({ nazad: '#/glasovi-sve', naslov: 'Prvi glas', kljuc: 'prvi-glas', pitanja, ponovo: () => pokreni(prviGlasKviz) });
 }
 
-/* ========== Mozgalice ========== */
+/* ========== Brain teasers ========== */
 
-/* --- Sjene --- */
+/* --- Shadows --- */
 function sjene() {
   const kat = KATEGORIJE.filter(k => ['zivotinje', 'voce', 'vozila', 'igracke'].includes(k.id));
   const pitanja = Array.from({ length: 5 }, () => {
@@ -153,7 +159,7 @@ function sjene() {
   kviz({ nazad: '#/igre', naslov: 'Sjene', kljuc: 'sjene', pitanja, ponovo: () => pokreni(sjene) });
 }
 
-/* --- Pronađi sve --- */
+/* --- Find them all --- */
 function pronadjiSve() {
   const k = nasumicno(KATEGORIJE.filter(x => x.svi));
   const t = ekran({ nazad: '#/igre', naslov: 'Pronađi sve', klasa: 'pronadji-ekran' });
@@ -180,7 +186,7 @@ function pronadjiSve() {
   reci(k.svi);
 }
 
-/* --- Šta ne pripada --- */
+/* --- Odd one out --- */
 function nePripada() {
   const kat = KATEGORIJE.filter(x => x.svi);
   const pitanja = Array.from({ length: 5 }, () => {
@@ -198,7 +204,7 @@ function nePripada() {
   kviz({ nazad: '#/igre', naslov: 'Šta ne pripada', kljuc: 'ne-pripada', pitanja, ponovo: () => pokreni(nePripada) });
 }
 
-/* --- Dovrši niz --- */
+/* --- Complete the pattern --- */
 function niz() {
   const obrasci = [['AB', 'AB', 'AB', 'AAB', 'ABB'], ['AB', 'AB', 'AAB', 'ABB', 'ABC'], ['AAB', 'ABB', 'ABC', 'ABC', 'AABB']][tezina('niz') - 1];
   const izvor = [...KATEGORIJE[0].rijeci, ...KATEGORIJE[1].rijeci].map(x => x[0]);
@@ -220,19 +226,20 @@ function niz() {
   kviz({ nazad: '#/igre', naslov: 'Dovrši niz', kljuc: 'niz', pitanja, ponovo: () => pokreni(niz) });
 }
 
-/* --- Brojanje --- */
+/* --- Counting --- */
 const BROJEVI = ['jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet'];
 function brojanje() {
   const maks = [5, 7, 9][tezina('brojanje') - 1];
   const izvor = [...KATEGORIJE[0].rijeci, ...KATEGORIJE[1].rijeci, ...KATEGORIJE[4].rijeci].map(x => x[0]);
-  const brojevi = promijesaj(Array.from({ length: maks }, (_, i) => i + 1)).slice(0, 5);
+  const brojevi = uzmiPoZnanju(Array.from({ length: maks }, (_, i) => i + 1), 5, n => 'broj:' + n);
   const pitanja = brojevi.map(n => {
     const e = nasumicno(izvor);
-    const drugi = uzmi(Array.from({ length: maks }, (_, i) => i + 1).filter(x => x !== n), 2);
+    const drugi = uzmiSlicne('broj:' + n, Array.from({ length: maks }, (_, i) => i + 1).filter(x => x !== n), 2, x => x);
     return {
       pitaj: 'Koliko ih ima? Prebroji.',
+      zna: 'broj:' + n,
       prikaz: `<div class="brojanje">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`,
-      opcije: [{ broj: n, tacno: true }, ...drugi.map(x => ({ broj: x }))],
+      opcije: [{ broj: n, tacno: true }, ...drugi.map(x => ({ broj: x, zna: x }))],
       poslije: async (b, vrh) => {
         const stvari = $$('.brojanje span', vrh);
         for (let k = 0; k < n; k++) {
@@ -246,7 +253,7 @@ function brojanje() {
   kviz({ nazad: '#/slova-sve', naslov: 'Brojanje', kljuc: 'brojanje', pitanja, ponovo: () => pokreni(brojanje) });
 }
 
-/* --- Nahrani životinju (prevlačenje) --- */
+/* --- Feed the animal (dragging) --- */
 function nahrani() {
   const t = ekran({ nazad: '#/igre', naslov: 'Nahrani', klasa: 'nahrani-ekran' });
   const ziv = sesijaZiva();

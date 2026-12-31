@@ -1,9 +1,9 @@
 'use strict';
-// Pisanje slova prstom (N9) i Oblici i boje (N10).
+// Writing letters with a finger, and Shapes and colors.
 
-/* ========== N9 Pisanje slova ========== */
+/* ========== Writing letters ========== */
 
-// Potezi u koordinatama 0 do 100, redom kako se piše. [slovo, potezi, riječ, emoji]
+// Strokes in coordinates 0 to 100, in writing order. [letter, strokes, word, emoji]
 const SLOVA_PISANJE = [
   ['I', ['M50 15 V85'], 'igla', '🪡', 1],
   ['L', ['M34 15 V85 H72'], 'lopta', '⚽', 1],
@@ -26,7 +26,7 @@ const SLOVA_PISANJE = [
   ['R', ['M30 85 V15', 'M30 15 C 76 15 76 52 30 52 L72 85'], 'riba', '🐟', 3],
   ['G', ['M74 27 C 62 10 24 12 24 50 C 24 88 66 93 74 64 H54'], 'gljiva', '🍄', 3],
 ];
-// Mala slova: gornja linija na 38, donja na 72. Riječ i sličica su iste kao za veliko slovo. [slovo, potezi, težina]
+// Lowercase letters: top line at 38, baseline at 72. Word and picture are the same as for the capital letter. [letter, strokes, difficulty]
 const SLOVA_MALA = [
   ['i', ['M50 38 V72', 'M50 19 V20'], 1],
   ['l', ['M50 8 V72'], 1],
@@ -51,7 +51,7 @@ const SLOVA_MALA = [
 ].map(([s, potezi, tez]) => { const v = SLOVA_PISANJE.find(x => x[0] === s.toUpperCase()); return [s, potezi, v[2], v[3], tez]; });
 const BOJE_SLOVA = ['#F2453D', '#FF9A2E', '#2EAA4F', '#2F8FE0', '#9B5BD6', '#FF5A9E'];
 
-// Tačke duž poteza (svakih 1.5 jedinica), da se prati napredak prsta.
+// Points along the stroke (every 1.5 units), used to track the finger's progress.
 function tackePoteza(d) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('d', d);
@@ -60,23 +60,86 @@ function tackePoteza(d) {
   return { duzina, tacke: Array.from({ length: n + 1 }, (_, i) => { const q = p.getPointAtLength(duzina * i / n); return [q.x, q.y]; }) };
 }
 
+/* ---------- My name: the child writes their own name, letter by letter ---------- */
+
+// Moves and scales a stroke (only uppercase M, L, H, V and C commands, which is how all letters are written).
+function prebaciPotez(d, sx, dx, sy = 1, dy = 0) {
+  const X = v => +(v * sx + dx).toFixed(2), Y = v => +(v * sy + dy).toFixed(2);
+  return d.replace(/([MLHVC])([^MLHVC]*)/g, (_, k, br) => {
+    const b = (br.match(/-?[\d.]+/g) || []).map(Number);
+    return k + (k === 'H' ? b.map(X) : k === 'V' ? b.map(Y) : b.map((v, i) => (i % 2 ? Y(v) : X(v)))).join(' ') + ' ';
+  }).trim();
+}
+// Letters that are not in the letter writing game but do appear in names.
+const SLOVA_IMENA = (() => {
+  const S = Object.fromEntries(SLOVA_PISANJE.map(x => [x[0], x[1]]));
+  S.E = ['M34 15 V85', 'M34 15 H72', 'M34 50 H66', 'M34 85 H72'];
+  S.F = ['M34 85 V15', 'M34 15 H72', 'M34 50 H64'];
+  S.W = ['M14 15 L32 85 L50 30 L68 85 L86 15'];
+  S.X = ['M26 15 L74 85', 'M74 15 L26 85'];
+  S.Y = ['M26 15 L50 50', 'M74 15 L50 50 V85'];
+  S.Q = [...S.O, 'M58 66 L78 88'];
+  S['Đ'] = [...S.D, 'M16 50 H46'];
+  // The diacritic comes last, and the letter moves down a little to make room for it.
+  const spusti = p => p.map(d => prebaciPotez(d, 1, 0, 0.8, 18));
+  [['Č', 'C'], ['Š', 'S'], ['Ž', 'Z']].forEach(([k, s]) => { S[k] = [...spusti(S[s]), 'M38 8 L50 20 L62 8']; });
+  S['Ć'] = [...spusti(S.C), 'M45 20 L60 6'];
+  // Dž, Lj and Nj are one letter: two characters side by side.
+  [['DŽ', 'D', 'Ž'], ['LJ', 'L', 'J'], ['NJ', 'N', 'J']].forEach(([k, a, b]) => {
+    S[k] = [...S[a].map(d => prebaciPotez(d, 0.62, -10)), ...S[b].map(d => prebaciPotez(d, 0.62, 42))];
+  });
+  return S;
+})();
+// "Džana" -> [DŽ, A, N, A]. Foreign letters lose their diacritics ("Zoë"), anything else is skipped.
+function slovaImena(ime) {
+  const out = [];
+  let s = (ime || '').trim().toUpperCase();
+  while (s && out.length < 12) {
+    const dva = s.slice(0, 2);
+    if (['DŽ', 'LJ', 'NJ'].includes(dva)) { out.push(dva); s = s.slice(2); continue; }
+    const z = SLOVA_IMENA[s[0]] ? s[0] : s[0].normalize('NFD')[0];
+    if (SLOVA_IMENA[z]) out.push(z);
+    s = s.slice(1);
+  }
+  return out;
+}
+const slovoZaGlas = z => (z.length > 1 ? z[0] + z[1].toLowerCase() : z);
+
+function pisiIme() {
+  // If the name was entered without diacritics ("Dzana") and Sovica knows it, the correct spelling is used ("Džana").
+  const slova = slovaImena(snimljenoIme(postavke.ime) || postavke.ime);
+  if (slova.length) return pisiSlova(false, slova);
+  if (igra.nivo) return pisiSlova(false); // the path must not get stuck if no name was entered
+  const t = ekran({ nazad: '#/slova-sve', naslov: 'Moje ime', klasa: 'pisanje-ekran' });
+  const poruka = 'Neka ti mama ili tata prvo upišu ime.';
+  t.innerHTML = `${vodic(poruka)}<div class="kartica ime-uputa"><p>Za roditelje: drži zupčanik ⚙️ na početnoj strani, pa u kartici Ime djeteta upiši ime.</p></div>`;
+  $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(poruka); });
+  reci(poruka);
+}
+
 const pisanje = () => pisiSlova(false);
 const pisanjeMala = () => pisiSlova(true);
-function pisiSlova(mala) {
-  const kljuc = mala ? 'pisanje-mala' : 'pisanje';
-  const t = ekran({ nazad: '#/slova-sve', naslov: mala ? 'Mala slova' : 'Pišemo slova', klasa: 'pisanje-ekran' });
+// ime = array of the name's letters, otherwise three letters by difficulty.
+function pisiSlova(mala, ime = null) {
+  const kljuc = ime ? 'moje-ime' : mala ? 'pisanje-mala' : 'pisanje';
+  const t = ekran({ nazad: '#/slova-sve', naslov: ime ? 'Moje ime' : mala ? 'Mala slova' : 'Pišemo slova', klasa: 'pisanje-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina(kljuc, [2, 5]);
-  const slova = uzmi((mala ? SLOVA_MALA : SLOVA_PISANJE).filter(s => s[4] === tez), 3);
+  const zna = z => (mala ? 'malo:' : 'slovo:') + z;
+  const slova = ime ? ime.map(z => [z, SLOVA_IMENA[z]]) : uzmiPoZnanju((mala ? SLOVA_MALA : SLOVA_PISANJE).filter(s => s[4] === tez), 3, s => zna(s[0]));
   let k = 0;
+  // The top shows how far the child has got: dots, or the whole name with its letters lighting up.
+  const vrh = () => (ime ? `<div class="ime-red-slova" data-n="${ime.length}">${ime.map((z, i) => `<b class="${i < k ? 'puna' : i === k ? 'sad' : ''}">${z}</b>`).join('')}</div>` : tackeHtml(slova.length, k));
 
   function krug() {
     const [znak, potezi, rijec, e] = slova[k];
-    const S = znak.toUpperCase();
+    const S = ime ? slovoZaGlas(znak) : znak.toUpperCase();
+    let promasaji = 0;
+    const strano = 'QWXY'.includes(S); // Sovica has no recording for foreign letters
     const boja = BOJE_SLOVA[(k * 2 + tez) % BOJE_SLOVA.length];
     const podaci = potezi.map(tackePoteza);
-    t.innerHTML = `${tackeHtml(slova.length, k)}
-      ${vodic(`Ovo je ${mala ? 'malo ' : ''}slovo ${znak}. Kreni od zelene tačke i prati strelicu.`)}
+    t.innerHTML = `${vrh()}
+      ${vodic(`Ovo je ${mala ? 'malo ' : ''}slovo ${ime ? S : znak}. Kreni od zelene tačke i prati strelicu.`)}
       <div class="pisanje-karta${mala ? ' mala' : ''}" style="--boja:${boja}">
         <svg viewBox="0 0 100 100" class="pisanje-svg">
           <defs><linearGradient id="duga-slovo" gradientUnits="userSpaceOnUse" x1="22" y1="12" x2="78" y2="88">
@@ -90,7 +153,7 @@ function pisiSlova(mala) {
           <text class="p-broj"></text>
         </svg>
         ${mala ? `<span class="p-par" aria-hidden="true">${S}${znak}</span>` : ''}
-        <span class="p-slika">${e}</span>
+        ${e ? `<span class="p-slika">${e}</span>` : ''}
       </div>`;
     const svg = $('.pisanje-svg', t), start = $('.p-start', t), broj = $('.p-broj', t);
     const gotovi = $$('.p-gotovo', t);
@@ -119,9 +182,9 @@ function pisiSlova(mala) {
       if (gotovo) return;
       const [x, y] = tacka(ev);
       const P = podaci[potez], T = P.tacke;
-      // Poslije gotove crte prst mora na početak sljedeće, da je ne povuče usput (npr. u, a, n).
+      // After a finished stroke the finger must go to the start of the next one, so it is not dragged along (e.g. u, a, n).
       if (!crta) { if (idx || Math.hypot(T[0][0] - x, T[0][1] - y) > 8) return; crta = true; }
-      // Prst smije ići naprijed do 14 tačaka (oko 20 jedinica), ne preko praznog.
+      // The finger may advance up to 14 points (about 20 units), not across empty space.
       let naj = -1, d = 11;
       for (let j = idx; j < Math.min(T.length, idx + 14); j++) {
         const dj = Math.hypot(T[j][0] - x, T[j][1] - y);
@@ -153,6 +216,7 @@ function pisiSlova(mala) {
       const T = podaci[potez].tacke;
       if (Math.hypot(T[idx][0] - x, T[idx][1] - y) > 15) {
         skoci(start, 'zove-start');
+        promasaji++;
         reci(idx === 0 ? 'Kreni od zelene tačke.' : 'Nastavi od zelene tačke.');
         return;
       }
@@ -164,14 +228,15 @@ function pisiSlova(mala) {
         if (ev.pointerId !== e.pointerId) return;
         crta = false;
         if (!gotovo) pokaziStart();
+        if (!gotovo && idx > 2) promasaji += 0.5; // the finger strayed or was lifted mid-stroke
         svg.removeEventListener('pointermove', mic); svg.removeEventListener('pointerup', stani); svg.removeEventListener('pointercancel', stani);
       };
       svg.addEventListener('pointermove', mic);
-      if (podaci[potez].duzina < 3) napredak(e); // tačkica na i i j: dovoljan je dodir
+      if (podaci[potez].duzina < 3) napredak(e); // the dot on i and j: a touch is enough
       svg.addEventListener('pointerup', stani);
       svg.addEventListener('pointercancel', stani);
     });
-    $('.vodic-maskota', t).addEventListener('click', () => reci(`Slovo ${S}. Kreni od zelene tačke.`));
+    $('.vodic-maskota', t).addEventListener('click', () => reci(`${strano ? '' : `Slovo ${S}. `}Kreni od zelene tačke.`));
 
     async function gotovSlovo() {
       gotovo = true;
@@ -181,23 +246,40 @@ function pisiSlova(mala) {
       zvuk.tacno();
       radost();
       iskreNa($('.pisanje-karta', t), { broj: 14, daljina: 120 });
-      $$('.tacke i', t)[k].classList.add('puna');
-      kaziUOblacicu(t, `${S} kao ${rijec}!`);
-      await reci(`${pohvalaKratka()} Napisali smo slovo ${S}. ${S} kao ${rijec}.`);
+      const oznaka = $$(ime ? '.ime-red-slova b' : '.tacke i', t)[k];
+      oznaka.classList.add('puna');
+      upamti(zna(znak), promasaji < 2);
+      if (ime) {
+        kaziUOblacicu(t, `Slovo ${S}!`);
+        skoci(oznaka);
+        await reci(k < slova.length - 1 ? pohvalaKratka() : 'Napisali smo tvoje ime!');
+      } else {
+        kaziUOblacicu(t, `${S} kao ${rijec}!`);
+        await reci(`${pohvalaKratka()} Napisali smo slovo ${S}. ${S} kao ${rijec}.`);
+      }
       if (!ziv()) return;
       await pauza(700);
       if (!ziv()) return;
       k++;
-      if (k < slova.length) krug();
-      else zavrsi(t, { kljuc, nazad: '#/slova-sve', ponovo: () => pokreni(mala ? pisanjeMala : pisanje) });
+      if (k < slova.length) return krug();
+      if (ime) {
+        // The whole name in colors, and only then the stars.
+        t.innerHTML = `<div class="ime-kraj" data-n="${ime.length}">${ime.map((z, i) => `<b style="--boja:${BOJE_SLOVA[i % BOJE_SLOVA.length]};--k:${i}">${z}</b>`).join('')}</div>`;
+        iskreNa($('.ime-kraj', t), { broj: 24, daljina: 160 });
+        zvuk.naljepnica();
+        const i = imeDjeteta();
+        await Promise.all([reci(i ? snimljeneOd([`Bravo, ${i}!`])[0] || 'Bravo!' : 'Bravo!'), pauza(2600)]);
+        if (!ziv()) return;
+      }
+      zavrsi(t, { kljuc, nazad: '#/slova-sve', ponovo: () => pokreni(ime ? pisiIme : mala ? pisanjeMala : pisanje) });
     }
-    const uvod = mala ? 'Sad pišemo mala slova.' : 'Hajde da pišemo.';
-    reci(k === 0 ? `${uvod} Ovo je slovo ${S}. Kreni od zelene tačke i prati strelicu.` : `Slovo ${S}.`);
+    const uvod = ime ? 'Hajde da napišemo tvoje ime.' : mala ? 'Sad pišemo mala slova.' : 'Hajde da pišemo.';
+    reci(k === 0 ? `${uvod}${strano ? '' : ` Ovo je slovo ${S}.`} Kreni od zelene tačke i prati strelicu.` : strano ? 'Kreni od zelene tačke.' : `Slovo ${S}.`);
   }
   krug();
 }
 
-/* ========== N10 Oblici i boje ========== */
+/* ========== Shapes and colors ========== */
 
 const OBLICI_BOJE = [
   { id: 'krug', rod: 'm', ime: 'krug', ak: 'krug', svg: '<circle cx="50" cy="50" r="38"/>' },
@@ -207,7 +289,7 @@ const OBLICI_BOJE = [
   { id: 'zvijezda', rod: 'z', ime: 'zvijezda', ak: 'zvijezdu', svg: '<path d="M50 8 L61 38 L93 38 L67 57 L77 89 L50 70 L23 89 L33 57 L7 38 L39 38 Z" stroke-linejoin="round"/>' },
   { id: 'pravougaonik', rod: 'm', ime: 'pravougaonik', ak: 'pravougaonik', svg: '<rect x="8" y="26" width="84" height="48" rx="5"/>' },
 ];
-// Pridjev boje po rodu: muški, srednji, ženski (akuzativ ženskog je -u).
+// Color adjective by gender: masculine, neuter, feminine (the feminine accusative ends in -u).
 const BOJE_OBLIKA = [
   { b: '#F2453D', m: 'crveni', zn: 'crvena', s: 'crveno', z: 'crvenu' },
   { b: '#2F6FE0', m: 'plavi', zn: 'plava', s: 'plavo', z: 'plavu' },
@@ -223,17 +305,18 @@ function obliciIgra() {
   const tez = tezina('oblici', [2, 5]);
   const dostupni = OBLICI_BOJE.slice(0, [4, 5, 6][tez - 1]);
   const brojOpcija = [3, 4, 6][tez - 1];
-  const krugovi = 5; // 4 pitanja i na kraju slaganje u rupice
+  const krugovi = 5; // 4 questions, then placing shapes into holes at the end
   let k = 0;
 
   function pitanje() {
-    const o = nasumicno(dostupni), c = nasumicno(BOJE_OBLIKA);
-    // Na prvom nivou se traži samo oblik, poslije oblik i boja.
+    const [o] = uzmiPoZnanju(dostupni, 1, x => 'oblik:' + x.ime), [c] = uzmiPoZnanju(BOJE_OBLIKA, 1, x => 'boja:' + x.zn);
+    let upamceno = false;
+    // The first level asks only for the shape, later ones for shape and color.
     const saBojom = tez > 1;
     const opcije = [{ o, c }];
     let pokusaja = 0;
     while (opcije.length < brojOpcija && pokusaja++ < 200) {
-      // Zbunjujuće opcije: ista boja drugi oblik, ili isti oblik druga boja.
+      // Confusing options: same color with another shape, or same shape with another color.
       const x = Math.random() < 0.5 ? { o: nasumicno(dostupni), c } : { o, c: nasumicno(BOJE_OBLIKA) };
       if (!saBojom) x.o = nasumicno(dostupni.filter(d => d !== o)), x.c = nasumicno(BOJE_OBLIKA);
       const isto = opcije.some(y => y.o === x.o && (y.c === x.c || !saBojom));
@@ -250,6 +333,11 @@ function obliciIgra() {
       if (zakljucano || b.classList.contains('pogresno')) return;
       const xo = OBLICI_BOJE.find(q => q.id === b.dataset.o), xc = BOJE_OBLIKA.find(q => q.b === b.dataset.c);
       const tacno = xo === o && (!saBojom || xc === c);
+      if (!upamceno) {
+        upamceno = true;
+        upamti('oblik:' + o.ime, xo === o, xo.ime);
+        if (saBojom) upamti('boja:' + c.zn, xc === c, xc.zn);
+      }
       if (!tacno) {
         b.classList.add('pogresno');
         zvuk.netacno();
@@ -275,7 +363,7 @@ function obliciIgra() {
     reci(k === 0 ? `Hajde da učimo oblike. ${trazi}` : trazi);
   }
 
-  // Zadnji krug: ubaci oblike u rupice.
+  // Last round: put the shapes into the holes.
   function slaganje() {
     const izbor = uzmi(dostupni, [3, 4, 4][tez - 1]);
     const boje = uzmi(BOJE_OBLIKA, izbor.length);

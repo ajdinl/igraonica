@@ -1,5 +1,5 @@
-// Bojanke. Svaki crtež je SVG 300x300.
-// class="r" = dio koji se boji, class="d" = tamni detalj, class="l" = linija.
+// Coloring pages. Every picture is an SVG, 300x300.
+// class="r" = part to be colored, class="d" = dark detail, class="l" = line.
 
 function zraci(cx, cy, n, unutra, vani, sirina) {
   let s = '';
@@ -136,7 +136,7 @@ const CRTEZI = [
   },
 ];
 
-// Oblak za crteže (širina oko 120).
+// Cloud for the pictures (about 120 wide).
 function oblakCrtez(cx, cy) {
   return `<path class="r" d="M${cx - 40} ${cy + 16} C${cx - 58} ${cy + 16} ${cx - 58} ${cy - 12} ${cx - 36} ${cy - 10} C${cx - 34} ${cy - 34} ${cx - 2} ${cy - 38} ${cx + 6} ${cy - 18} C${cx + 20} ${cy - 34} ${cx + 52} ${cy - 26} ${cx + 44} ${cy - 2} C${cx + 62} ${cy} ${cx + 60} ${cy + 16} ${cx + 42} ${cy + 16} Z"/>`;
 }
@@ -279,7 +279,7 @@ CRTEZI.push(
   },
 );
 
-// v32: osam novih crteža.
+// v32: eight new pictures.
 CRTEZI.push(
   {
     id: 'medo', ime: 'Medo',

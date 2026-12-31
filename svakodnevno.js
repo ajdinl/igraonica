@@ -1,7 +1,7 @@
 'use strict';
-// Suprotnosti, Šta ide prvo (dnevna rutina i redoslijed), Laku noć (uspavanka), Razlike.
+// Opposites, What comes first (daily routine and order), Good night (lullaby), Differences.
 
-/* ========== N6 Suprotnosti ========== */
+/* ========== Opposites ========== */
 
 const supEm = (e, vel = 96) => `<span class="sup-em" style="font-size:${vel}px">${e}</span>`;
 const casa = puna => `<div class="casa"><i style="height:${puna ? 82 : 0}%"></i>${puna ? '' : '<b></b>'}</div>`;
@@ -12,7 +12,7 @@ const nebo = dan => dan
   ? `<span class="sup-nebo dan"><b>☀️</b><i>☁️</i></span>`
   : `<span class="sup-nebo noc"><b>🌙</b><i>⭐</i><i class="z2">✨</i></span>`;
 
-// Svaka suprotnost: dvije strane [prikaz, pitanje, rečenica "ovo je"], i objašnjenje.
+// Every opposite: two sides [display, question, "this is" sentence], and an explanation.
 const SUPROTNOSTI = [
   { id: 'veliko', t: 1, var: [
     { a: [supEm('🐘', 118), 'Gdje je veliki slon?', 'Ovaj slon je velik.'], b: [supEm('🐘', 44), 'Gdje je mali slon?', 'Ovaj slon je mali.'], o: 'Jedan slon je velik, a drugi je mali.' },
@@ -47,7 +47,7 @@ function suprotnosti() {
   const ziv = sesijaZiva();
   const tez = tezina('suprotnosti', [2, 5]);
   const bazen = SUPROTNOSTI.filter(s => s.t <= tez);
-  // Teži nivo daje prednost novim parovima.
+  // A harder level gives priority to new pairs.
   const novi = bazen.filter(s => s.t === tez);
   const prvi = uzmi(novi, Math.min(novi.length, 3));
   const izbor = promijesaj([...prvi, ...uzmi(bazen.filter(s => !prvi.includes(s)), 6 - prvi.length)]);
@@ -81,7 +81,7 @@ function suprotnosti() {
       radost();
       $$('.tacke i', t)[i].classList.add('puna');
       kaziUOblacicu(t, V.o);
-      // Druga karta se lagano istakne dok Sovica objašnjava obje.
+      // The other card is gently highlighted while Sovica explains both.
       const druga = $$('.sup-karta', t).find(x => x !== b);
       await reci(`${pohvalaKratka()} ${V.o}`);
       if (!ziv()) return;
@@ -97,9 +97,9 @@ function suprotnosti() {
   krug();
 }
 
-/* ========== N7 Šta ide prvo? (redoslijed) ========== */
+/* ========== What comes first? (order) ========== */
 
-// Koraci: [emoji, rečenica]. Prva riječ rečenice dobija "Prvo", "Onda", "Na kraju".
+// Steps: [emoji, sentence]. The sentence gets "Prvo", "Onda" or "Na kraju" as its first word.
 const REDOSLIJEDI = [
   { id: 'jutro', ime: 'Jutro', e: '🌅', koraci: [['🛏️', 'ustanemo iz kreveta'], ['🪥', 'operemo zube'], ['🥣', 'doručkujemo'], ['🎒', 'idemo u vrtić']] },
   { id: 'vece', ime: 'Veče', e: '🌙', koraci: [['🛁', 'se okupamo'], ['🪥', 'operemo zube'], ['📖', 'čitamo priču'], ['😴', 'spavamo']] },
@@ -123,7 +123,7 @@ function redoslijedIgra() {
   function krug() {
     const R = lista[k];
     const n = tez === 1 ? 3 : 4;
-    // Na prvom nivou duge priče skrate se na 3 koraka (prvi, jedan srednji, zadnji).
+    // On the first level long stories are shortened to 3 steps (first, one from the middle, last).
     const koraci = R.koraci.length === n ? R.koraci : [R.koraci[0], R.koraci[1 + Math.floor(Math.random() * (R.koraci.length - 2))], R.koraci[R.koraci.length - 1]];
     const rijeci = RIJECI_REDA(n);
     const red = promijesaj(koraci.map((_, j) => j));
@@ -148,7 +148,7 @@ function redoslijedIgra() {
           return false;
         }
         el.dataset.zakljucano = '1';
-        meta.classList.add('puno'); // odmah, da brzi sljedeći dodir ne ode u isto mjesto
+        meta.classList.add('puno'); // immediately, so a fast next touch does not go to the same place
         await pristani(klon, meta.getBoundingClientRect());
         el.classList.add('spremljeno');
         meta.insertAdjacentHTML('beforeend', `<span class="red-em">${koraci[j][0]}</span>`);
@@ -165,7 +165,7 @@ function redoslijedIgra() {
           await reci(rec);
           if (!ziv()) return;
           await pauza(300);
-          // Sovica ispriča cijelu priču, a slike redom skaču.
+          // Sovica tells the whole story while the pictures hop in order.
           for (let x = 0; x < n; x++) {
             if (!ziv()) return;
             skoci(mjesta[x]);
@@ -186,9 +186,9 @@ function redoslijedIgra() {
   krug();
 }
 
-/* ========== N8 Laku noć (uspavanka) ========== */
+/* ========== Good night (lullaby) ========== */
 
-// Naša uspavanka: sporo, tiho, kao muzička kutija. [MIDI nota, trajanje u otkucajima], null = pauza.
+// Our own lullaby: slow, quiet, like a music box. [MIDI note, duration in beats], null = rest.
 const USPAVANKA = [
   [67, 2], [64, 1], [67, 2], [64, 1], [65, 1], [67, 1], [69, 1], [67, 3],
   [64, 2], [62, 1], [64, 2], [60, 1], [62, 1], [64, 1], [62, 1], [60, 3],
@@ -208,7 +208,7 @@ const LAKU_NOC = [
   'Duboko udahni, i polako izdahni.',
   'Laku noć. Lijepo sanjaj.',
 ];
-// Svaka priča ima svoj početak i isti miran kraj (zadnje 3 rečenice iz LAKU_NOC).
+// Every story has its own beginning and the same calm ending (the last 3 sentences of LAKU_NOC).
 const LAKU_NOC_PRICE = [
   LAKU_NOC.slice(0, -3),
   [
@@ -239,7 +239,7 @@ const LAKU_NOC_PRICE = [
     'Spavaj, brodiću, šapuće more.',
   ],
 ];
-// Svaki put sljedeća priča, da nije svako veče ista.
+// The next story each time, so it is not the same every evening.
 function sljedecaLakuNoc() {
   const n = ucitaj('laku-noc', 0) % LAKU_NOC_PRICE.length;
   spremi('laku-noc', (n + 1) % LAKU_NOC_PRICE.length);
@@ -260,7 +260,7 @@ const uspavanka = {
       this.svira = true; this.korak = 0;
       this.sljedeca = a.currentTime + 0.3;
       this.kraj = a.currentTime + minuta * 60;
-      // Ekran ostaje upaljen dok svira uspavanka (iOS 16.4+).
+      // The screen stays on while the lullaby plays (iOS 16.4+).
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { this.budan = l; }).catch(() => {}); } catch (e) {}
       this.zakazi();
     } catch (e) {}
@@ -268,7 +268,7 @@ const uspavanka = {
   zakazi() {
     if (!this.svira) return;
     const a = audio(), OTK = 0.62;
-    // Zvuk je u međuvremenu napravljen ponovo (cuvarZvuka): nastavi istu uspavanku na novom.
+    // The context was recreated in the meantime (cuvarZvuka): continue the same lullaby on the new one.
     if (a !== this.izlaz.context) {
       const ostalo = this.kraj - this.izlaz.context.currentTime;
       this.izlaz = a.createGain();
@@ -277,7 +277,7 @@ const uspavanka = {
       this.sljedeca = a.currentTime + 0.1;
       this.kraj = a.currentTime + ostalo;
     }
-    // Poslije zaključanog ekrana ne sviraj propuštene note odjednom.
+    // After a locked screen do not play all the missed notes at once.
     if (this.sljedeca < a.currentTime) this.sljedeca = a.currentTime + 0.1;
     while (this.sljedeca < a.currentTime + 1) {
       const [m, d] = USPAVANKA[this.korak % USPAVANKA.length];
@@ -291,7 +291,7 @@ const uspavanka = {
           o.connect(g).connect(this.izlaz);
           o.start(this.sljedeca); o.stop(this.sljedeca + d * OTK + 1);
         });
-        // Tihi bas na početku takta.
+        // Soft bass at the start of the bar.
         if (this.korak % 8 === 0) {
           const o = a.createOscillator(), g = a.createGain();
           o.type = 'sine'; o.frequency.value = hz([48, 43, 41, 43][Math.floor(this.korak / 8) % 4]);
@@ -336,7 +336,7 @@ function lakuNoc() {
       <button class="noc-dugme prica"><span>📖</span>Laku noć priča</button>
     </div>`;
   document.body.classList.add('noc');
-  // Kapica za spavanje na Sovici.
+  // Sovica's sleeping cap.
   const svg = $('.noc-sovica .maskota', t);
   svg.querySelector('.m-sve').insertAdjacentHTML('beforeend', `<path d="M58 52 Q100 -6 150 40 L170 96 Q140 40 58 52 Z" fill="#6C7BD9"/><path d="M56 56 Q100 34 148 46" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="172" cy="100" r="13" fill="#fff"/>`);
   const tekst = $('.noc-tekst', t), muz = $('.noc-dugme.muz', t), pricaB = $('.noc-dugme.prica', t);
@@ -361,7 +361,7 @@ function lakuNoc() {
     }
     if (ziv() && moje === citanje) { pricaB.classList.remove('ukljuceno'); tekst.textContent = 'Laku noć! 🌙'; }
   });
-  // Dodir zvijezde: tiho zazvoni.
+  // Touching a star: it rings softly.
   $$('.noc-zvj', t).forEach((z, n) => z.addEventListener('pointerdown', () => {
     skoci(z, 'sija');
     ton(hz([72, 76, 79, 84, 88][n % 5]), hz([72, 76, 79, 84, 88][n % 5]), 0.8, 'sine', 0.08);
@@ -370,7 +370,7 @@ function lakuNoc() {
   reci('Vrijeme je za spavanje. Hoćeš uspavanku ili priču?', { brzina: 0.8 });
 }
 
-/* ========== N5 Razlike ========== */
+/* ========== Differences ========== */
 
 const RAZLIKE_SCENE = [
   { id: 'livada', boja: 'linear-gradient(#9FE0FF 0 45%, #9BDB6E 45%)', stvari: ['🌳', '🌷', '🌻', '🦋', '🐞', '🐰', '🍄', '🐝', '🌼', '🐌', '☀️', '☁️', '🐦', '🌸'] },
@@ -388,7 +388,7 @@ function razlike() {
 
   function krug() {
     const S = scene[k];
-    // Raspored na mreži 4x3 sa malim pomakom, da se ništa ne preklapa.
+    // Layout on a 4x3 grid with a small offset, so nothing overlaps.
     const mjesta = promijesaj(Array.from({ length: 12 }, (_, i) => i)).slice(0, 8);
     const stvari = uzmi(S.stvari, 8);
     const predmeti = mjesta.map((m, i) => ({
@@ -425,7 +425,7 @@ function razlike() {
       dole = null;
       const b = sl.getBoundingClientRect();
       const x = (e.clientX - b.left) / b.width * 100, y = (e.clientY - b.top) / b.height * 100;
-      // Najbliža stvar ispod prsta; ako je to već pronađena razlika, ništa.
+      // The closest item under the finger; nothing happens if that difference was already found.
       const najbliza = predmeti.map((p, i) => [i, udaljenost(x, y, p)]).sort((a, c) => a[1] - c[1])[0];
       if (najbliza && najbliza[1] < 11 && nadjene.has(najbliza[0])) return;
       const r = najbliza && najbliza[1] < 11 ? razl.find(q => q.i === najbliza[0]) : null;

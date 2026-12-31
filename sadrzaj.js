@@ -1,7 +1,7 @@
 'use strict';
-// Sav sadržaj vježbi. Sve je napisano za ovu aplikaciju.
+// All exercise content. Everything was written for this app.
 
-/* ---------- Riječi po kategorijama ---------- */
+/* ---------- Words by category ---------- */
 
 const KATEGORIJE = [
   { id: 'voce', ime: 'Voće', e: '🍎', svi: 'Pronađi svo voće!', nije: 'To nije voće.', rijeci: [
@@ -31,18 +31,18 @@ const KATEGORIJE = [
     ['👅', 'jezik']] },
 ];
 
-// Riječi u množini ("Gdje su ...?")
+// Plural words ("Gdje su ...?")
 const MNOZINA = new Set(['trešnje', 'pantalone', 'čarape', 'patike', 'rukavice', 'oči', 'usta', 'vatrogasci', 'ljestve', 'čizme', 'japanke', 'naočale', 'sanke', 'klizaljke', 'slatkiši']);
-// Da Sovica kaže "To su trešnje" i "Čarape idu u ormar", a ne "To je trešnje".
+// So that Sovica says "To su trešnje" and "Čarape idu u ormar", not "To je trešnje".
 const uMnozini = r => MNOZINA.has(String(r).toLowerCase());
 const toJe = r => `To ${uMnozini(r) ? 'su' : 'je'} ${r}.`;
 const ide = r => (uMnozini(r) ? 'idu' : 'ide');
 const nije = r => (uMnozini(r) ? 'nisu' : 'nije');
 const gdje = r => (MNOZINA.has(r) ? 'Gdje su ' : 'Gdje je ') + r + '?';
 
-/* ---------- Priče (slušaj i odgovori) ----------
-   recenice: [tekst, animacija?]  pitanja: {p, o:[opcije], t: indeks tačne}
-   opcija je emoji ili {boja, ime} */
+/* ---------- Stories (listen and answer) ----------
+   recenice: [text, animation?]  pitanja: {p, o:[options], t: index of the correct one}
+   an option is an emoji or {boja, ime} */
 
 const B = (boja, ime) => ({ boja, ime });
 
@@ -151,9 +151,55 @@ const PRICE = [
       { p: 'Od čega je nos snjegovića?', o: ['🍎', '🥕', '🍌'], t: 1 },
       { p: 'Kada pravimo snjegovića?', o: ['☀️', '🍂', '❄️'], t: 2 },
     ] },
+  // v40: longer stories, characters and settings change along the way (third element of a sentence)
+  { id: 'zeko-lopta', mjesto: 'livada', ime: 'Crvena lopta', e: '🐰', scena: ['🌼', '🔴'], recenice: [
+    ['Zeko je dobio crvenu loptu.'], ['Šutnuo ju je jako, jako visoko.', 'skoci'], ['Lopta se otkotrljala u šumu.', 'tresi', { m: 'suma', l: '🍄', d: '🌳' }],
+    ['Zeko je pitao medu. Jesi li vidio moju loptu?', null, { d: '🐻' }], ['Nisam, rekao je medo, ali pitaj sovu. Ona sve vidi.', null, { g: '🐻', l: '🐰', d: '🌳' }],
+    ['Sova je rekla da je lopta u bari.', null, { g: '🦉', l: '🐰', d: '🐻' }], ['U bari je žaba sjedila na lopti.', 'skoci', { m: 'bara', g: '🐸', l: '🐰', d: '🔴' }],
+    ['Žaba je vratila loptu zeki.', null, { g: '🐰', l: '🐸', d: '🔴' }], ['Zeko je rekao hvala i pozvao je na igru.'], ['Na kraju su se svi zajedno igrali loptom.', 'skoci', { m: 'livada', g: '🔴', l: '🐰', d: '🐸' }]],
+    pitanja: [
+      { p: 'Koje je boje lopta?', o: [B('#2F6FE0', 'plava'), B('#F2453D', 'crvena'), B('#FFC93C', 'žuta')], t: 1 },
+      { p: 'Gdje se lopta otkotrljala?', o: ['🌳', '🌊', '🏠'], t: 0 },
+      { p: 'Ko je rekao gdje je lopta?', o: ['🐻', '🐰', '🦉'], t: 2 },
+      { p: 'Ko je sjedio na lopti?', o: ['🐸', '🐱', '🐔'], t: 0 },
+      { p: 'Šta su svi radili na kraju?', o: ['😴', '⚽', '🍽️'], t: 1 },
+    ] },
+  { id: 'medo-kisobran', mjesto: 'suma', ime: 'Veliki kišobran', e: '🐻', scena: ['🌲', '☂️'], recenice: [
+    ['Medo je krenuo baki u goste.'], ['Ponio je veliki žuti kišobran.'], ['Odjednom je počela padati kiša.', 'tresi', { l: '🌧️' }], ['Pod drvetom je stajao mokar miš.', null, { g: '🐭', l: '🌧️', d: '🌳' }],
+    ['Dođi pod moj kišobran, rekao je medo.', null, { g: '🐻', l: '🐭', d: '☂️' }], ['Onda su sreli ježa. I on je bio mokar.', null, { g: '🦔', l: '🐻', d: '🌧️' }], ['Ima mjesta i za tebe, rekao je medo.', null, { g: '🐻', l: '🐭', d: '🦔' }],
+    ['Kad su stigli, baka im je dala topli čaj.', 'tresi', { m: 'kuca', g: '👵', l: '🐻', d: '🍵' }], ['Kiša je stala, a na nebu se pojavila duga.', null, { m: 'dvoriste', g: '🌈', l: '🐭', d: '🦔' }], ['Medo je bio sretan jer je pomogao prijateljima.', 'skoci', { g: '🐻', l: '🐭', d: '🦔' }]],
+    pitanja: [
+      { p: 'Koje je boje kišobran?', o: [B('#FFC93C', 'žuta'), B('#2EAA4F', 'zelena'), B('#F2453D', 'crvena')], t: 0 },
+      { p: 'Šta je padalo sa neba?', o: ['❄️', '🌧️', '🍂'], t: 1 },
+      { p: 'Koga je medo prvo sreo?', o: ['🦊', '🦔', '🐭'], t: 2 },
+      { p: 'Šta im je baka dala?', o: ['🍵', '🍦', '🍕'], t: 0 },
+      { p: 'Šta se pojavilo na nebu?', o: ['🌙', '🎈', '🌈'], t: 2 },
+    ] },
+  { id: 'pile-mrak', mjesto: 'selo', ime: 'Pile i noć', e: '🐤', scena: ['🌾', '🐔'], recenice: [
+    ['Pile nije voljelo mrak.'], ['Kad je pala noć, sakrilo se mami pod krilo.', 'tresi', { m: 'noc', l: '' }], ['Mama mu je rekla: pogledaj gore!', null, { g: '🐔', l: '🐤', d: '' }], ['Na nebu je sijao veliki mjesec.', null, { g: '🌕', l: '🐤', d: '🐔' }],
+    ['Oko njega su bile male zvijezde.', null, { g: '✨' }], ['Pile ih je počelo brojati. Jedna, dvije, tri.', 'skoci', { g: '🐤', l: '⭐', d: '⭐' }], ['Onda je došla sova i rekla: ja volim noć.', null, { g: '🦉', l: '🐤', d: '🐔' }],
+    ['Noću je tiho i svi lijepo spavaju.'], ['Pile je zijevnulo i zatvorilo oči.', 'spavaj', { g: '🐤', l: '🐔', d: '💤' }], ['Od te noći pile se više ne boji mraka.', 'skoci', { d: '⭐' }]],
+    pitanja: [
+      { p: 'Čega se pile bojalo?', o: ['🌃', '☀️', '🌸'], t: 0 },
+      { p: 'Šta je sijalo na nebu?', o: ['🌈', '🌕', '🎈'], t: 1 },
+      { p: 'Šta je pile brojalo?', o: ['🥚', '🌸', '⭐'], t: 2 },
+      { p: 'Ko voli noć?', o: ['🦉', '🐶', '🐮'], t: 0 },
+      { p: 'Šta je pile uradilo na kraju?', o: ['⚽', '😴', '🍽️'], t: 1 },
+    ] },
+  { id: 'jez-torta', mjesto: 'kuca', ime: 'Torta za ježa', e: '🦊', scena: ['🥣', '🎂'], recenice: [
+    ['Danas je ježu rođendan.', 'skoci', { g: '🦔', l: '🎈', d: '🎈' }], ['Lisica mu je odlučila napraviti tortu.', null, { g: '🦊', l: '🥣', d: '' }], ['Krava je donijela mlijeko, a kokoška jaja.', null, { l: '🐮', d: '🐔' }], ['Pčelica je donijela med.', null, { l: '🐝', d: '🍯' }],
+    ['Zeko je donio mrkvu. Bit će to torta od mrkve!', 'skoci', { l: '🐰', d: '🥕' }], ['Lisica je sve miješala i miješala.', 'tresi', { l: '🥣', d: '🥄' }], ['Torta se pekla i divno mirisala.', null, { g: '🎂', l: '🦊', d: '🐰' }],
+    ['Na tortu su stavili pet svjećica.', null, { g: '🎂', l: '🕯️', d: '🕯️' }], ['Kad je jež došao, svi su viknuli: sretan rođendan!', 'skoci', { g: '🦔', l: '🦊', d: '🎂' }], ['Jež je ugasio svjećice i svima dao po komad torte.', null, { l: '🍰', d: '🍰' }]],
+    pitanja: [
+      { p: 'Kome je danas rođendan?', o: ['🐰', '🦔', '🐮'], t: 1 },
+      { p: 'Ko je pravio tortu?', o: ['🦊', '🐻', '🐸'], t: 0 },
+      { p: 'Ko je donio mlijeko?', o: ['🐔', '🐝', '🐮'], t: 2 },
+      { p: 'Šta je donijela pčelica?', o: ['🍯', '🥕', '🥚'], t: 0 },
+      { p: 'Koliko je svjećica bilo na torti?', o: [2, 3, 5], t: 2 },
+    ] },
 ];
 
-/* ---------- Glasovi: [emoji, riječ, rečenica] ---------- */
+/* ---------- Sounds: [emoji, word, sentence] ---------- */
 
 const GLASOVI = [
   { g: 'S', boja: 'var(--paradajz)', rijeci: [
@@ -193,7 +239,7 @@ const GLASOVI = [
     ['🕌', 'džamija', 'Džamija ima munaru.'], ['🍊', 'narandža', 'Narandža je sočna.'], ['🍆', 'patlidžan', 'Patlidžan je ljubičast.'],
     ['🚙', 'džip', 'Džip vozi po blatu.'], ['☕', 'fildžan', 'Nana pije kafu iz fildžana.'], ['🧞', 'džin', 'Džin izlazi iz lampe.']] },
 ];
-/* ---------- Slogovi ---------- */
+/* ---------- Syllables ---------- */
 
 const SLOGOVI = [
   ['🦁', 'lav'], ['🧃', 'sok'], ['🐭', 'miš'], ['🐘', 'slon'],
@@ -202,10 +248,10 @@ const SLOGOVI = [
   ['🍫', 'čo-ko-la-da'], ['🍉', 'lu-be-ni-ca'], ['🚁', 'he-li-kop-ter'],
 ];
 
-/* ---------- Mozgalice ---------- */
+/* ---------- Brain teasers ---------- */
 
 const PAROVI_SPOJI = {
-  // [lijevo, desno, ime lijevo, ime desno, rečenica kad se spoje]
+  // [left, right, left name, right name, sentence when connected]
   hrana: { ime: 'Ko šta jede?', pitaj: 'Spoji životinju sa hranom koju voli.', pitajLijevo: ime => `Šta jede ${ime}?`, parovi: [
     ['🐰', '🥕', 'zeko', 'mrkva', 'Zeko jede mrkvu.'], ['🐶', '🦴', 'pas', 'koska', 'Pas glođe kosku.'], ['🐝', '🌸', 'pčela', 'cvijet', 'Pčela pije sok iz cvijeta.'],
     ['🐒', '🍌', 'majmun', 'banana', 'Majmun jede bananu.'], ['🐭', '🧀', 'miš', 'sir', 'Miš jede sir.'], ['🐱', '🐟', 'mačka', 'riba', 'Mačka jede ribu.'],
@@ -218,7 +264,7 @@ const PAROVI_SPOJI = {
     ['🧤', '❄️', 'rukavice', 'snijeg', 'Rukavice nosimo kad pada snijeg.'], ['🪣', '🏖️', 'kantica', 'plaža', 'Kanticu nosimo na plažu.']] },
 };
 
-// Linije za praćenje prstom (SVG 300x300): [putanja, početak, kraj, poruka]
+// Lines to follow with a finger (SVG 300x300): [path, start, end, message]
 const LINIJE = [
   ['M40 150 H260', '🐝', '🌸', 'Odvedi pčelicu do cvijeta.'],
   ['M150 40 V260', '💧', '🌱', 'Spusti kapljicu do biljke.'],
@@ -229,7 +275,7 @@ const LINIJE = [
   ['M150 50 A100 100 0 1 1 95 66', '🐌', '🍃', 'Puž ide u krug.'],
 ];
 
-// Nahrani životinju: [životinja, ime, hrana, hrana u rečenici "jede ..."]
+// Feed the animal: [animal, name, food, food in the sentence "jede ..."]
 const HRANJENJE = [
   ['🐰', 'zeko', '🥕', 'mrkvu'], ['🐶', 'kuca', '🦴', 'kost'], ['🐒', 'majmun', '🍌', 'bananu'],
   ['🐭', 'miš', '🧀', 'sir'], ['🐱', 'maca', '🐟', 'ribu'], ['🐼', 'panda', '🎋', 'bambus'],

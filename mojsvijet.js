@@ -1,7 +1,7 @@
 'use strict';
-// Moj svijet: osvojene naljepnice ožive. Dijete ih prevuče na sliku, one se oglase, skaču, spavaju i plešu.
+// Moj svijet: earned stickers come alive. The child drags them into the scene, they make sounds, hop, sleep and dance.
 
-// Ime svake naljepnice, kako se kreće (skace, leti, pliva, puze) i koji zvuk ima (id iz SVI_ZVUCI).
+// The name of every sticker, how it moves (skace, leti, pliva, puze) and its sound (id from SVI_ZVUCI).
 const NALJEPNICA_IME = {
   '🦄': ['jednorog'], '🐶': ['pas', 'skace', 'pas'], '🐱': ['mačka', 'skace', 'macka'], '🐰': ['zeko'], '🦊': ['lisica'], '🐻': ['medo'],
   '🐼': ['panda'], '🐨': ['koala'], '🐯': ['tigar'], '🦁': ['lav', 'skace', 'lav'], '🐮': ['krava', 'skace', 'krava'], '🐷': ['svinja', 'skace', 'svinja'],
@@ -10,10 +10,16 @@ const NALJEPNICA_IME = {
   '🐢': ['kornjača', 'puze'], '🦖': ['dinosaurus'], '🐙': ['hobotnica', 'pliva'], '🦀': ['rak', 'puze'], '🐠': ['ribica', 'pliva'], '🐬': ['delfin', 'pliva'],
   '🐳': ['kit', 'pliva'], '🐘': ['slon'], '🦒': ['žirafa'], '🦓': ['zebra'], '🦔': ['jež', 'puze'], '🦩': ['flamingo'], '🦜': ['papagaj', 'leti'],
   '🐿️': ['vjeverica'], '🐌': ['puž', 'puze'], '🦕': ['dinosaurus'], '🐲': ['zmaj', 'leti'], '🌈': ['duga', 'leti'],
+  // Special stickers for daily tasks (ZLATNE in ucenje.js)
+  '👑': ['kruna'], '🚀': ['raketa', 'leti'], '🤖': ['robot'], '💎': ['dijamant'], '🧚': ['vila', 'leti'], '🛸': ['leteći tanjir', 'leti'], '🍭': ['lizalica'],
+  '🧁': ['kolačić'], '🪁': ['zmaj', 'leti'], '⛵': ['jedrilica', 'pliva'], '🎠': ['ringišpil'], '🏆': ['pehar'], '🎸': ['gitara'], '🥁': ['bubanj', 'skace', 'bubanj'],
+  '🚁': ['helikopter', 'leti'], '🪄': ['čarobni štapić', 'leti'], '🎩': ['šešir'], '🦚': ['paun'], '🦢': ['labud', 'pliva'], '🌟': ['zvijezda', 'leti'],
 };
-const infoNaljepnice = n => { const [ime = '', kret = 'skace', z] = NALJEPNICA_IME[n] || []; return { ime, kret, zvuk: z ? zvukPoId(z) : null }; };
+// Everything the child may place in the world, newest first: drawings, special stickers, stickers earned with stars.
+const mojeNaljepnice = () => [...radovi.lista.map(r => 'c:' + r.id), ...ZLATNE.slice(0, napredak.zlatne).reverse(), ...NALJEPNICE.slice(0, brojNaljepnica()).reverse()];
+const infoNaljepnice = n => { if (jeCrtez(n)) return { ime: 'tvoj crtež', kret: 'skace', zvuk: null }; const [ime = '', kret = 'skace', z] = NALJEPNICA_IME[n] || []; return { ime, kret, zvuk: z ? zvukPoId(z) : null }; };
 
-// Naljepnica se oglasi: životinja sa snimkom prvo pusti svoj glas, a ostale Sovica imenuje.
+// The sticker speaks up: an animal with a recording plays its sound first, the others are named by Sovica.
 let brojJavljanja = 0;
 async function javiSe(n, ziv) {
   const x = infoNaljepnice(n), moj = ++brojJavljanja;
@@ -24,7 +30,7 @@ async function javiSe(n, ziv) {
   if (ziv() && moj === brojJavljanja) await reci(`${veliko(x.zvuk.ime)} kaže ${x.zvuk.kaze}.`);
 }
 
-/* ---------- Slike svjetova (390 x 520, tlo je dolje, višak se reže gore) ---------- */
+/* ---------- World scenes (390 x 520, ground at the bottom, the excess is cropped at the top) ---------- */
 
 const cvijetSvg = (x, y, b, v = 1) => `<g transform="translate(${x} ${y}) scale(${v})"><path d="M0 0 V16" stroke="#3E9B45" stroke-width="3" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map(u => `<ellipse cx="0" cy="-6" rx="4" ry="6" fill="${b}" transform="rotate(${u})"/>`).join('')}<circle r="3.6" fill="#FFE27A"/></g>`;
 const oblakSvg = (x, y, v, o = 0.9) => `<path transform="translate(${x} ${y}) scale(${v})" opacity="${o}" fill="#fff" d="M22 52 Q2 52 6 36 Q10 22 26 26 Q32 6 56 10 Q72 0 86 16 Q110 12 112 32 Q122 52 100 52 Z"/>`;
@@ -85,11 +91,11 @@ const SVJETOVI = [
     ${cvijetSvg(38, 440, '#FF8FC8', 1.3)}${cvijetSvg(82, 480, '#fff', 1.4)}${cvijetSvg(306, 430, '#C79BF2', 1.2)}${cvijetSvg(350, 482, '#FF6B9A', 1.5)}${cvijetSvg(300, 492, '#FFB23F', 1.3)}` },
 ];
 
-/* ---------- Šta je gdje: { idSvijeta: [{ n: naljepnica, x, y (0 do 1) }] } ---------- */
+/* ---------- What is where: { worldId: [{ n: sticker, x, y (0 to 1) }] } ---------- */
 
 function ucitajSvijet() {
-  const s = ucitaj('svijet', {}), moje = NALJEPNICE.slice(0, brojNaljepnica()), cist = {};
-  // Oštećen zapis i naljepnice koje dijete više nema ne smiju srušiti ekran.
+  const s = ucitaj('svijet', {}), moje = mojeNaljepnice(), cist = {};
+  // A corrupted record and stickers the child no longer has must not crash the screen.
   SVJETOVI.forEach(S => {
     const vidjene = new Set();
     cist[S.id] = (s && Array.isArray(s[S.id]) ? s[S.id] : []).filter(p => p && moje.includes(p.n) && isFinite(p.x) && isFinite(p.y) && !vidjene.has(p.n) && vidjene.add(p.n))
@@ -101,16 +107,17 @@ function ucitajSvijet() {
 const PO_STRANI = 10;
 
 function mojSvijet() {
+  // Without the list of drawings, the ones in the scene would count as unknown and be removed.
+  if (!radovi.spremno) { ekran({ nazad: '#/', naslov: 'Moj svijet', klasa: 'svijet-ekran' }); const ziv = sesijaZiva(); radovi.ucitaj().then(() => { if (ziv()) pokreni(mojSvijet); }); return; }
   const t = ekran({ nazad: '#/', naslov: 'Moj svijet', klasa: 'svijet-ekran' });
   const ziv = sesijaZiva();
   const imam = brojNaljepnica();
-  // Najnovija naljepnica je prva.
-  const moje = NALJEPNICE.slice(0, imam).reverse();
+  const moje = mojeNaljepnice();
   const stanje = ucitajSvijet();
   let S = SVJETOVI.find(x => x.id === ucitaj('svijet-zadnji', '') && x.treba <= imam) || SVJETOVI[0];
   let strana = 0, noc = false, ples = 0;
 
-  const uvod = imam ? 'Ovo je tvoj svijet. Stavi naljepnice gdje želiš!' : 'Skupljaj zvjezdice za naljepnice!';
+  const uvod = moje.length ? 'Ovo je tvoj svijet. Stavi naljepnice gdje želiš!' : 'Skupljaj zvjezdice za naljepnice!';
   t.innerHTML = `${vodic(uvod)}
     <div class="svijet">
       <div class="svijet-slika"></div>
@@ -124,15 +131,15 @@ function mojSvijet() {
   const spremiSvijet = () => spremi('svijet', stanje);
   const naSlici = n => $$('.svijet-lik', likovi).find(x => x.dataset.n === n);
 
-  /* ----- Likovi na slici ----- */
+  /* ----- Characters in the scene ----- */
 
-  // Bliže dnu je bliže nama: lik je veći i ispred ostalih.
+  // Closer to the bottom means closer to us: the character is larger and in front of the others.
   function smjesti(el, p) {
-    const v = Math.round(48 + p.y * 38);
+    const v = Math.round((48 + p.y * 38) * (jeCrtez(p.n) ? 1.5 : 1));
     el.style.cssText = `width:${v}px;height:${v}px;font-size:${Math.round(v * 0.84)}px;left:calc(${(p.x * 100).toFixed(2)}% - ${v / 2}px);top:calc(${(p.y * 100).toFixed(2)}% - ${v / 2}px);z-index:${Math.round(p.y * 100)}`;
   }
 
-  // Sredina klona pod prstom u mjerama slike (0 do 1).
+  // Center of the clone under the finger in scene units (0 to 1).
   function mjestoKlona(klon) {
     const [x, y] = sredina(klon), r = likovi.getBoundingClientRect();
     return { x: (x - r.left) / r.width, y: (y - r.top) / r.height };
@@ -147,7 +154,7 @@ function mojSvijet() {
     el.dataset.n = p.n;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', x.ime);
-    el.innerHTML = `<span class="lik-miruje" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"><span class="lik-em">${p.n}</span></span><span class="lik-zzz">💤</span>`;
+    el.innerHTML = `<span class="lik-miruje" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"><span class="lik-em">${slikaNaljepnice(p.n)}</span></span><span class="lik-zzz">💤</span>`;
     smjesti(el, p);
     likovi.appendChild(el);
     if (novi) skoci($('.lik-em', el), 'doskoci');
@@ -180,7 +187,7 @@ function mojSvijet() {
     const em = $('.lik-em', el);
     skoci(em, 'radi-' + infoNaljepnice(p.n).kret);
     iskreNa(el, { broj: 5, daljina: 55, znakovi: ['✨', '💛'] });
-    // Probuđena životinja je budna par sekundi, pa opet zaspi.
+    // An animal that was woken up stays awake for a few seconds, then falls asleep again.
     if (noc) {
       el.classList.add('budna');
       clearTimeout(el._budna);
@@ -201,7 +208,7 @@ function mojSvijet() {
     if (!ples) reci(toJe(infoNaljepnice(n).ime));
   }
 
-  // Kratak dodir u ladici: naljepnica sama nađe slobodno mjesto na tlu.
+  // Short touch in the drawer: the sticker finds a free spot on the ground by itself.
   function slobodnoMjesto() {
     let naj = null, najd = -1;
     for (let i = 0; i < 14; i++) {
@@ -212,10 +219,10 @@ function mojSvijet() {
     return naj;
   }
 
-  /* ----- Ladica sa naljepnicama ----- */
+  /* ----- Sticker drawer ----- */
 
   function crtajLadicu() {
-    // Na kraju je poklon: koliko još zvjezdica do sljedeće naljepnice.
+    // The last item is a gift: how many stars are left until the next sticker.
     const stavke = imam < NALJEPNICE.length ? [...moje, null] : moje;
     const strana1 = Math.max(1, Math.ceil(stavke.length / PO_STRANI));
     strana = Math.min(strana, strana1 - 1);
@@ -223,10 +230,10 @@ function mojSvijet() {
     const vani = new Set(stanje[S.id].map(p => p.n));
     ladica.innerHTML = stavke.slice(strana * PO_STRANI, (strana + 1) * PO_STRANI).map(n => (n === null
       ? `<button class="ladica-poklon" aria-label="Do sljedeće naljepnice">🎁<b>${napredak.zvjezdice % ZVJEZDICA_PO_NALJEPNICI}/${ZVJEZDICA_PO_NALJEPNICI}</b></button>`
-      : `<div class="svijet-stavka ${vani.has(n) ? 'vani' : ''}" data-n="${n}" role="button" aria-label="${infoNaljepnice(n).ime}">${n}</div>`)).join('');
+      : `<div class="svijet-stavka ${vani.has(n) ? 'vani' : ''} ${jeCrtez(n) ? 'crtez-stavka' : ''}" data-n="${html(n)}" role="button" aria-label="${infoNaljepnice(n).ime}">${slikaNaljepnice(n)}</div>`)).join('');
     $$('.svijet-stavka', ladica).forEach(el => {
       const n = el.dataset.n;
-      // Već je na slici: pokaži gdje je.
+      // Already in the scene: show where it is.
       if (vani.has(n)) return el.addEventListener('click', () => { const l = naSlici(n); if (l) dodirni(l, { n }); });
       prevuci(el, {
         mete: () => [svijet],
@@ -242,7 +249,7 @@ function mojSvijet() {
     if (poklon) poklon.addEventListener('click', () => { skoci(poklon, 'odbij'); zvuk.klik(); reci('Skupljaj zvjezdice za naljepnice!'); });
   }
 
-  /* ----- Svjetovi, noć i ples ----- */
+  /* ----- Worlds, night and dance ----- */
 
   function otvori(novi) {
     S = novi;
@@ -321,5 +328,15 @@ function mojSvijet() {
   $$('.ladica-strelica', t).forEach(b => b.addEventListener('click', () => { strana += +b.dataset.s; zvuk.klik(); crtajLadicu(); }));
   $('.vodic-maskota', t).addEventListener('click', () => { radost(); reci(uvod); });
   otvori(S);
+  // The child has just released a drawing from the canvas or the album: place it in the scene (or show where it is).
+  const novi = radovi.novi;
+  radovi.novi = null;
+  if (novi && moje.includes(novi)) {
+    if (!naSlici(novi)) { const m = slobodnoMjesto(); stavi(novi, { x: Math.min(0.78, Math.max(0.22, m.x)), y: Math.min(0.84, m.y) }); }
+    const poruka = 'Pogledaj, tvoj crtež je oživio!';
+    kaziUOblacicu(t, poruka);
+    setTimeout(() => { const l = ziv() && naSlici(novi); if (l) { skoci($('.lik-em', l), 'radi-skace'); iskreNa(l, { broj: 12, daljina: 90 }); } }, 500);
+    return reci(poruka);
+  }
   reci(uvod);
 }

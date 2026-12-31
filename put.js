@@ -1,8 +1,8 @@
 'use strict';
-// Put sa nivoima: mapa sa stazicom, 1 do 3 zvjezdice po nivou, otključavanje sljedećeg.
+// Path with levels: a map with a trail, 1 to 3 stars per level, unlocking the next one.
 
-// id je stalno ime nivoa i po njemu se sprema napredak: ne mijenjaj ga i ne ponavljaj u istom dijelu.
-// Redoslijed se smije mijenjati i novi nivo se smije dodati bilo gdje.
+// id is the permanent level name and progress is saved under it: do not change it or repeat it within a section.
+// The order may change and a new level may be added anywhere.
 const N = (id, e, t, igraj) => ({ id, e, t, igraj });
 
 const PUT = {
@@ -17,7 +17,7 @@ const PUT = {
       N('obuci-2', '🧣', 2, obuci), N('brojanje-2', '🔢', 2, brojanje), N('prati-3', '✏️', 3, prati), N('korpe-3', '🧺', 3, korpe),
       N('parovi-3', '🃏', 3, parovi), N('slagalica-3', '🧩', 3, slagalica), N('niz-3', '🔁', 3, niz), N('obuci-3', '🧣', 3, obuci),
       N('soba-2', '🧹', 2, soba), N('sjene-3', '👤', 3, sjene), N('pronadji-sve-3', '🔍', 3, pronadjiSve), N('soba-3', '🧹', 3, soba),
-      // v13: nove igre slušanja
+      // v13: new listening games
       N('zvukovi-1', '🐄', 1, zvukovi), N('zabice-1', '🐸', 1, zabice), N('zvukovi-2', '🐄', 2, zvukovi), N('zabice-2', '🐸', 2, zabice), N('zvukovi-3', '🐄', 3, zvukovi), N('zabice-3', '🐸', 3, zabice),
       N('koliko-1', '👂', 1, kolikoPuta), N('sviranje-1', '🎹', 1, sviranjeNivo), N('koliko-2', '👂', 2, kolikoPuta), N('sviranje-2', '🎹', 2, sviranjeNivo), N('koliko-3', '👂', 3, kolikoPuta), N('sviranje-3', '🎹', 3, sviranjeNivo),
       N('lavirint-1', '🌀', 1, lavirint), N('tacke-1', '✍️', 1, tackeDoTacke), N('lavirint-2', '🌀', 2, lavirint), N('tacke-2', '✍️', 2, tackeDoTacke), N('lavirint-3', '🌀', 3, lavirint), N('tacke-3', '✍️', 3, tackeDoTacke),
@@ -61,7 +61,8 @@ const PUT = {
     ime: 'Slova i brojevi', tema: 'papir', sve: '#/slova-sve',
     dekor: ['✏️', '🔢', '📏', '🖍️', '🔤', '📐', '✂️', '📒', '🖊️', '🧮'],
     nivoi: [1, 2, 3].flatMap(t => [N(`pisanje-${t}`, '✏️', t, pisanje), N(`brojanje-${t}`, '🔢', t, brojanje), N(`tacke-${t}`, '✍️', t, tackeDoTacke), N(`oblici-${t}`, '🔺', t, obliciIgra)])
-      .concat([1, 2, 3].map(t => N(`pisanje-mala-${t}`, '🔡', t, pisanjeMala))), // v32
+      .concat([1, 2, 3].map(t => N(`pisanje-mala-${t}`, '🔡', t, pisanjeMala))) // v32
+      .flatMap((n, i) => (i ? [n] : [n, N('moje-ime', '📛', 1, pisiIme)])), // v40
   },
   muzika: {
     ime: 'Muzika', tema: 'muzika', sve: '#/muzika-sve',
@@ -75,9 +76,9 @@ const PUT = {
   },
 };
 
-/* ---------- Spremljeni napredak: { dio: { idNivoa: 1 do 3 zvjezdice } } ---------- */
+/* ---------- Saved progress: { section: { levelId: 1 to 3 stars } } ---------- */
 
-// Do v33 napredak je bio spremljen po broju nivoa. Ovo je redoslijed iz v33 i služi samo za seljenje, NE MIJENJATI.
+// Until v33 progress was saved by level number. This is the order from v33, used only for migration, DO NOT CHANGE.
 const REDOSLIJED_V33 = {
   mozgalice: 'nahrani-1 korpe-1 parovi-1 slagalica-1 sjene-1 obuci-1 spoji-hrana prati-1 brojanje-1 pronadji-sve-2 korpe-2 niz-2 parovi-2 slagalica-2 ne-pripada-2 spoji-zajedno obuci-2 brojanje-2 prati-3 korpe-3 parovi-3 slagalica-3 niz-3 obuci-3 soba-2 sjene-3 pronadji-sve-3 soba-3 zvukovi-1 zabice-1 zvukovi-2 zabice-2 zvukovi-3 zabice-3 koliko-1 sviranje-1 koliko-2 sviranje-2 koliko-3 sviranje-3 lavirint-1 tacke-1 lavirint-2 tacke-2 lavirint-3 tacke-3 redoslijed-1 razlike-1 redoslijed-2 razlike-2 redoslijed-3 razlike-3 oblici-1 oblici-2 oblici-3',
   rijeci: 'voce-1 zivotinje-1 hrana-1 kupatilo-1 igracke-1 odjeca-1 vozila-1 tijelo-1 voce-3 zivotinje-3 hrana-3 kupatilo-3 igracke-3 odjeca-3 vozila-3 tijelo-3 gdje-1 gdje-2 gdje-3 suprotnosti-1 suprotnosti-2 suprotnosti-3',
@@ -103,14 +104,14 @@ function preseliNapredak() {
 }
 preseliNapredak();
 
-// Zvjezdice nivoa (broj ide od 1), i za cijeli dio redom kao na mapi.
+// Stars of a level (numbers start at 1), and of a whole section in map order.
 const zvjezdiceNivoa = dio => PUT[dio].nivoi.map(n => Math.min(3, Math.max(0, +(napredak.put[dio] || {})[n.id] || 0)));
 const zvjezdiceNa = (dio, broj) => zvjezdiceNivoa(dio)[broj - 1] || 0;
-// Završen nivo ostaje otvoren i kad se ispred njega doda novi.
+// A finished level stays open even when a new one is added before it.
 const otkljucan = (dio, broj) => broj === 1 || zvjezdiceNa(dio, broj) > 0 || zvjezdiceNa(dio, broj - 1) > 0;
-let tekOtkljucan = null; // { dio, broj } da mapa pokaže otključavanje
+let tekOtkljucan = null; // { dio, broj } so the map can show the unlocking
 
-// Poziva se iz zavrsi(): zvjezdice po greškama, spremi najbolje, otključaj sljedeći.
+// Called from zavrsi(): stars by mistakes, save the best result, unlock the next level.
 function nivoGotov(n, greske) {
   const zvj = greske === 0 ? 3 : greske <= 2 ? 2 : 1;
   const p = napredak.put[n.dio] = napredak.put[n.dio] || {};
@@ -131,7 +132,7 @@ function pokreniNivo(dio, broj, korak) {
   n.igraj(korak);
 }
 
-// Glatka linija kroz tačke (Catmull-Rom u Bezier).
+// Smooth line through the points (Catmull-Rom to Bezier).
 function glatkiPut(p) {
   if (!p.length) return '';
   let d = `M${p[0].x.toFixed(2)} ${p[0].y}`;
@@ -186,7 +187,7 @@ function put(dio) {
     </div>
     <div class="mapa-brojac">${ZVIJEZDA}<b>${skupljeno}</b><span>/ ${n * 3}</span></div>`;
 
-  // Pomjeri pogled da trenutni nivo bude na sredini.
+  // Scroll so that the current level is centered.
   const pomjeri = () => { t.scrollTop = Math.max(0, tacke[trenutni].y - t.clientHeight * 0.55); };
   pomjeri();
   setTimeout(pomjeri, 60);

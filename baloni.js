@@ -1,6 +1,6 @@
 'use strict';
-// Baloni: lete odozdo, a dijete buši one koje Sovica traži (boja, životinja u balonu, brojevi redom).
-// Na kraju je slavlje: buše se svi baloni, a iz njih ispadaju naljepnice koje je dijete skupilo.
+// Balloons: they float up and the child pops the ones Sovica asks for (color, animal inside, numbers in order).
+// The game ends with a party: all balloons are popped and the stickers the child collected fall out.
 
 const BOJE_BALONA = [
   { id: 'crvena', b: '#F2453D', mn: 'crvene', jd: 'crveni' },
@@ -11,14 +11,14 @@ const BOJE_BALONA = [
 ];
 const BALON_ZIVOTINJE = ['krava', 'pas', 'macka', 'patka', 'ovca', 'pijetao', 'svinja', 'konj'];
 
-// Pucanj balona: kratak šum i ton koji naglo padne.
+// Balloon pop: a short noise and a tone that drops quickly.
 const zvukPuc = () => { sum(0.07, 0.6); ton(620, 130, 0.1, 'triangle', 0.22); };
 
 function baloni() {
   const t = ekran({ nazad: '#/', naslov: 'Baloni', klasa: 'baloni-ekran' });
   const ziv = sesijaZiva();
   const tez = tezina('baloni', [2, 5]);
-  // Koliko sekundi balon putuje do vrha, razmak između dva balona i koliko boja leti odjednom.
+  // Seconds a balloon takes to reach the top, the gap between two balloons and how many colors fly at once.
   const { let: trajanjeLeta, razmak, boja: brojBoja } = [
     { let: 9.5, razmak: 900, boja: 3 }, { let: 8, razmak: 760, boja: 4 }, { let: 7, razmak: 660, boja: 5 }][tez - 1];
   const boje = uzmi(BOJE_BALONA, 3);
@@ -36,8 +36,8 @@ function baloni() {
   const nebo = $('.balon-nebo', t), brojac = $('.balon-brojac', t);
   let k = 0, probuseno = 0, aktivno = false, pogrijesio = false, tajmer = 0, zadnjaTraka = -1;
 
-  /* ----- Vrste krugova -----
-     napravi(treba) daje novi balon { boja, sadrzaj, tacan }, a kaze(balon) je rečenica poslije pogotka. */
+  /* ----- Kinds of rounds -----
+     napravi(treba) returns a new balloon { boja, sadrzaj, tacan }, and kaze(balon) is the sentence after a hit. */
 
   function krugBoja(c, cilj) {
     const druge = uzmi(BOJE_BALONA.filter(x => x !== c), brojBoja - 1);
@@ -66,7 +66,7 @@ function baloni() {
     };
   }
   function krugSlavlje() {
-    // Iz balona ispadaju dječije naljepnice, a dok ih nema zvjezdice.
+    // The child's own stickers fall out of the balloon, or stars while there are none.
     const moje = NALJEPNICE.slice(0, brojNaljepnica());
     const red = promijesaj(moje.length ? moje : ['⭐', '🌟', '💛']);
     let i = 0;
@@ -77,7 +77,7 @@ function baloni() {
     };
   }
 
-  /* ----- Baloni na nebu ----- */
+  /* ----- Balloons in the sky ----- */
 
   const naNebu = () => $$('.balon:not(.pukao)', nebo);
 
@@ -87,10 +87,10 @@ function baloni() {
     const sirina = nebo.clientWidth, visina = nebo.clientHeight;
     if (!sirina) return;
     const trake = Math.max(3, Math.floor(sirina / 88));
-    // Uvijek je na nebu bar jedan balon koji se traži, a ostali su mješavina.
+    // At least one requested balloon is always in the sky, the rest are a mix.
     const tacnih = lete.filter(b => b._x.tacan() && b.getBoundingClientRect().top > nebo.getBoundingClientRect().top + 60).length;
     const x = K.napravi(tacnih < 1 || Math.random() < (tacnih < 3 ? 0.45 : 0.2));
-    // Isti broj ne leti dvaput u isto vrijeme.
+    // The same number never flies twice at the same time.
     if (x.broj && lete.some(b => b._x.broj === x.broj && b.getBoundingClientRect().top > nebo.getBoundingClientRect().top + 60)) return;
     let traka;
     do { traka = Math.floor(Math.random() * trake); } while (traka === zadnjaTraka);
@@ -102,13 +102,13 @@ function baloni() {
     b.style.cssText = `--b:${x.boja};--put:${visina + 170}px;--let:${trajanje.toFixed(2)}s;--njih:${(2 + Math.random()).toFixed(2)}s;left:${((traka + 0.5) * sirina / trake - 41).toFixed(1)}px`;
     b.innerHTML = `<div class="balon-njih"><div class="balon-tijelo">${x.sadrzaj ? `<span class="balon-u">${x.sadrzaj}</span>` : ''}</div><i class="balon-cvor"></i><svg class="balon-nit" viewBox="0 0 20 44"><path d="M10 0 Q2 12 10 22 T10 44"/></svg></div>`;
     nebo.appendChild(b);
-    // Odletio je: skloni ga (animationend, a rezerva je sat).
+    // It flew away: remove it (animationend, with a timer as a fallback).
     const skloni = () => b.remove();
     b.addEventListener('animationend', e => { if (e.target === b) skloni(); });
     setTimeout(skloni, trajanje * 1000 + 400);
   }
 
-  // Balon ispod prsta, uz malo tolerancije. Kad se dva preklope, prednost ima onaj koji se traži.
+  // The balloon under the finger, with some tolerance. When two overlap, the requested one wins.
   function nadji(x, y) {
     const blizu = naNebu().map(b => {
       const r = $('.balon-tijelo', b).getBoundingClientRect();
@@ -120,7 +120,7 @@ function baloni() {
   function pukni(b, slavi) {
     const [x, y] = sredina($('.balon-tijelo', b));
     b.classList.add('pukao');
-    // Zaustavi balon tamo gdje je pukao, da komadići ne lete dalje.
+    // Stop the balloon where it popped, so the pieces do not keep flying.
     b.style.animationPlayState = 'paused';
     const komadi = document.createElement('div');
     komadi.className = 'balon-komadi';
@@ -150,7 +150,7 @@ function baloni() {
     if (!b._x.tacan()) {
       skoci($('.balon-njih', b), 'odbij');
       zvuk.netacno();
-      // Baloni se miču i lako je promašiti, zato se broji najviše jedna greška po krugu.
+      // Balloons move and are easy to miss, so at most one mistake counts per round.
       if (pogrijesio) hmm(); else { pogrijesio = true; greska(); }
       reci(typeof b._x.ne === 'function' ? b._x.ne() : b._x.ne);
       return;
@@ -192,7 +192,7 @@ function baloni() {
     const tacka = $$('.tacke i', t)[k];
     tacka.className = 'puna';
     radost();
-    // Preostali baloni puknu jedan za drugim.
+    // The remaining balloons pop one after another.
     naNebu().forEach((b, i) => setTimeout(() => { if (b.isConnected && ziv()) pukni(b, K.slavlje); }, 350 + i * 110));
     await pauza(650);
     if (!ziv()) return;

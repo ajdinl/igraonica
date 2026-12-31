@@ -1,9 +1,9 @@
 'use strict';
-// Igre slušanja: Ko se krije (zvukovi životinja) i Žabice pjevaju (pamćenje redoslijeda).
+// Listening games: Ko se krije (animal sounds) and Žabice pjevaju (remembering a sequence).
 
-/* ========== Sintetizator glasova životinja ==========
-   Svaki glas je niz "nota": izvor (oscilator i/ili šum), filteri (formanti), vibrato,
-   treperenje jačine (am) i ovojnica. Sve je naše, pravi se uživo kroz WebAudio. */
+/* ========== Animal voice synthesizer ==========
+   Every voice is a series of "notes": source (oscillator and/or noise), filters (formants), vibrato,
+   amplitude tremolo (am) and an envelope. It is all our own, generated live through WebAudio. */
 
 const gl = (t, d, o) => ({ t, d, ...o });
 
@@ -15,7 +15,7 @@ function sviraj(note, glasnoca = 1) {
     const izlaz = a.createGain();
     izlaz.gain.value = 0.9 * glasnoca;
     izlaz.connect(a.destination);
-    // Pravi snimak životinje ako je učitan, inače napravljeni zvuk (rez).
+    // The real animal recording if it is loaded, otherwise the synthesized sound (rez).
     note.flatMap(n => (n.snimak && !zvukoviBaferi[n.snimak] ? n.rez : [n])).forEach(n => {
       kraj = Math.max(kraj, n.t + n.d);
       if (n.snimak) pustiZvuk(a, izlaz, t0 + n.t, n); else nota(a, izlaz, t0 + n.t, n);
@@ -25,7 +25,7 @@ function sviraj(note, glasnoca = 1) {
   return kraj;
 }
 
-// Pravi snimci životinja i stvari, autori i licence su u zvukovi/IZVORI.txt.
+// Real recordings of animals and things, authors and licenses are listed in zvukovi/IZVORI.txt.
 const zvukoviBaferi = {};
 const zivi = (ime, t, d, od, rez) => ({ t, d, snimak: ime, od, rez });
 function ucitajZvukove() {
@@ -41,7 +41,7 @@ window.addEventListener('hashchange', ucitajZvukove);
 function pustiZvuk(a, izlaz, t, n) {
   const s = a.createBufferSource();
   s.buffer = zvukoviBaferi[n.snimak];
-  // Kratko pojačavanje i stišavanje, da isječak ne pucne.
+  // Short fade in and fade out, so the excerpt does not click.
   const g = a.createGain();
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(1, t + 0.008);
@@ -80,7 +80,7 @@ function nota(a, izlaz, t, n) {
     s.connect(sg).connect(mix);
     izvori.push(s);
   }
-  // Filteri: lp (niskopropusni koji se mijenja), hp, ili formanti (paralelni pojasni).
+  // Filters: lp (sweeping low-pass), hp, or formants (parallel band-pass).
   let poslije = mix;
   if (n.hp) {
     const h = a.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = n.hp;
@@ -171,10 +171,10 @@ const ZIVOTINJE = [
 ];
 
 const veliko = s => s[0].toUpperCase() + s.slice(1);
-// U igrama slušanja pozadinska muzika šuti (vraća se na drugom ekranu).
+// Background music is silent in listening games (it returns on another screen).
 const tisina = () => { muzika.utisana = true; muzika.stop(); };
 
-/* ========== Ko se krije? (zvukovi životinja) ========== */
+/* ========== Who is hiding? (animal sounds) ========== */
 
 const GRM = `<svg class="grm" viewBox="0 0 220 130" aria-hidden="true">
   <ellipse cx="110" cy="124" rx="100" ry="8" fill="rgb(0 0 0 / 0.12)"/>
@@ -212,7 +212,7 @@ function zvukovi() {
     <div class="opcije zvuk-opcije"></div>`;
   const grm = $('.zs-grm', t), skrivena = $('.zs-skrivena', t), op = $('.zvuk-opcije', t);
 
-  // Grm se trese i lete notice dok se čuje glas.
+  // The bush shakes and notes fly while the voice is heard.
   async function pustiGlas(z, sTekstom = true) {
     if (!ziv()) return;
     skoci(grm, 'trese');
@@ -266,7 +266,7 @@ function zvukovi() {
     zvuk.tacno();
     iskreNa(b);
     radost();
-    // Životinja izađe iza grma.
+    // The animal comes out from behind the bush.
     t.querySelector('.zvuk-scena').classList.add('otkriveno');
     skrivena.classList.add('izasla');
     iskreNa(skrivena, { broj: 10, daljina: 90 });
@@ -294,7 +294,7 @@ function zvukovi() {
   krug();
 }
 
-/* ========== Žabice pjevaju (pamćenje redoslijeda) ========== */
+/* ========== Singing frogs (remembering a sequence) ========== */
 
 const ZABE = [
   { boja: '#4CC36F', tamna: '#2E9A4C', svijetla: '#B9EBC4', ime: 'zelena', m: 72 },
@@ -360,7 +360,7 @@ function zabice() {
     iskreNa(b, { broj: 2, daljina: 60, znakovi: ['♪', '♫'] });
   }
 
-  // Kuglice ispod bare pokazuju koliko je nota u pjesmi i koliko si već ponovio.
+  // The balls below the pond show how many notes the song has and how many have been repeated.
   const kuglice = (dokle, boje) => {
     red.innerHTML = niz.map((j, n) => `<i class="${n < dokle ? 'puna' : ''}" style="${n < dokle || boje ? `--b:${zabe[j].boja}` : ''}"></i>`).join('');
   };
@@ -385,7 +385,7 @@ function zabice() {
 
   async function krug() {
     const n = duzine[k];
-    // Ako je pjesma ista dužine kao prošla, nova je, inače se dosadašnja produži.
+    // A song of the same length as the previous one is a new one, otherwise the current one is extended.
     if (!niz.length || n <= niz.length) niz = [];
     while (niz.length < n) {
       let j;
@@ -420,7 +420,7 @@ function zabice() {
     unos++;
     kuglice(unos);
     if (unos < niz.length) return;
-    // Cijela pjesma ponovljena.
+    // The whole song was repeated.
     zakljucano = true;
     $$('.tacke i', t)[k].classList.add('puna');
     $$('.tacke i', t)[k].classList.remove('sad');
@@ -439,7 +439,7 @@ function zabice() {
       await pauza(300);
       if (ziv()) krug();
     } else {
-      // Završna pjesmica: sve žabice zajedno.
+      // Final song: all frogs together.
       zabe.forEach((_, j) => setTimeout(() => { if (ziv()) zapjevaj(j, 0.8); }, j * 180));
       await pauza(zabe.length * 180 + 600);
       if (ziv()) zavrsi(t, { kljuc: 'zabice', nazad: '#/muzika-sve', ponovo: () => pokreni(zabice) });
@@ -449,7 +449,7 @@ function zabice() {
   krug();
 }
 
-/* ========== Zvukovi stvari (za oponašanje i brojanje) ========== */
+/* ========== Sounds of things (for imitating and counting) ========== */
 
 const zvono = t => [[1, 0.5], [2.4, 0.22], [3.9, 0.1]].map(([p, j]) => gl(t, 1, { tip: 'sine', f: [[0, 1320 * p]], e: [[0.005, j], [0.15, j * 0.5], [1, 0]] }));
 const bum = t => [gl(t, 0.42, { tip: 'sine', f: [[0, 160], [0.14, 55]], e: [[0.005, 1], [0.42, 0]] }), gl(t, 0.08, { sum: 0.5, lp: [[0, 400]], e: [[0.003, 0.5], [0.08, 0]] })];
@@ -466,17 +466,17 @@ const STVARI = [
   { id: 'sat', e: '⏰', ime: 'sat', kaze: 'tik tak', tekst: 'Tik! Tak!', jedan: 0.3, glas: [0, 0.5, 1, 1.5].flatMap((t, i) => tik(t, i % 2 === 0)) },
   { id: 'bubanj', e: '🥁', ime: 'bubanj', kaze: 'bum bum', tekst: 'Bum! Bum!', jedan: 0.4, glas: [...bum(0), ...bum(0.48)] },
 ];
-// Jedan "poziv" (za brojanje): note do ovog vremena.
+// One "call" (for counting): the notes up to this time.
 Object.entries({ pas: 0.3, patka: 0.2, zaba: 0.4, svinja: 0.3, kokoska: 0.15, sova: 0.5, ptica: 0.12 })
   .forEach(([id, j]) => { ZIVOTINJE.find(z => z.id === id).jedan = j; });
 const SVI_ZVUCI = [...ZIVOTINJE, ...STVARI];
-// Pravi snimci: dijelovi [kad, trajanje, odakle u snimku]. Napravljeni zvuk ostaje rezerva dok se snimak ne učita.
+// Real recordings: parts [when, duration, offset in the recording]. The synthesized sound is the fallback until the recording loads.
 const SNIMCI = {
   krava: [[0, 1.8, 0]], macka: [[0, 0.85, 0]], patka: [[0, 1.55, 0]], ovca: [[0, 1.25, 0]], konj: [[0, 1.75, 0]], zaba: [[0, 1.5, 0]],
   sova: [[0, 1.3, 0]], ptica: [[0, 0.95, 0]], pcela: [[0, 1.9, 0]], lav: [[0, 2, 0]], vuk: [[0, 2.9, 0]], zmija: [[0, 1.5, 0]], kokoska: [[0, 2.15, 0]],
   voz: [[0, 2.55, 0]], zvono: [[0, 1.1, 0], [0.6, 1.1, 0]], auto: [[0, 1.4, 0]], sat: [0, 0.5, 1, 1.5].map(t => [t, 0.3, 0]), bubanj: [[0, 0.48, 0], [0.5, 0.7, 0]],
 };
-// Jedan poziv za brojanje, isječen iz istog snimka.
+// One call for counting, cut from the same recording.
 const JEDAN_POZIV = { patka: [0.46, 0], zaba: [0.3, 0.34], kokoska: [0.5, 1.49], sova: [0.48, 0.66], ptica: [0.35, 0], zvono: [0.6, 0], sat: [0.3, 0], bubanj: [0.48, 0] };
 SVI_ZVUCI.forEach(z => {
   if (z.jedan) z.poziv = z.glas.filter(x => x.t < z.jedan);
@@ -485,7 +485,7 @@ SVI_ZVUCI.forEach(z => {
 });
 const zvukPoId = id => SVI_ZVUCI.find(z => z.id === id);
 
-/* ========== I1 Oponašaj (Glasovi): čuj zvuk, ponovi, snimi se ========== */
+/* ========== Imitate (Sounds): hear a sound, repeat it, record yourself ========== */
 
 const OPONASAJ_LAKO = ['krava', 'pas', 'macka', 'ovca', 'patka', 'sova', 'bubanj', 'sat', 'konj'];
 const OPONASAJ_TESKO = ['zmija', 'pcela', 'lav', 'voz', 'zvono', 'auto', 'zaba', 'pijetao', 'kokoska', 'svinja'];
@@ -540,7 +540,7 @@ function oponasaj() {
     $('.vodic-maskota', t).addEventListener('click', () => reci(poruka));
     $('.prije', t).addEventListener('click', () => { if (i >= lista.length) return; snimac.zaustavi(); i--; prikazi(); });
     $('.dalje', t).addEventListener('click', e => {
-      if (i >= lista.length) return; // već gotovo, brzi drugi dodir
+      if (i >= lista.length) return; // already finished, a fast second touch
       snimac.zaustavi();
       iskreNa(e.currentTarget, { broj: 8, daljina: 60 });
       radost();
@@ -555,7 +555,7 @@ function oponasaj() {
     if (snimi) {
       snimi.addEventListener('click', async () => {
         if (snimac.snima()) { snimac.zaustavi(); return; }
-        if (snimi.classList.contains('snima')) return; // mikrofon se još pali
+        if (snimi.classList.contains('snima')) return; // the microphone is still starting
         try {
           snimi.classList.add('snima'); snimi.textContent = '■';
           kaziUOblacicu(t, 'Slušam te...');
@@ -568,7 +568,7 @@ function oponasaj() {
           kaziUOblacicu(t, 'Ovo si ti!');
           await snimac.pusti(url);
           if (!ziv() || moja !== karta) return;
-          // Lik ti odgovori svojim glasom.
+          // The character answers with its own voice.
           kaziUOblacicu(t, `${veliko(z.ime)} ti odgovara!`);
           t.querySelector('.op-scena').classList.add('sretan');
           skoci(lik, 'klimni');
@@ -600,7 +600,7 @@ function oponasaj() {
   prikazi();
 }
 
-/* ========== I2 Koliko puta? (brojanje zvukova) ========== */
+/* ========== How many times? (counting sounds) ========== */
 
 function kolikoPuta() {
   const t = ekran({ nazad: '#/muzika-sve', naslov: 'Koliko puta?', klasa: 'koliko-ekran' });
@@ -658,7 +658,7 @@ function kolikoPuta() {
     op.innerHTML = [...opcije].sort((a, b) => a - b).map(b => `<button class="opcija" data-b="${b}" aria-label="${b}"><span class="broj">${b}</span><span class="tackice">${'<i></i>'.repeat(b)}</span></button>`).join('');
     $$('.opcija', op).forEach(b => b.addEventListener('click', () => odgovor(b)));
     const glagol = { pas: 'zalajati', zvono: 'zazvoniti', bubanj: 'udariti', sat: 'otkucati', patka: 'zakvakati', zaba: 'zakreketati', kokoska: 'zakokodakati', sova: 'huknuti', svinja: 'zagroktati', ptica: 'zacvrkutati' }[z.id] || 'se oglasiti';
-    // "se" ide odmah iza "će": Koliko puta će se lav oglasiti?
+    // "se" goes right after "će": Koliko puta će se lav oglasiti?
     const poruka = glagol.startsWith('se ') ? `Koliko puta će se ${z.ime} ${glagol.slice(3)}?` : `Koliko puta će ${z.ime} ${glagol}?`;
     kaziUOblacicu(t, poruka);
     await reci(i === 0 ? `Slušaj i broji. ${poruka}` : poruka);
@@ -677,7 +677,7 @@ function kolikoPuta() {
       kaziUOblacicu(t, 'Slušaj još jednom.');
       await reci('Hajde da brojimo zajedno.');
       if (!ziv() || izvori[i] !== z) return;
-      // Ponovo, sad sa sličicama i glasnim brojanjem.
+      // Once more, now with pictures and counting aloud.
       traka.innerHTML = '';
       const jedan = z.poziv;
       for (let k = 0; k < n; k++) {
@@ -717,7 +717,7 @@ function kolikoPuta() {
   krug();
 }
 
-/* ========== I3 Sviraj sa žabicama (slobodno sviranje i učenje pjesmice) ========== */
+/* ========== Play with the frogs (free play and learning a song) ========== */
 
 const ZABE_DUGA = [
   { boja: '#F2453D', tamna: '#B8302A', svijetla: '#FBC9C4', ime: 'crvena' },
@@ -729,9 +729,9 @@ const ZABE_DUGA = [
   { boja: '#A46BDB', tamna: '#7442A8', svijetla: '#E3CFF5', ime: 'ljubičasta' },
   { boja: '#FF7FB0', tamna: '#C94C7E', svijetla: '#FFD3E4', ime: 'roza' },
 ];
-const SKALA = [72, 74, 76, 77, 79, 81, 83, 84]; // C dur, od do do do
+const SKALA = [72, 74, 76, 77, 79, 81, 83, 84]; // C major, from do to do
 
-// Naše pjesmice: [stepen skale 0 do 7, trajanje u otkucajima].
+// Our own songs: [scale degree 0 to 7, duration in beats].
 const PJESMICE = [
   { id: 'zabica', e: '🐸', ime: 'Žabica skače', note: [[0, 1], [2, 1], [4, 1], [2, 1], [0, 1], [2, 1], [4, 2]] },
   { id: 'kisa', e: '🌧️', ime: 'Kiša pada', note: [[4, 1], [4, 1], [3, 1], [3, 1], [2, 1], [2, 1], [1, 1], [1, 1], [0, 2]] },
@@ -828,7 +828,7 @@ function sviranje(pjesmaId) {
     const j = +b.dataset.j;
     zapjevaj(j);
     if (!pjesma) {
-      // Slobodno sviranje: pamti zadnjih 24 note sa ritmom.
+      // Free play: remembers the last 24 notes with their rhythm.
       moje.push([j, performance.now()]);
       if (moje.length > 24) moje.shift();
       const m = $('.pjesmica.moja', t);

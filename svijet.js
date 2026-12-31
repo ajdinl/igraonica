@@ -1,5 +1,5 @@
 'use strict';
-// Svijet aplikacije: Sovica (vodič), iskrice, leteće zvjezdice i prevlačenje prstom.
+// The world of the app: Sovica (the guide), sparkles, flying stars and finger dragging.
 
 /* ---------- Sovica ---------- */
 
@@ -30,15 +30,15 @@ function maskota(klasa = '') {
   </svg>`;
 }
 
-// Vodič: Sovica i oblačić s tekstom. Dodir na Sovicu ponavlja rečenicu.
+// Guide: Sovica and a speech bubble. Touching Sovica repeats the sentence.
 function vodic(tekst, klasa = '') {
   return `<div class="vodic ${klasa}">
     <button class="vodic-maskota" aria-label="Ponovi">${maskota()}</button>
     <div class="oblacic"><p>${html(tekst)}</p><button class="ponovi" aria-label="Ponovi pitanje">🔊</button></div>
   </div>`;
 }
-// S2: zvučnik u oblačiću radi isto što i dodir na Sovicu (svaki ekran zna šta treba ponoviti:
-// rečenicu priče, zvuk životinje, pitanje). Ako Sovice nema, pročita tekst oblačića.
+// The speaker in the bubble does the same as touching Sovica (every screen knows what to repeat:
+// a story sentence, an animal sound, a question). Without Sovica it reads the bubble text.
 document.addEventListener('click', e => {
   const b = e.target.closest('.oblacic .ponovi');
   if (!b) return;
@@ -55,16 +55,16 @@ function stanjeMaskote(stanje, ms = 1400) {
 }
 const radost = () => { document.body.classList.remove('hmm'); stanjeMaskote('radost', 1500); };
 const hmm = () => stanjeMaskote('hmm', 1000);
-// Pogrešan odgovor: Sovica se zamisli, a greška se broji za zvjezdice na nivou.
+// Wrong answer: Sovica gets thoughtful, and the mistake counts towards the level's stars.
 const greska = () => { igra.greske++; hmm(); };
 
-// Kratko "skoči" na elementu (ponovo pokreće CSS animaciju).
+// Makes an element hop briefly (restarts the CSS animation).
 function skoci(el, klasa = 'skoci') {
   if (!el) return;
   el.classList.remove(klasa); void el.offsetWidth; el.classList.add(klasa);
 }
 
-// Treptanje
+// Blinking
 (function trepci() {
   setTimeout(() => {
     $$('.maskota').forEach(m => m.classList.add('trepce'));
@@ -73,7 +73,7 @@ function skoci(el, klasa = 'skoci') {
   }, 2500 + Math.random() * 3000);
 })();
 
-/* ---------- Iskrice i leteća zvjezdica ---------- */
+/* ---------- Sparkles and the flying star ---------- */
 
 const tiho = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -118,13 +118,13 @@ function letiZvijezda(odEl) {
   };
 }
 
-/* ---------- Prevlačenje prstom ----------
-   prevuci(el, { mete: () => [elementi], kadPusti(meta|null, klon) => Promise<boolean> })
-   Ako kadPusti vrati false, stvar se vrati na mjesto. Kratak dodir bez pomjeranja
-   se računa kao "baci na prvu metu", da i dijete koje ne zna prevlačiti može igrati. */
+/* ---------- Finger dragging ----------
+   prevuci(el, { mete: () => [elements], kadPusti(target|null, clone) => Promise<boolean> })
+   If kadPusti returns false, the item goes back to its place. A short touch without movement
+   counts as "drop on the first target", so a child who cannot drag yet can play too. */
 
-// Opcije: dodir = false isključuje "kratak dodir baca na prvu metu" (kad ima više meta),
-// velicina = () => [w, h] daje klonu drugu veličinu dok se vuče (npr. dio slagalice u punoj veličini).
+// Options: dodir = false turns off "short touch drops on the first target" (when there are several targets),
+// velicina = () => [w, h] gives the clone a different size while dragged (e.g. a puzzle piece at full size).
 function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
   el.addEventListener('pointerdown', e => {
     if (el.classList.contains('prazno') || el.dataset.zakljucano) return;
@@ -144,7 +144,7 @@ function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
     el.classList.add('prazno');
     zvuk.podigni();
     let pomak = 0, iznad = null;
-    // Od meta ispod prsta (uz malo tolerancije) uzmi onu čija je sredina najbliža.
+    // Among the targets under the finger (with some tolerance) take the one whose center is closest.
     const nadji = ev => {
       let naj = null, d = Infinity;
       mete().forEach(m => {
@@ -189,7 +189,7 @@ function prevuci(el, { mete, kadPusti, dodir = true, velicina = null }) {
   });
 }
 
-// Klon "sjedne" tačno na zadani pravougaonik (npr. dio slagalice na svoje mjesto).
+// The clone lands exactly on the given rectangle (e.g. a puzzle piece in its place).
 function pristani(klon, cilj) {
   const L = parseFloat(klon.style.left), T = parseFloat(klon.style.top);
   const w = parseFloat(klon.style.width), h = parseFloat(klon.style.height);
@@ -204,7 +204,7 @@ function pristani(klon, cilj) {
   });
 }
 
-// Pomjeri klon do sredine mete i smanji ga (kao da je "pojeden" ili "spremljen").
+// Moves the clone to the center of the target and shrinks it (as if "eaten" or "put away").
 function upadni(klon, meta) {
   const [x2, y2] = sredina(meta);
   const L = parseFloat(klon.style.left), T = parseFloat(klon.style.top);

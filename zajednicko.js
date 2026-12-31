@@ -1,5 +1,5 @@
 'use strict';
-// Zajednički alati: zvuk, glas, spremanje, nagrade, ekrani.
+// Shared tools: sound, voice, storage, rewards, screens.
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -16,7 +16,7 @@ function promijesaj(niz) {
 const uzmi = (niz, n) => promijesaj(niz).slice(0, n);
 const html = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- Spremanje ---------- */
+/* ---------- Storage ---------- */
 
 const spremi = (k, v) => { try { localStorage.setItem('igraonica:' + k, JSON.stringify(v)); } catch (e) {} };
 const ucitaj = (k, def) => { try { const v = localStorage.getItem('igraonica:' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
@@ -24,45 +24,45 @@ const ucitaj = (k, def) => { try { const v = localStorage.getItem('igraonica:' +
 const postavke = Object.assign({ brzina: 0.85, efekti: true, muzika: false }, ucitaj('postavke', {}));
 const spremiPostavke = () => spremi('postavke', postavke);
 
-/* ---------- Sesija ekrana ----------
-   Svaki prelaz na novi ekran poveća broj sesije. Dugi nizovi (priča, demonstracija)
-   provjeravaju ziv() i prekidaju se kad dijete ode sa ekrana. */
+/* ---------- Screen session ----------
+   Every move to a new screen increments the session number. Long sequences (story, demonstration)
+   check ziv() and stop when the child leaves the screen. */
 
 let sesija = 0;
-// Trenutna igra: nivo sa puta (ili null) i broj grešaka. pokreni() ih vraća na početak.
-const igra = { nivo: null, greske: 0 };
+// Current game: path level (or null), number of mistakes and the daily task it was opened from (first part of the route).
+const igra = { nivo: null, greske: 0, zadatak: null };
 function sesijaZiva() { const s = sesija; return () => s === sesija; }
 
-/* ---------- Zvuk ---------- */
+/* ---------- Sound ---------- */
 
 const tipZvuka = tip => { try { if (navigator.audioSession) navigator.audioSession.type = tip; } catch (e) {} };
 tipZvuka('playback');
 
 let ac = null;
 function audio() {
-  // Dok je igra minimizirana zvuk je namjerno zatvoren (cuvarZvuka.zatvori), ne pravi novi i ne budi ga.
+  // While the game is minimized the sound is closed on purpose (cuvarZvuka.zatvori): do not create or wake it.
   if (ac && cuvarZvuka.zatvoren) return ac;
   if (!ac || ac.state === 'closed') { ac = new (window.AudioContext || window.webkitAudioContext)(); cuvarZvuka.napravljen = Date.now(); }
-  // Poslije poziva, Siri ili zaključanog ekrana iOS stavi stanje 'interrupted', ne samo 'suspended'.
+  // After a call, Siri or a locked screen iOS sets the state to 'interrupted', not only 'suspended'.
   if (ac.state !== 'running') try { const p = ac.resume(); if (p) p.catch(() => {}); } catch (e) {}
   return ac;
 }
 
-// iOS nekad usred igre ostavi zvuk mrtav: resume() ne pomogne, ili piše 'running' a sat zvuka stoji.
-// Svaki dodir provjeri da li sat ide. Ako ne ide, sljedeći dodir napravi novi zvuk (iOS to dozvoljava samo u dodiru).
+// iOS sometimes leaves the audio dead mid-game: resume() does not help, or the state is 'running' while the clock stands still.
+// Every touch checks whether the clock advances. If not, the next touch creates a new context (iOS allows that only inside a touch).
 //
-// Poslije minimiziranja je gore: piše 'running', sat ide, a ništa se ne čuje. WebKit pamti da je zvuk telefona
-// upaljen iako ga je iOS ugasio, pa ga više ne pali. To zaboravi tek kad je tip sesije 'auto' i nijedan
-// AudioContext nije otvoren, zato je redoslijed važan: 'auto', zatvori stari, 'playback', pa tek onda novi.
-// Zatvara se već pri minimiziranju. Pri povratku se novi pravi poslije 1 s (ranije iOS još odbija zvuk),
-// a prvi dodir ga uvijek napravi još jednom, jer dodir stiže samo kad je igra stvarno aktivna.
+// After minimizing it is worse: the state is 'running', the clock advances, and nothing is heard. WebKit remembers the phone's
+// audio as active although iOS shut it down, so it never activates it again. It forgets that only when the session type is 'auto'
+// and no AudioContext is open, which is why the order matters: 'auto', close the old one, 'playback', and only then the new one.
+// Closing happens already on minimize. On return a new context is created after 1 s (earlier than that iOS still refuses audio),
+// and the first touch always recreates it once more, because a touch arrives only when the game is really active.
 const cuvarZvuka = {
   napravljen: 0, tajmer: 0, povratak: 0, stao: null, iznova: false, zatvoren: false, otkucaj: Date.now(),
   otisao() {
     clearTimeout(this.povratak); this.povratak = 0;
     if (!ac) return;
     this.iznova = true;
-    // Uspavanka smije svirati i dalje ako telefon to dozvoli, nju obnovi prvi dodir.
+    // The lullaby may keep playing if the phone allows it, the first touch restores it.
     if (!snimac.snima() && !(typeof uspavanka !== 'undefined' && uspavanka.svira)) this.zatvori();
   },
   vratio() {
@@ -84,7 +84,7 @@ const cuvarZvuka = {
     tipZvuka('playback');
     ac = null;
     audio();
-    // Rečenica koja je bila u toku kreće ispočetka na novom zvuku.
+    // A sentence that was in progress starts over on the new context.
     if (snimke.dalje) snimke.dalje();
   },
   provjeri() {
@@ -95,7 +95,7 @@ const cuvarZvuka = {
       this.stao = a === ac && !document.hidden && (a.state !== 'running' || a.currentTime === t) ? a.currentTime : null;
     }, 600);
   },
-  // Početak dodira zatvori stari zvuk, pa je do kraja dodira stvarno zatvoren i novi kreće čist.
+  // The start of the touch closes the old context, so by the end of the touch it is really closed and the new one starts clean.
   pocetakDodira() { if (this.iznova && !snimac.snima()) this.zatvori(); },
   dodir() {
     if (ac && !snimac.snima()) {
@@ -104,7 +104,7 @@ const cuvarZvuka = {
     }
     this.provjeri();
   },
-  // Sačekaj kratko da se zvuk vrati (vrijeme dok je igra minimizirana se ne računa). Vraća da li radi.
+  // Wait briefly for the sound to come back (time spent minimized does not count). Returns whether it works.
   async radi(ms = 800) {
     for (let kraj = Date.now() + ms; audio().state !== 'running' || this.zatvoren;) {
       if (this.zatvoren) kraj = Date.now() + ms;
@@ -118,7 +118,7 @@ document.addEventListener('touchstart', () => cuvarZvuka.pocetakDodira(), { capt
 ['touchend', 'touchcancel', 'click'].forEach(g => document.addEventListener(g, () => cuvarZvuka.dodir(), true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) cuvarZvuka.otisao(); else cuvarZvuka.vratio(); });
 window.addEventListener('pagehide', () => cuvarZvuka.otisao());
-// Aplikacija sa početnog ekrana nekad ne javi da je minimizirana. Rupa u otkucajima znači da je bila zaustavljena.
+// A home screen app sometimes does not report being minimized. A gap in the ticks means it was suspended.
 setInterval(() => {
   const sad = Date.now();
   if (ac && sad - cuvarZvuka.otkucaj > 4000) cuvarZvuka.iznova = true;
@@ -162,9 +162,9 @@ function sum(trajanje = 0.08, jacina = 0.35) {
   } catch (e) {}
 }
 
-/* ---------- Pozadinska muzika ----------
-   Naša melodija, svira se uživo kroz WebAudio (muzička kutija i tihi bas).
-   Koraci su osmine, 8 koraka po taktu, 8 taktova u krug. null = pauza. */
+/* ---------- Background music ----------
+   Our own melody, played live through WebAudio (music box and a soft bass).
+   Steps are eighth notes, 8 steps per bar, 8 bars per loop. null = rest. */
 
 const MELODIJA = [
   76, null, 79, null, 81, 79, 76, null,   72, null, 76, null, 74, null, 72, null,
@@ -172,7 +172,7 @@ const MELODIJA = [
   79, null, 76, null, 79, 81, 79, null,   81, null, 79, null, 76, null, 74, null,
   74, 76, 74, null, 67, null, 74, null,   72, null, null, null, null, null, null, null,
 ];
-const BAS = [48, 45, 41, 43, 48, 41, 43, 48]; // po taktu: C, Am, F, G, C, F, G, C
+const BAS = [48, 45, 41, 43, 48, 41, 43, 48]; // per bar: C, Am, F, G, C, F, G, C
 const OSMINA = 0.3;
 const JACINA_MUZIKE = 0.05;
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -201,17 +201,17 @@ const muzika = {
     try { const sad = audio().currentTime; g.gain.cancelScheduledValues(sad); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), sad); g.gain.setTargetAtTime(0.0001, sad, 0.2); setTimeout(() => g.disconnect(), 1200); } catch (e) {}
   },
   jacina() { return document.body.classList.contains('govori') ? JACINA_MUZIKE * 0.3 : JACINA_MUZIKE; },
-  // Tiše dok Sovica govori, da se riječi jasno čuju.
+  // Quieter while Sovica speaks, so the words are clear.
   prilagodi() { if (this.svira) try { this.izlaz.gain.setTargetAtTime(this.jacina(), audio().currentTime, 0.15); } catch (e) {} },
   zakazi() {
     if (!this.svira) return;
     const a = audio();
-    // Zvuk je u međuvremenu napravljen ponovo (cuvarZvuka): kreni iznova na novom.
+    // The context was recreated in the meantime (cuvarZvuka): start over on the new one.
     if (a !== this.izlaz.context) { this.svira = false; this.start(); return; }
     while (this.sljedeca < a.currentTime + 0.7) {
       const k = this.korak % MELODIJA.length;
       const m = MELODIJA[k];
-      // Svaki drugi krug melodija ide oktavu više, da ne dosadi.
+      // Every other loop the melody goes an octave higher, so it does not get boring.
       if (m) this.nota(hz(m + (this.krug % 2 ? 12 : 0)), this.sljedeca, 0.9, 0.5);
       if (k % 4 === 0) this.nota(hz(BAS[Math.floor(k / 8)] + (k % 8 ? 7 : 0)), this.sljedeca, 0.55, 0.45, true);
       this.korak++;
@@ -255,7 +255,7 @@ const zvuk = {
   naljepnica: () => [784, 988, 1175, 1568, 1319, 1568].forEach((f, i) => ton(f, f, 0.2, 'triangle', 0.16, i * 0.09)),
 };
 
-/* ---------- Glas ---------- */
+/* ---------- Voice ---------- */
 
 let glas = null;
 function nadjiGlas() {
@@ -268,11 +268,11 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener('voiceschanged', nadjiGlas);
 }
 
-/* ---------- Snimljeni glas Sovice (OmniVoice, glas D) ----------
-   Svaka rečenica je jedan MP3 u GLAS_FOLDER, ime fajla je ključ rečenice (FNV-1a).
-   Stari glas (ElevenLabs, Jessica) je u glas/. Imena djece su u imena.json, skida se samo izabrano.
-   Ako bilo koja rečenica iz teksta nije snimljena, cijeli tekst ide preko glasa telefona,
-   da se glasovi ne miješaju usred rečenice. Alat za snimanje: igraonica-alati/glas. */
+/* ---------- Sovica's recorded voice (OmniVoice, voice D) ----------
+   Every sentence is one MP3 in GLAS_FOLDER, the file name is the sentence key (FNV-1a).
+   The old voice (ElevenLabs, Jessica) is in glas/. Children's names are in imena.json, only the chosen one is downloaded.
+   If any sentence of a text is not recorded, the whole text is spoken by the phone's voice,
+   so that voices do not mix mid-sentence. Recording tool: igraonica-alati/glas. */
 const GLAS_FOLDER = 'glas-d';
 const snimke = { popis: null, imena: {}, baferi: new Map(), izvor: null, dalje: null, fali: [] };
 const snimljeniGlas = () => postavke.glasSovice !== 'telefon' && !!snimke.popis;
@@ -283,14 +283,14 @@ function kljucRecenice(s) {
   for (const b of new TextEncoder().encode(normalizujRecenicu(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
-// Ime iz spiska snimljenih, bez obzira na velika slova i kvačice ("dzana" nađe "Džana").
+// Finds a name in the list of recorded ones, ignoring case and diacritics ("dzana" finds "Džana").
 const bezKvacica = (s, dj = 'dj') => s.trim().toLowerCase().replace(/đ/g, dj).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-// Prvo tačno ime ("Nada"), pa tek onda đ napisano kao obično d ("Dorde" nađe "Đorđe").
+// Exact name first ("Nada"), and only then đ written as a plain d ("Dorde" finds "Đorđe").
 const snimljenoIme = ime => {
   const i = bezKvacica(ime || ''), imena = Object.keys(snimke.imena);
   return imena.find(x => bezKvacica(x) === i) || imena.find(x => bezKvacica(x, 'd') === i) || '';
 };
-// Skidanje sa rokom: kad rok istekne, AbortController stvarno prekine preuzimanje (i čitanje sadržaja).
+// Download with a deadline: when it expires, AbortController really aborts the transfer (including reading the body).
 const ROK_SKIDANJA = 8000;
 async function dohvati(adresa, citaj = r => r, ms = ROK_SKIDANJA) {
   const prekid = new AbortController();
@@ -298,14 +298,14 @@ async function dohvati(adresa, citaj = r => r, ms = ROK_SKIDANJA) {
   try { return await citaj(await fetch(adresa, { signal: prekid.signal })); } finally { clearTimeout(sat); }
 }
 const citajZvuk = r => { if (!r.ok) throw new Error('nema snimka'); return r.arrayBuffer(); };
-// Dodaj u popis snimke izabranog imena i odmah ih preuzmi, da rade i bez interneta.
+// Adds the clips of the chosen name to the list and downloads them right away, so they work offline too.
 function ukljuciIme() {
   const ime = snimke.popis && snimljenoIme(postavke.ime);
   if (!ime) return '';
   snimke.imena[ime].k.forEach(k => { snimke.popis.add(k); dohvati(`${GLAS_FOLDER}/${k}.mp3`).catch(() => {}); });
   return ime;
 }
-// Ako mreža zapne, uzmi spisak iz memorije telefona. Ako ni tamo nema, null (govori glas telefona).
+// If the network stalls, take the list from the phone's cache. If it is not there either, null (the phone's voice speaks).
 const ucitajJson = f => dohvati(`${GLAS_FOLDER}/${f}`, r => (r.ok ? r.json() : null))
   .catch(() => caches.match(`${GLAS_FOLDER}/${f}`).then(r => (r ? r.json() : null)))
   .catch(() => null);
@@ -314,7 +314,7 @@ snimke.spreman = Promise.all([ucitajJson('popis.json'), ucitajJson('imena.json')
   snimke.popis = new Set(p);
   snimke.imena = imena || {};
   ukljuciIme();
-  // Polako preuzmi sve snimke u pozadini, da rade i bez interneta (service worker ih čuva).
+  // Slowly downloads all clips in the background, so they work offline too (the service worker stores them).
   setTimeout(async () => {
     for (const k of p) {
       if (!navigator.onLine) return;
@@ -333,11 +333,11 @@ async function baferRecenice(k) {
 function zaustaviSnimak() {
   if (snimke.izvor) { try { snimke.izvor.onended = null; snimke.izvor.stop(); } catch (e) {} snimke.izvor = null; }
   snimke.dalje = null;
-  // Prekinuti reci() se odmah ispuni, kao kad se prekine glas telefona.
+  // An interrupted reci() resolves immediately, just like when the phone's voice is interrupted.
   if (snimke.gotov) { const g = snimke.gotov; snimke.gotov = null; g(); }
 }
 
-// Vraća Promise koji se ispuni kad glas završi (ili poslije sigurnosnog vremena).
+// Returns a Promise that resolves when the voice finishes (or after a safety timeout).
 function reci(tekst, opcije = {}) {
   if (!tekst) return Promise.resolve();
   if (snimljeniGlas()) {
@@ -357,7 +357,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
   muzika.prilagodi();
   return new Promise(res => {
     let gotovo = false, sporo = 0;
-    // Ako snimak kasni, u oblačiću skaču tri tačkice (body.ceka-glas).
+    // If the clip is late, three dots bounce in the speech bubble (body.ceka-glas).
     const ucitano = () => { clearTimeout(sporo); document.body.classList.remove('ceka-glas'); };
     const zavrsi = () => {
       if (gotovo) return;
@@ -366,7 +366,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
       if (moj === reci.broj) { snimke.izvor = null; snimke.dalje = null; snimke.gotov = null; document.body.classList.remove('govori'); muzika.prilagodi(); }
       res();
     };
-    // Snimak nije stigao na vrijeme, zvuk je blokiran ili je nešto puklo: cijeli tekst govori glas telefona.
+    // The clip did not arrive in time, audio is blocked or something failed: the phone's voice speaks the whole text.
     const telefonom = () => {
       if (gotovo) return;
       ucitano();
@@ -375,7 +375,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
       snimke.gotov = null;
       reciTelefonom(tekst, opcije).then(res);
     };
-    // Novi reci() ili utisaj() odmah ispuni ovaj, i dok se snimci još učitavaju.
+    // A new reci() or utisaj() resolves this one immediately, even while the clips are still loading.
     snimke.gotov = zavrsi;
     audio();
     sporo = setTimeout(() => { if (!gotovo) document.body.classList.add('ceka-glas'); }, 250);
@@ -383,7 +383,7 @@ function reciSnimkom(tekst, kljucevi, opcije) {
     Promise.race([Promise.all(kljucevi.map(baferRecenice)), rok]).then(async baferi => {
       if (gotovo) return;
       ucitano();
-      // iOS poslije zaključavanja ili poziva zna držati zvuk zaustavljen, tad snimak ne bi bio čujan.
+      // After a lock or a call iOS may keep the audio suspended, and then the clip would not be audible.
       if (!(await cuvarZvuka.radi())) return telefonom();
       if (gotovo) return;
       for (let n = 0; n < baferi.length; n++) {
@@ -397,12 +397,12 @@ function reciSnimkom(tekst, kljucevi, opcije) {
           izv.onended = dalje;
           snimke.izvor = izv; snimke.dalje = dalje;
           izv.start();
-          // Sigurnost ako onended nikad ne stigne: zaustavi ovaj snimak prije sljedećeg.
+          // Safety net in case onended never fires: stop this clip before the next one.
           sat = setTimeout(() => { try { izv.stop(); } catch (e) {} dalje(); }, b.duration * 1000 + 1500);
         });
         if (gotovo) return;
-        // Zvuk je zatvoren ili napravljen ponovo (cuvarZvuka), ova rečenica se nije čula do kraja.
-        // Sačekaj da novi proradi (nekad tek na dodir), pa je ponovi.
+        // The context was closed or recreated (cuvarZvuka), this sentence was not heard to the end.
+        // Wait for the new one to start working (sometimes only on a touch), then repeat it.
         if (a !== ac || cuvarZvuka.zatvoren) {
           n--;
           for (let c = 0; c < 100 && !gotovo && (cuvarZvuka.zatvoren || ac.state !== 'running'); c++) await pauza(200);
@@ -445,24 +445,24 @@ function reciTelefonom(tekst, { prekini = true, brzina } = {}) {
 const utisaj = () => { reci.broj++; zaustaviSnimak(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.body.classList.remove('govori'); muzika.prilagodi(); };
 
 const POHVALE = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Svaka čast!', 'Ti to znaš!'];
-// Ime djeteta (upisuje se u dijelu za roditelje). Sovica ga ponekad doda u pohvalu.
-// Uz snimljeni glas ime se izgovara samo ako je snimljeno (provjera preko "Bravo, Ime!"), da se glasovi ne miješaju.
-// Vraća oblik za dozivanje (vokativ iz imena.json): Ajdin -> "Ajdine", Mona -> "Mona".
+// The child's name (entered in the parents' section). Sovica sometimes adds it to the praise.
+// With the recorded voice the name is spoken only if it is recorded (checked via "Bravo, Ime!"), so that voices do not mix.
+// Returns the form used for addressing (vocative from imena.json): Emir -> "Emire", Sara -> "Sara".
 const imeDjeteta = () => {
   const i = (postavke.ime || '').trim(), s = snimljenoIme(i), v = s ? snimke.imena[s].v : '';
   if (!i || !snimljeniGlas()) return v || i;
   return v && snimke.popis.has(kljucRecenice(`Bravo, ${v}!`)) ? v : '';
 };
-// Za većinu imena su snimljene samo 3 rečenice, pa biraj između onih koje Sovica zna reći.
+// Most names have only 3 recorded sentences, so choose among those Sovica can say.
 const snimljeneOd = tekstovi => (snimljeniGlas() ? tekstovi.filter(t => recenice(t).every(r => snimke.popis.has(kljucRecenice(r)))) : tekstovi);
 const saImenom = () => imeDjeteta() && Math.random() < 0.35;
 const pohvala = () => (saImenom() ? nasumicno(snimljeneOd(['Bravo', 'Super', 'Odlično'].map(p => `${p}, ${imeDjeteta()}!`))) : nasumicno(POHVALE));
-// Uz riječ: "Bravo! To je jabuka." ili "Bravo, Mona! To su trešnje." (ne "Bravo, jabuka!")
+// With a word: "Bravo! To je jabuka." or "Bravo, Sara! To su trešnje." (not "Bravo, jabuka!")
 const pohvalaSa = rijec => `${pohvalaKratka()} ${toJe(rijec)}`;
 const pohvalaKratka = () => (saImenom() ? `Bravo, ${imeDjeteta()}!` : nasumicno(['Bravo!', 'Super!', 'Tako je!']));
 
-// iOS dozvoljava zvuk tek poslije prvog dodira. Otključaj sve odmah na prvi dodir.
-// Na iPhoneu je pravi gest tek kraj dodira (touchend) ili klik, zato se pokušava na sve tri.
+// iOS allows sound only after the first touch. Unlock everything on that first touch.
+// On iPhone only the end of the touch (touchend) or a click counts as a real gesture, so all three are tried.
 const GESTOVI = ['pointerdown', 'touchend', 'click'];
 function otkljucaj(e) {
   audio();
@@ -477,7 +477,7 @@ function otkljucaj(e) {
 }
 GESTOVI.forEach(g => document.addEventListener(g, otkljucaj, true));
 
-/* ---------- Snimanje vlastitog glasa ---------- */
+/* ---------- Recording the child's own voice ---------- */
 
 const snimac = {
   rec: null, stream: null, url: null, tajmer: null,
@@ -488,7 +488,7 @@ const snimac = {
     muzika.stop();
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {
-      // Mikrofon odbijen: vrati običan zvuk, inače sve ostane tiho (iOS pušta na slušalicu).
+      // Microphone refused: restore normal audio, otherwise everything stays quiet (iOS routes it to the earpiece).
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e2) {}
       muzika.start();
       throw e;
@@ -526,7 +526,7 @@ const snimac = {
   ocisti() { this.zaustavi(); if (this.url) URL.revokeObjectURL(this.url); this.url = null; },
 };
 
-/* ---------- Boje za bojanku i crtanje ---------- */
+/* ---------- Colors for coloring and drawing ---------- */
 
 const BOJE = [
   { b: '#F2453D', ime: 'crvena' },
@@ -546,7 +546,7 @@ const BOJE = [
 ];
 const bojaPoImenu = ime => (BOJE.find(x => x.ime === ime) || {}).b || ime;
 
-/* ---------- Pritisak na dugmad (brži od :active na iOS) ---------- */
+/* ---------- Button press (faster than :active on iOS) ---------- */
 
 const PRITISNI = '.plocica, .dugme, .slicica, .opcija, .karta, .stavka';
 document.addEventListener('pointerdown', e => {
@@ -557,7 +557,7 @@ const pusti = () => $$('.pritisnuto').forEach(x => x.classList.remove('pritisnut
 document.addEventListener('pointerup', pusti);
 document.addEventListener('pointercancel', pusti);
 
-/* ---------- Konfete ---------- */
+/* ---------- Confetti ---------- */
 
 function slavlje(znak = '⭐') {
   const k = $('#konfete');
@@ -584,7 +584,7 @@ function slavlje(znak = '⭐') {
   setTimeout(() => { k.innerHTML = ''; }, 3200);
 }
 
-/* ---------- Zvjezdice, naljepnice i statistika ---------- */
+/* ---------- Stars, stickers and statistics ---------- */
 
 const NALJEPNICE = ['🦄', '🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧',
   '🐤', '🦉', '🐴', '🐝', '🦋', '🐞', '🐢', '🦖', '🐙', '🦀', '🐠', '🐬', '🐳', '🐘', '🦒', '🦓', '🦔', '🦩', '🦜', '🐿️',
@@ -592,12 +592,12 @@ const NALJEPNICE = ['🦄', '🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '�
 const ZVJEZDICA_PO_NALJEPNICI = 3;
 
 const napredak = Object.assign({ zvjezdice: 0, vjezbe: {} }, ucitaj('napredak', {}));
-// Oštećen zapis ne smije srušiti aplikaciju.
+// A corrupted record must not crash the app.
 napredak.zvjezdice = Math.max(0, Math.floor(+napredak.zvjezdice) || 0);
 ['vjezbe', 'put'].forEach(k => { if (!napredak[k] || typeof napredak[k] !== 'object') napredak[k] = {}; });
 const brojNaljepnica = () => Math.min(NALJEPNICE.length, Math.floor(napredak.zvjezdice / ZVJEZDICA_PO_NALJEPNICI));
 
-// Težina 1 do 3. Na putu je zadaje nivo, inače raste s brojem odigranih puta.
+// Difficulty 1 to 3. On the path the level sets it, otherwise it grows with the number of times played.
 function tezina(kljuc, pragovi = [3, 8]) {
   if (igra.nivo) return igra.nivo.tezina || 1;
   const n = napredak.vjezbe[kljuc] || 0;
@@ -607,40 +607,43 @@ function tezina(kljuc, pragovi = [3, 8]) {
 function zabiljezi(kljuc) {
   napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
   spremi('napredak', napredak);
+  igraZavrsena(kljuc);
 }
 
-// Dodaje zvjezdicu. Vraća novu naljepnicu ako je otključana.
+// Adds a star. Returns the new sticker if one was unlocked.
 function nagrada(kljuc) {
   const prije = brojNaljepnica();
   napredak.zvjezdice++;
   if (kljuc) napredak.vjezbe[kljuc] = (napredak.vjezbe[kljuc] || 0) + 1;
   spremi('napredak', napredak);
+  igraZavrsena(kljuc);
   setTimeout(() => $$('.zvj-broj').forEach(x => { x.textContent = napredak.zvjezdice; }), 1650);
   const poslije = brojNaljepnica();
   return poslije > prije ? NALJEPNICE[poslije - 1] : null;
 }
 
-function pokaziNaljepnicu(n) {
+function pokaziNaljepnicu(n, posebna = false) {
+  const poruka = posebna ? 'Posebna naljepnica!' : 'Nova naljepnica!';
   const k = document.createElement('div');
   k.className = 'nova-naljepnica';
-  k.innerHTML = `<div class="nn-kutija"><div class="nn-em">${n}</div><p>Nova naljepnica!</p>
+  k.innerHTML = `<div class="nn-kutija"><div class="nn-em">${n}</div><p>${poruka}</p>
     <div class="nn-dugmad"><a class="dugme veliko" href="#/svijet" style="--boja:var(--more)" aria-label="Pusti je u Moj svijet">🌍</a>
     <button class="dugme veliko" style="--boja:var(--trava)" aria-label="U redu">✓</button></div></div>`;
   document.body.appendChild(k);
   zvuk.naljepnica();
-  reci('Nova naljepnica!');
-  // Prozor može iskočiti dok dijete brzo tapka: prvi trenutak dodiri ne rade ništa, da ga ne odvedu iz igre.
+  reci(poruka);
+  // The dialog can pop up while the child is tapping quickly: touches do nothing at first, so they do not leave the game by accident.
   const od = Date.now();
   k.addEventListener('click', e => { if (Date.now() - od < 900) { e.preventDefault(); e.stopPropagation(); } }, true);
   $('button', k).addEventListener('click', () => { k.remove(); zvuk.klik(); });
   $('a', k).addEventListener('click', () => k.remove());
 }
 
-/* ---------- Ekrani ---------- */
+/* ---------- Screens ---------- */
 
 function prikazi(id) {
   $$('.ekran').forEach(s => { s.hidden = s.id !== id; });
-  // Kratko klizanje: naprijed s desna, nazad s lijeva.
+  // Short slide: forward from the right, back from the left.
   const s = document.getElementById(id);
   s.classList.remove('ulaz-n', 'ulaz-z');
   if (!tiho()) { void s.offsetWidth; s.classList.add(prikazi.nazad ? 'ulaz-z' : 'ulaz-n'); }
@@ -650,9 +653,10 @@ document.addEventListener('pointerdown', e => { if (e.target.closest('[aria-labe
 
 const znacka = () => `<a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">${html(napredak.zvjezdice)}</b></a>`;
 
-// Prazan dinamički ekran sa gornjom trakom. Vraća element u koji se crta sadržaj.
+// Empty dynamic screen with a top bar. Returns the element the content is rendered into.
 function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {
-  if (igra.nivo) nazad = '#/put/' + igra.nivo.dio; // na putu se uvijek vraća na mapu
+  if (igra.nivo) nazad = '#/put/' + igra.nivo.dio; // on the path it always returns to the map
+  else if (igra.zadatak) nazad = '#/danas';
   const s = $('#dinamicki');
   s.className = 'ekran ' + klasa;
   s.innerHTML = `<header class="traka">
@@ -665,7 +669,7 @@ function ekran({ nazad = '#/', naslov = '', klasa = '', desno = '' } = {}) {
   return $('.tijelo', s);
 }
 
-// Meni sa pločicama: stavke = [{e, ime, href, boja}]. pozdrav = šta Sovica kaže na vrhu.
+// Menu with tiles: stavke = [{e, ime, href, boja}]. pozdrav = what Sovica says at the top.
 function meni({ nazad, naslov, stavke, kolone = 2, pozdrav = '', klasa = '' }) {
   const t = ekran({ nazad, naslov, klasa: 'meni-ekran ' + klasa });
   t.innerHTML = `${pozdrav ? vodic(pozdrav) : ''}<nav class="meni" style="--kolone:${kolone}" data-kolone="${kolone}">${stavke.map((x, i) => `
@@ -680,11 +684,11 @@ function meni({ nazad, naslov, stavke, kolone = 2, pozdrav = '', klasa = '' }) {
 }
 const PALETA_MENIJA = ['var(--paradajz)', 'var(--more)', 'var(--trava)', 'var(--sljiva)', 'var(--narandza)', 'var(--tirkiz)', 'var(--roza)', 'var(--suncokret-tamni)'];
 
-// Završni ekran vježbe: Sovica slavi, zvjezdice padnu na mjesto, dugmad Nazad, Ponovo (i Dalje na putu).
+// Final screen of an exercise: Sovica celebrates, stars drop into place, buttons Nazad, Ponovo (and Dalje on the path).
 const ZVIJEZDA = '<svg class="zv-svg" viewBox="0 0 100 100" aria-hidden="true"><path class="zv-t" d="M50 8 L62 36 L93 39 L69 59 L77 90 L50 74 L23 90 L31 59 L7 39 L38 36 Z"/><path class="zv-s" d="M41 41 L50 19 L55 35 Z"/></svg>';
 
 function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
-  // Na putu: nivoGotov vrati { zvj: 1 do 3, nove: koliko novih zvjezdica, dalje: href sljedećeg nivoa }
+  // On the path: nivoGotov returns { zvj: 1 to 3, nove: number of new stars, dalje: href of the next level }
   const n = igra.nivo ? nivoGotov(igra.nivo, igra.greske) : null;
   const osvojeno = n ? n.zvj : 1;
   const dodati = n ? n.nove : 1;
@@ -695,13 +699,13 @@ function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
   const rijec = n ? ['Bravo!', 'Bravo!', 'Super! Dvije zvjezdice!', 'Odlično! Tri zvjezdice!'][osvojeno] : pohvala();
   setTimeout(() => reci(rijec), 500);
   const mjesta = n ? 3 : 1;
-  if (n) nazad = n.mapa;
+  if (n) nazad = n.mapa; else if (igra.zadatak) nazad = '#/danas';
   tijelo.innerHTML = `<div class="kraj ${n ? 'na-putu' : ''}">
       <div class="kraj-zvijezde">${Array.from({ length: mjesta }, (_, k) => `<span class="kraj-zv ${k < osvojeno ? 'puna' : ''}" style="--k:${k}">${ZVIJEZDA}</span>`).join('')}</div>
       <p class="kraj-plus">${dodati ? '+' + dodati + ' ⭐' : ''}</p>
       <div class="kraj-sovica">${maskota('slavi')}</div>
       <div class="kraj-dugmad">
-        <a class="dugme veliko" href="${nazad}" style="--boja:var(--more)" aria-label="Nazad">${n ? '🗺️' : '‹'}</a>
+        <a class="dugme veliko" href="${nazad}" style="--boja:var(--more)" aria-label="Nazad">${n ? '🗺️' : igra.zadatak ? '🎁' : '‹'}</a>
         <button class="dugme veliko ponovo" style="--boja:var(--narandza)" aria-label="Ponovo">↻</button>
         ${n && n.dalje ? `<a class="dugme veliko dalje" href="${n.dalje}" style="--boja:var(--trava)" aria-label="Sljedeći nivo">›</a>` : ''}
       </div>
@@ -714,9 +718,12 @@ function zavrsi(tijelo, { kljuc, ponovo, nazad }) {
   if (dodati) setTimeout(() => { if (tijelo.isConnected && zv.length) letiZvijezda(zv[zv.length - 1]); }, 800 + zv.length * 400);
   radost();
   if (nova) setTimeout(() => pokaziNaljepnicu(nova), 2000 + zv.length * 400);
+  // Play time ran out during the game: celebrate, then finish.
+  const ziv = sesijaZiva();
+  setTimeout(() => { if (ziv() && vrijeme.isteklo()) vrijeme.kraj(); }, 7000);
 }
 
-// Dugi pritisak (npr. ulaz za roditelje)
+// Long press (e.g. entrance to the parents' section)
 function dugiPritisak(el, ms, fn) {
   let t = null;
   const stop = () => { clearTimeout(t); el.classList.remove('drzi'); };

@@ -1,12 +1,12 @@
 'use strict';
-// Ekrani u novom izgledu: meniji, riječi, priče, glasovi, slogovi, parovi, spoji, prati liniju.
+// Screens in the new design: menus, words, stories, sounds, syllables, pairs, connect, follow the line.
 
-// Promijeni tekst u Sovičinom oblačiću unutar elementa.
+// Changes the text in Sovica's bubble inside the element.
 const kaziUOblacicu = (el, tekst) => { const p = $('.oblacic p', el); if (p) p.textContent = tekst; };
-// Tačkice napretka: j < i pune, j === i trenutna.
+// Progress dots: j < i filled, j === i current.
 const tackeHtml = (n, i) => `<div class="tacke">${Array.from({ length: n }, (_, j) => `<i class="${j < i ? 'puna' : j === i ? 'sad' : ''}"></i>`).join('')}</div>`;
 
-/* ========== Meniji ========== */
+/* ========== Menus ========== */
 
 function rijeciMeni() {
   meni({ nazad: '#/rijeci', naslov: 'Riječi', pozdrav: 'Koje riječi učimo danas?', stavke: [...KATEGORIJE.map(k => ({ e: k.e, ime: k.ime, href: '#/rijeci/' + k.id })), { e: '📦', ime: 'Gdje je?', href: '#/gdje' }, { e: '⚖️', ime: 'Suprotnosti', href: '#/suprotnosti' }] });
@@ -27,7 +27,7 @@ function glasoviMeni() {
   });
 }
 
-/* ========== Riječi: upoznaj ========== */
+/* ========== Words: explore ========== */
 
 function upoznaj(id, igrajHref) {
   const k = KATEGORIJE.find(x => x.id === id);
@@ -51,9 +51,9 @@ function upoznaj(id, igrajHref) {
   reci(poruka);
 }
 
-/* ========== Priče ========== */
+/* ========== Stories ========== */
 
-// Ukrasi po mjestu radnje: [emoji, lijevo %, odozdo px, veličina px]
+// Decorations by setting: [emoji, left %, px from the bottom, size px]
 const DEKOR = {
   kuca: [['🖼️', 8, 118, 38], ['🪟', 74, 112, 46], ['🪴', 3, 30, 46], ['🧸', 86, 30, 34]],
   dvoriste: [['🌳', 1, 46, 86], ['🌼', 88, 22, 28], ['🌼', 24, 20, 22], ['☁️', 60, 150, 34]],
@@ -63,8 +63,11 @@ const DEKOR = {
   snijeg: [['🌲', 0, 40, 84], ['🌲', 80, 46, 70], ['❄️', 30, 150, 22], ['❄️', 62, 120, 18], ['❄️', 12, 160, 16]],
   livada: [['🌷', 4, 30, 40], ['🌼', 22, 18, 30], ['🌻', 84, 34, 52], ['🌸', 68, 20, 30], ['🦋', 56, 150, 26]],
   savana: [['🌳', 0, 52, 80], ['🦒', 78, 50, 64], ['🌾', 26, 20, 30], ['🌾', 64, 18, 26]],
+  noc: [['⭐', 14, 150, 20], ['⭐', 40, 164, 16], ['⭐', 58, 138, 14], ['🌲', 0, 40, 76], ['🏡', 80, 48, 52]],
   more: [['🪸', 2, 14, 56], ['🪸', 86, 10, 44], ['🐚', 30, 10, 28], ['🫧', 70, 120, 26], ['🫧', 14, 150, 18]],
 };
+
+const dekorHtml = m => (DEKOR[m] || []).map(([e, l, b, v]) => `<span class="pp-dekor" style="left:${l}%;bottom:${b}px;font-size:${v}px">${e}</span>`).join('');
 
 function prica(id, pitanjaHref) {
   const p = PRICE.find(x => x.id === id);
@@ -73,9 +76,9 @@ function prica(id, pitanjaHref) {
   const ziv = sesijaZiva();
   const mjesto = p.mjesto || 'dvoriste';
   t.innerHTML = `${tackeHtml(p.recenice.length, 0)}
-    <div class="pozornica-prica m-${mjesto}">
+    <div class="pozornica-prica m-${mjesto}" data-m="${mjesto}">
       <div class="pp-sunce"></div>
-      ${(DEKOR[mjesto] || []).map(([e, l, b, v]) => `<span class="pp-dekor" style="left:${l}%;bottom:${b}px;font-size:${v}px">${e}</span>`).join('')}
+      ${dekorHtml(mjesto)}
       <div class="pp-tlo"></div>
       <div class="pp-likovi">
         <span class="scena-mala l">${p.scena[0]}</span>
@@ -90,6 +93,7 @@ function prica(id, pitanjaHref) {
     </div>`;
   const glavna = $('.scena-glavna', t);
   const tacke = $$('.tacke i', t);
+  const pozornica = $('.pozornica-prica', t);
   let citanje = 0, sada = 0;
 
   function animiraj(a) {
@@ -97,8 +101,22 @@ function prica(id, pitanjaHref) {
     void glavna.offsetWidth;
     glavna.classList.add(a || 'klimni');
   }
+  // Longer stories change the setting and characters along the way: { m: setting, g: main character, l: left, d: right }.
+  // The last values up to the given sentence apply, so it also works when a sentence is repeated.
+  function scena(i) {
+    const S = { m: mjesto, g: p.e, l: p.scena[0], d: p.scena[1] };
+    p.recenice.slice(0, i + 1).forEach(r => Object.assign(S, r[2]));
+    glavna.textContent = S.g;
+    $$('.scena-mala', t).forEach((x, j) => { const n = j ? S.d : S.l; if (x.textContent !== n) { x.textContent = n; skoci(x); } });
+    if (pozornica.dataset.m === S.m) return;
+    pozornica.dataset.m = S.m;
+    pozornica.className = 'pozornica-prica m-' + S.m;
+    $$('.pp-dekor', pozornica).forEach(x => x.remove());
+    $('.pp-sunce', pozornica).insertAdjacentHTML('afterend', dekorHtml(S.m));
+  }
   function oznaci(i) {
     sada = i;
+    if (p.recenice.some(r => r[2])) scena(i);
     tacke.forEach((x, j) => { x.className = j < i ? 'puna' : j === i ? 'sad' : ''; });
     kaziUOblacicu(t, p.recenice[i][0]);
   }
@@ -126,7 +144,7 @@ function prica(id, pitanjaHref) {
   procitaj(0);
 }
 
-/* ========== Glasovi ========== */
+/* ========== Sounds ========== */
 
 function glasVjezba(g) {
   const G = GLASOVI.find(x => x.g === g);
@@ -135,7 +153,7 @@ function glasVjezba(g) {
   t.style.setProperty('--glas-boja', G.boja);
   const ziv = sesijaZiva();
   let i = 0, karta = 0;
-  const snimljeno = new Set(); // na putu: zvjezdice za snimljene riječi
+  const snimljeno = new Set(); // on the path: stars for recorded words
   const naPutu = !!igra.nivo && snimac.podrzano();
   snimac.ocisti();
 
@@ -174,7 +192,7 @@ function glasVjezba(g) {
       if (i < G.rijeci.length) prikazi();
       else {
         snimac.ocisti();
-        // 3 zvjezdice ako je snimljena bar polovina riječi, 2 ako je bar jedna, inače 1.
+        // 3 stars if at least half of the words were recorded, 2 if at least one was, otherwise 1.
         if (naPutu) igra.greske = snimljeno.size >= Math.ceil(G.rijeci.length / 2) ? 0 : snimljeno.size ? 1 : 3;
         zavrsi(t, { kljuc: 'glas:' + g, nazad: '#/glasovi-sve', ponovo: () => pokreni(() => glasVjezba(g)) }); }
     });
@@ -183,7 +201,7 @@ function glasVjezba(g) {
     if (snimi) {
       snimi.addEventListener('click', async () => {
         if (snimac.snima()) { snimac.zaustavi(); return; }
-        if (snimi.classList.contains('snima')) return; // mikrofon se još pali
+        if (snimi.classList.contains('snima')) return; // the microphone is still starting
         try {
           snimi.classList.add('snima'); snimi.textContent = '■';
           kaziUOblacicu(t, 'Slušam te...');
@@ -222,7 +240,7 @@ function glasVjezba(g) {
   prikazi();
 }
 
-/* ========== Slogovi ========== */
+/* ========== Syllables ========== */
 
 function slogoviIgra() {
   const t = ekran({ nazad: '#/glasovi-sve', naslov: 'Slogovi', klasa: 'slogovi-ekran' });
@@ -325,7 +343,7 @@ function slogoviIgra() {
   prikazi();
 }
 
-/* ========== Mozgalice: meni ========== */
+/* ========== Brain teasers: menu ========== */
 
 const MOZGALICE = [
   { e: '🥕', ime: 'Nahrani', href: '#/nahrani' },
@@ -347,6 +365,7 @@ const MOZGALICE = [
 ];
 
 const SLOVA_IGRE = [
+  { e: '📛', ime: 'Moje ime', href: '#/moje-ime' },
   { e: '✏️', ime: 'Pišemo slova', href: '#/pisanje' },
   { e: '🔡', ime: 'Mala slova', href: '#/mala-slova' },
   { e: '🔢', ime: 'Brojanje', href: '#/brojanje' },
@@ -366,7 +385,7 @@ function mozgaliceMeni() {
   meni({ nazad: '#/mozgalice', naslov: 'Sve igre', kolone: 3, pozdrav: 'Izaberi igru!', stavke: MOZGALICE.filter(x => RUTE[x.href.split('/')[1]]) });
 }
 
-/* ========== Parovi (memorija) ========== */
+/* ========== Pairs (memory) ========== */
 
 function parovi() {
   const t = ekran({ nazad: '#/igre', naslov: 'Parovi', klasa: 'parovi-ekran' });
@@ -400,7 +419,7 @@ function parovi() {
       nadjeno++;
       if (nadjeno === brojParova) setTimeout(() => zavrsi(t, { kljuc: 'parovi', nazad: '#/igre', ponovo: () => pokreni(parovi) }), 1300);
     } else {
-      // Greška se broji samo ako je par prve karte već bio viđen (dijete ga je moglo zapamtiti).
+      // A mistake counts only if the match of the first card had already been seen (the child could have remembered it).
       const par = $$('.karta', t).find(x => x !== a && x.dataset.r === a.dataset.r);
       if (vidjene.has(par)) igra.greske++;
       zakljucano = true;
@@ -410,7 +429,7 @@ function parovi() {
   }));
 }
 
-/* ========== Spoji parove (povuci liniju prstom ili dodirni oba) ========== */
+/* ========== Connect the pairs (draw a line with a finger or touch both) ========== */
 
 const BOJE_LINIJA = ['#F2453D', '#2F6FE0', '#2EAA4F', '#9B5BD6', '#FF9A2E'];
 
@@ -492,7 +511,7 @@ function spoji(id) {
     if (!vuce) return;
     const { b, pomak } = vuce;
     vuce = null;
-    if (pomak < 8) return; // kratak dodir: ostaje izabrano, čeka drugi dodir
+    if (pomak < 8) return; // short touch: it stays selected and waits for the second touch
     const pod = document.elementFromPoint(e.clientX, e.clientY);
     const cilj = pod && pod.closest('.spoji .opcija');
     if (cilj && cilj.dataset.strana !== b.dataset.strana && !cilj.classList.contains('tacno')) pokusaj(b, cilj);
@@ -507,7 +526,7 @@ function spoji(id) {
   reci(s.pitaj);
 }
 
-/* ========== Prati liniju (lik ide za prstom po stazici) ========== */
+/* ========== Follow the line (the character follows the finger along the path) ========== */
 
 function prati() {
   const t = ekran({ nazad: '#/igre', naslov: 'Prati liniju', klasa: 'prati-ekran' });
@@ -555,7 +574,7 @@ function prati() {
     };
     function oznaci(p) {
       uzorci.forEach((u, k) => { if (!pokriveno[k] && Math.hypot(u.x - p.x, u.y - p.y) < 28) pokriveno[k] = 1; });
-      // Lik ide do najdalje tačke do koje je put pokriven bez velike rupe.
+      // The character moves to the furthest point up to which the path is covered without a large gap.
       let zadnja = 0, rupa = 0;
       for (let k = 0; k < pokriveno.length; k++) {
         if (pokriveno[k]) { zadnja = k; rupa = 0; } else if (++rupa > 4) break;

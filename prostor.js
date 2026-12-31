@@ -1,7 +1,7 @@
 'use strict';
-// Igre prostora: Lavirint, Tačka do tačke, Gdje je? (prijedlozi).
+// Spatial games: maze, connect the dots, where is it? (prepositions).
 
-/* ========== G1 Lavirint ========== */
+/* ========== Maze ========== */
 
 const LAVIRINT_LIKOVI = [
   { lik: '🐰', cilj: '🥕', poruka: 'Pomozi zecu da dođe do mrkve.', kraj: 'Njam! Zeko je našao mrkvu!' },
@@ -11,9 +11,9 @@ const LAVIRINT_LIKOVI = [
   { lik: '🐿️', cilj: '🌰', poruka: 'Pomozi vjeverici da dođe do lješnjaka.', kraj: 'Vjeverica je našla lješnjak!' },
   { lik: '🐻', cilj: '🍯', poruka: 'Pomozi medi da dođe do meda.', kraj: 'Njam! Meda je našao med!' },
 ];
-const SMJEROVI = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // gore, desno, dolje, lijevo
+const SMJEROVI = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left
 
-// Savršen lavirint (jedan put između svake dvije ćelije), algoritam s povratkom.
+// Perfect maze (a single route between any two cells), backtracking algorithm.
 function napraviLavirint(K, R) {
   const c = Array.from({ length: K * R }, () => [0, 0, 0, 0]);
   const vid = new Set([0]), stog = [0];
@@ -59,7 +59,7 @@ function lavirint() {
     const c = napraviLavirint(K, R);
     const start = (R - 1) * K, cilj = K - 1;
     const centar = i => [(i % K) * 10 + 5, Math.floor(i / K) * 10 + 5];
-    // Zvjezdice u slijepim ulicama (osim starta i cilja).
+    // Stars in dead ends (except start and goal).
     const slijepe = promijesaj(c.map((v, i) => i).filter(i => i !== start && i !== cilj && c[i].reduce((a, b) => a + b) === 1));
     const zvjezdice = new Set(slijepe.slice(0, Math.min(3, slijepe.length)));
     let staze = '';
@@ -68,7 +68,7 @@ function lavirint() {
       if (v[1]) staze += `M${x} ${y}h10`;
       if (v[2]) staze += `M${x} ${y}v10`;
     });
-    // Grmići za teksturu živice.
+    // Small bushes for the hedge texture.
     let grm = '';
     for (let n = 0; n < K * R * 3; n++) grm += `<circle cx="${(Math.random() * K * 10).toFixed(1)}" cy="${(Math.random() * R * 10).toFixed(1)}" r="${(1 + Math.random() * 1.6).toFixed(1)}"/>`;
     const poz = i => `left:${((i % K) + 0.5) / K * 100}%;top:${(Math.floor(i / K) + 0.5) / R * 100}%`;
@@ -119,7 +119,7 @@ function lavirint() {
       const meta = y * K + x;
       if (meta === sad) return;
       const p = putLavirinta(c, K, sad, meta);
-      // Prst smije "preskočiti" najviše dvije ćelije, da lik ne prolazi kroz živicu.
+      // The finger may "skip" at most two cells, so the character does not pass through the hedge.
       if (p && p.length - 1 <= 2) { for (const j of p.slice(1)) { korak(j); if (gotovo) break; } }
       else if (prviDodir) skoci(lik, 'udari');
     }
@@ -158,7 +158,7 @@ function lavirint() {
   krug();
 }
 
-/* ========== G2 Tačka do tačke ========== */
+/* ========== Connect the dots ========== */
 
 const zvijezdaTacke = () => Array.from({ length: 10 }, (_, i) => {
   const r = i % 2 ? 19 : 44, u = -Math.PI / 2 + i * Math.PI / 5;
@@ -192,7 +192,7 @@ function tackeDoTacke() {
 
   function krug() {
     const O = oblici[k], n = O.t.length;
-    const T = O.t.map(([x, y]) => [Math.round((12 + x * 0.76) * 10) / 10, Math.round((12 + y * 0.76) * 10) / 10]); // mjesta za brojeve uz rub
+    const T = O.t.map(([x, y]) => [Math.round((12 + x * 0.76) * 10) / 10, Math.round((12 + y * 0.76) * 10) / 10]); // places for numbers along the edge
     const cx = T.reduce((a, p) => a + p[0], 0) / n, cy = T.reduce((a, p) => a + p[1], 0) / n;
     const oznaka = ([x, y]) => {
       const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
@@ -236,7 +236,7 @@ function tackeDoTacke() {
       const [nx, ny] = T[sljedeca];
       if (Math.hypot(x - nx, y - ny) < 6.5) return spoji();
       if (prvi) {
-        // Dodir druge tačke: samo pokaži koja je sljedeća (greška se broji jednom po tački).
+        // Touching a wrong dot: just show which one is next (one mistake counted per dot).
         const druga = T.findIndex((p, i) => i > sljedeca && Math.hypot(x - p[0], y - p[1]) < 5);
         if (druga >= 0) {
           if (provjeri.zadnja !== sljedeca) { greska(); provjeri.zadnja = sljedeca; }
@@ -297,14 +297,14 @@ function tackeDoTacke() {
   krug();
 }
 
-/* ========== G3 Gdje je? (prijedlozi) ========== */
+/* ========== Where is it? (prepositions) ========== */
 
 const PREDMETI_GDJE = [
   { e: '🐱', nom: 'mačka', ak: 'mačku' }, { e: '🐶', nom: 'pas', ak: 'psa' }, { e: '🐰', nom: 'zeko', ak: 'zeca' },
   { e: '🧸', nom: 'meda', ak: 'medu' }, { e: '🐥', nom: 'pile', ak: 'pile' }, { e: '⚽', nom: 'lopta', ak: 'loptu' },
   { e: '🦆', nom: 'patka', ak: 'patku' }, { e: '🐸', nom: 'žaba', ak: 'žabu' },
 ];
-// p = prijedlog (podebljan), gdje = gdje je poslije (za pohvalu)
+// p = preposition (bold), gdje = where it is afterwards (for the praise)
 const MJESTA_GDJE = {
   'na-stol': { p: 'na', kamo: 'stol', gdje: 'na stolu' },
   'ispod-stola': { p: 'ispod', kamo: 'stola', gdje: 'ispod stola' },
@@ -319,8 +319,10 @@ function gdjeJe() {
   const ziv = sesijaZiva();
   const tez = tezina('gdje', [2, 5]);
   const mjesta = [['na-stol', 'ispod-stola', 'u-kutiju'], ['na-stol', 'ispod-stola', 'u-kutiju', 'pored-kutije', 'izmedju'], Object.keys(MJESTA_GDJE)][tez - 1];
-  // 5 zadataka, svako mjesto bar jednom ako može.
-  const zadaci = promijesaj([...promijesaj(mjesta).slice(0, 5), ...uzmi(mjesta, 5)].slice(0, 5));
+  // 5 tasks, every place at least once if possible.
+  const zna = m => 'gdje:' + MJESTA_GDJE[m].p;
+  const zadaci = promijesaj([...uzmiPoZnanju(mjesta, 5, zna), ...uzmiPoZnanju(mjesta, 5, zna)].slice(0, 5));
+  const upamceno = new Set(); // only the first attempt counts as knowledge
   const predmeti = uzmi(PREDMETI_GDJE, 5);
   let i = 0;
 
@@ -359,6 +361,7 @@ function gdjeJe() {
     mete: () => zone,
     kadPusti: async meta => {
       const m = zadaci[i], p = predmeti[i], dobro = meta.dataset.m;
+      if (!upamceno.has(i)) { upamceno.add(i); upamti(zna(m), dobro === m, MJESTA_GDJE[dobro].p); }
       if (dobro !== m) {
         skoci(meta, 'odbij');
         zvuk.netacno();

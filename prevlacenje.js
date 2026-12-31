@@ -1,8 +1,8 @@
 'use strict';
-// Igre s prevlačenjem: razvrstaj u korpe, slagalica, obuci Sovicu.
+// Dragging games: sort into baskets, puzzle, dress Sovica.
 
-/* ========== Razvrstaj u korpe ==========
-   posude: [{ ime, e (znak na posudi), tema }], stvari: [[emoji, riječ, indeks posude]] */
+/* ========== Sort into baskets ==========
+   posude: [{ ime, e (sign on the container), tema }], stvari: [[emoji, word, container index]] */
 
 const RAZVRSTAJ = {
   'voce-igracke': { pitaj: 'Voće stavi u korpu, a igračke u kutiju.', posude: [
@@ -97,9 +97,9 @@ function korpe() {
   prikazi();
 }
 
-/* ========== Slagalica ========== */
+/* ========== Puzzle ========== */
 
-// Boje za slagalice, po redu obojivih dijelova crteža (vidi crtezi.js), i boja pozadine.
+// Colors for the puzzles, in the order of the picture's colorable parts (see crtezi.js), and the background color.
 const SLAGALICE = {
   sunce: { poz: '#CFEFFF', b: ['#FF9A2E', '#FFC93C', '#FF9A2E', '#FFC93C', '#FF9A2E', '#FFC93C', '#FF9A2E', '#FFC93C', '#FFD93B'] },
   riba: { poz: '#A8DEF7', b: ['#FF9A2E', '#FF6B5B', '#FF6B5B', '#FFC93C', '#2F6FE0', '#FFFFFF', '#E6F7FF', '#E6F7FF'] },
@@ -119,11 +119,11 @@ const SLAGALICE = {
   duga: { poz: '#BFE6FF', b: ['#FFD93B', '#F2453D', '#FFC93C', '#4CC36F', '#2F6FE0', '#FFFFFF', '#FFFFFF', '#7FD3F7', '#7FD3F7', '#7FD3F7', '#7FD3F7'] },
 };
 
-// Rub dijela slagalice od A do B. tip: 0 ravno, 1 ispupčenje prema van, -1 udubljenje.
+// Edge of a puzzle piece from A to B. tip: 0 straight, 1 tab pointing outwards, -1 hole.
 function rubSlagalice(ax, ay, bx, by, tip, vel) {
   if (!tip) return ` L${bx.toFixed(1)} ${by.toFixed(1)}`;
   const L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
-  const nx = uy, ny = -ux; // normala prema van (put ide u smjeru kazaljke na satu)
+  const nx = uy, ny = -ux; // outward normal (the path goes clockwise)
   const P = (a, n) => `${(ax + ux * a * L + nx * n * vel * tip).toFixed(1)} ${(ay + uy * a * L + ny * n * vel * tip).toFixed(1)}`;
   return ` L${P(0.37, 0)} C${P(0.42, 0)} ${P(0.43, 0.25)} ${P(0.39, 0.45)} C${P(0.33, 0.78)} ${P(0.40, 1.02)} ${P(0.5, 1.02)}`
     + ` C${P(0.60, 1.02)} ${P(0.67, 0.78)} ${P(0.61, 0.45)} C${P(0.57, 0.25)} ${P(0.58, 0)} ${P(0.63, 0)} L${bx.toFixed(1)} ${by.toFixed(1)}`;
@@ -180,7 +180,7 @@ function slagalica() {
       const b = tabla.getBoundingClientRect().width / 300;
       return [(k.W + 2 * k.m) * b, (k.H + 2 * k.m) * b];
     };
-    // Dijelovi u ladici su manji, ali da svi stanu u dva reda.
+    // Pieces in the drawer are smaller, sized so that all of them fit in two rows.
     const ladica = $('.ladica', t);
     const sirina = ladica.getBoundingClientRect().width || 340;
     const uRedu = Math.ceil(komadi.length / 2);
@@ -237,8 +237,8 @@ function slagalica() {
   prikazi();
 }
 
-/* ========== Obuci Sovicu ==========
-   Odjeća je nacrtana u koordinatama Sovice (200 x 220). u = grupa u koju ide (sve, krilo-l, krilo-d). */
+/* ========== Dress Sovica ==========
+   Clothes are drawn in Sovica's coordinates (200 x 220). u = the group they belong to (sve, krilo-l, krilo-d). */
 
 const ODJECA = {
   kapa: { ime: 'kapa', fraza: 'Kapa grije glavu.', okvir: '28 -8 144 82', svg: `
@@ -283,7 +283,7 @@ const ODJECA = {
     <path fill="#FFE27A" d="M60 140 L100 160 L140 140 L134 136 L100 150 L66 136 Z"/>
     <circle cx="100" cy="176" r="5" fill="#E9A800"/><circle cx="100" cy="196" r="5" fill="#E9A800"/>` },
 };
-// Redoslijed crtanja (šta je preko čega).
+// Drawing order (what goes on top of what).
 const ODJECA_RED = ['kabanica', 'cizme', 'japanke', 'sal', 'rukavice', 'naocale', 'kapa', 'sesir', 'kisobran'];
 
 const VRIJEME = [
@@ -381,8 +381,8 @@ function obuci() {
   prikazi();
 }
 
-/* ========== Spremi sobu ==========
-   Igračke u kutiju, knjige na policu, odjeća u ormar. */
+/* ========== Tidy the room ==========
+   Toys into the box, books on the shelf, clothes into the wardrobe. */
 
 const SOBA_MJESTA = [
   { id: 'polica', gdje: 'na policu', stvari: [['📕', 'crvena knjiga'], ['📗', 'zelena knjiga'], ['📘', 'plava knjiga'], ['📙', 'narandžasta knjiga'], ['📓', 'sveska']] },

@@ -31,7 +31,7 @@
     </svg>
   </div>
 
-  <!-- Početna -->
+  <!-- Home -->
   <section id="pocetna" class="ekran">
     <header class="pocetna-vrh">
       <button class="roditelji-ulaz" id="roditelji-ulaz" aria-label="Za roditelje (drži)">⚙️</button>
@@ -40,6 +40,7 @@
       <a class="zvjezdice" href="#/album" aria-label="Album naljepnica">⭐ <b class="zvj-broj">0</b></a>
     </header>
     <div class="pocetna-vodic"></div>
+    <a class="danas-traka" href="#/danas" aria-label="Današnji zadaci"></a>
     <nav class="plocice" data-n="10">
       <a class="plocica" href="#/bojanke" style="--boja:var(--paradajz)"><span class="ikona">🎨</span><span>Bojanka</span></a>
       <a class="plocica" href="#/crtanje" style="--boja:var(--more)"><span class="ikona">🖍️</span><span>Crtanje</span></a>
@@ -54,31 +55,33 @@
     </nav>
   </section>
 
-  <!-- Dinamički ekran za vježbe, menije, album -->
+  <!-- Dynamic screen for exercises, menus, album -->
   <section id="dinamicki" class="ekran" hidden></section>
 
-  <!-- Izbor bojanke -->
+  <!-- Coloring page selection -->
   <section id="bojanke" class="ekran" hidden>
     <header class="traka">
       <a class="dugme okruglo" href="#/" aria-label="Nazad">‹</a>
       <div class="bojanke-vodic"></div>
+      <a class="dugme okruglo" href="#/crtezi" aria-label="Moji crteži">🖼️</a>
     </header>
     <div id="galerija" class="galerija"></div>
   </section>
 
-  <!-- Bojanje -->
+  <!-- Coloring -->
   <section id="bojanje" class="ekran" hidden>
     <header class="traka">
       <a class="dugme okruglo" href="#/bojanke" aria-label="Nazad">‹</a>
       <span class="razmak"></span>
       <button class="dugme okruglo" id="bojanje-nazad" aria-label="Poništi">↶</button>
+      <button class="dugme okruglo gotovo-dugme" id="bojanje-gotovo" aria-label="Gotovo, sačuvaj">✓</button>
     </header>
     <div class="platno-okvir"><div id="crtez" class="crtez"></div></div>
     <div class="pecati" hidden></div>
     <div class="paleta" data-za="bojanje"></div>
   </section>
 
-  <!-- Slobodno crtanje -->
+  <!-- Free drawing -->
   <section id="crtanje" class="ekran" hidden>
     <header class="traka">
       <a class="dugme okruglo" href="#/" aria-label="Nazad">‹</a>
@@ -92,12 +95,12 @@
       <button class="dugme okruglo" id="crtanje-nazad" aria-label="Poništi">↶</button>
       <button class="dugme okruglo" id="crtanje-obrisi" aria-label="Obriši sve">🗑️</button>
     </header>
-    <div class="platno-okvir"><canvas id="platno" class="crtez"></canvas></div>
+    <div class="platno-okvir"><canvas id="platno" class="crtez"></canvas><button class="dugme okruglo gotovo-dugme na-platnu" id="crtanje-gotovo" aria-label="Gotovo, sačuvaj">✓</button></div>
     <div class="pecati" hidden></div>
     <div class="paleta" data-za="crtanje"></div>
   </section>
 
-  <!-- Potvrda brisanja -->
+  <!-- Delete confirmation -->
   <div id="potvrda" class="potvrda" hidden>
     <div class="potvrda-kutija">
       <p>Obrisati crtež?</p>
@@ -112,9 +115,11 @@
 
   <script src="zajednicko.js"></script>
   <script src="svijet.js"></script>
+  <script src="ucenje.js"></script>
   <script src="sadrzaj.js"></script>
   <script src="crtezi.js"></script>
   <script src="bojanka.js"></script>
+  <script src="radovi.js"></script>
   <script src="vjezbe.js"></script>
   <script src="ekrani.js"></script>
   <script src="prevlacenje.js"></script>
