@@ -227,7 +227,8 @@ function niz() {
 }
 
 /* --- Counting --- */
-const BROJEVI = ['jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet'];
+// Up to 15, because the biggest connect the dots picture (jelka) has 15 dots. Every number needs a recording.
+const BROJEVI = ['jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet', 'deset', 'jedanaest', 'dvanaest', 'trinaest', 'četrnaest', 'petnaest'];
 function brojanje() {
   const maks = [5, 7, 9][tezina('brojanje') - 1];
   const izvor = [...KATEGORIJE[0].rijeci, ...KATEGORIJE[1].rijeci, ...KATEGORIJE[4].rijeci].map(x => x[0]);

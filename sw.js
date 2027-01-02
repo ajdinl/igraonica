@@ -1,5 +1,5 @@
 // Bump the version whenever any file changes, so the phone downloads the new one.
-const VERZIJA = 'igraonica-v40';
+const VERZIJA = 'igraonica-v41';
 const FAJLOVI = [
   './', 'index.html', 'stil.css', 'zajednicko.js', 'svijet.js', 'ucenje.js', 'sadrzaj.js', 'crtezi.js', 'bojanka.js', 'radovi.js', 'vjezbe.js', 'ekrani.js', 'prevlacenje.js', 'slusaj.js', 'prostor.js', 'svakodnevno.js', 'slova.js', 'baloni.js', 'mojsvijet.js', 'put.js', 'app.js',
   'manifest.webmanifest', 'glas-d/popis.json', 'glas-d/imena.json',
